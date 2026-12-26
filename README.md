@@ -46,7 +46,7 @@ python -m http.server 8080        # или: python3 -m http.server 8080
 | Путь          | Что это                                              |
 |---------------|------------------------------------------------------|
 | `index.html`  | весь код игры: сцена Three.js, логика, UI            |
-| `models/`     | 3D-модели в формате GLB (кровать, стол, MacBook, дверь, дорога `road.glb`, фасад `office.glb`, автобус `bus.glb`, …) |
+| `models/`     | 3D-модели в формате GLB (кровать, стол, MacBook, дверь, дорога `road.glb`, фасад `office.glb`, автобус `bus.glb`, дом `home.glb`, рабочие места `office_desk.glb`, двери `metal_door__game_ready.glb`, серверные стойки `server_box.glb`, …) |
 | `textures/`   | текстуры JPG (пол, стены, вид из окна)               |
 | `start.bat`   | быстрый запуск локального сервера на Windows         |
 

@@ -1011,6 +1011,7 @@
     import * as THREE from 'three';
     import { PointerLockControls } from 'three/addons/controls/PointerLockControls.js';
     import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+    import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
     // ===================== STATE =====================
     const state = {
@@ -1185,6 +1186,44 @@
           resolve(null);
         });
       });
+    }
+
+    // Слияние статичных мешей модели по материалу (home.glb — 2809 мешей)
+    function mergeStaticModel(root) {
+      root.updateMatrixWorld(true);
+      const groups = new Map();
+      root.traverse((m) => {
+        if (!m.isMesh || !m.geometry) return;
+        const g = m.geometry.clone();
+        g.applyMatrix4(m.matrixWorld);
+        if (!groups.has(m.material)) groups.set(m.material, []);
+        groups.get(m.material).push(g);
+      });
+      const merged = new THREE.Group();
+      for (const [mat, geoms] of groups) {
+        let mg = null;
+        try { mg = mergeGeometries(geoms, false); } catch (e) { mg = null; }
+        if (!mg) {
+          try { mg = mergeGeometries(geoms.map(g => (g.index ? g.toNonIndexed() : g)), false); } catch (e) { mg = null; }
+        }
+        if (mg) merged.add(new THREE.Mesh(mg, mat));
+        else geoms.forEach(g => merged.add(new THREE.Mesh(g, mat)));
+      }
+      return merged;
+    }
+
+    // Приглушить «зеркальность» металла GLB-моделей — без env-карты металл рендерится чёрным
+    function softenMetal(root) {
+      root.traverse((m) => {
+        if (!m.isMesh) return;
+        const mats = Array.isArray(m.material) ? m.material : [m.material];
+        mats.forEach((mat) => {
+          if (!mat) return;
+          if ('metalness' in mat && mat.metalness > 0.45) mat.metalness = 0.3;
+          if ('roughness' in mat && mat.roughness < 0.35) mat.roughness = 0.5;
+        });
+      });
+      return root;
     }
 
     // Procedural textures (no network)
@@ -1715,73 +1754,57 @@
         officeScene.add(p);
       });
 
-      // ===== Рабочие места: 2 ряда по 4 стола =====
-      const deskTopMat = new THREE.MeshStandardMaterial({ color: 0x7a6a52, roughness: 0.7 });
-      const deskLegMat = new THREE.MeshStandardMaterial({ color: 0x2b2b30, roughness: 0.5, metalness: 0.4 });
-      const screenOff = new THREE.MeshStandardMaterial({ color: 0x05070c, roughness: 0.25, metalness: 0.15, emissive: 0x0a0f1e, emissiveIntensity: 0.7 });
-      const screenOn = new THREE.MeshStandardMaterial({ color: 0x10131c, roughness: 0.2, emissive: 0x27324f, emissiveIntensity: 1.35 });
-      const chairMat = new THREE.MeshStandardMaterial({ color: 0x1d1f26, roughness: 0.9 });
-
-      const mkDesk = (x, z, playerDesk = false, occupied = true) => {
-        const g = new THREE.Group();
-        const top = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.06, 0.8), deskTopMat);
-        top.position.set(0, 0.74, 0); g.add(top);
-        [[-0.78, -0.32], [0.78, -0.32], [-0.78, 0.32], [0.78, 0.32]].forEach(([lx, lz]) => {
-          const leg = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.74, 0.06), deskLegMat);
-          leg.position.set(lx, 0.37, lz); g.add(leg);
+      // ===== Рабочие места: 2 ряда по 4 кубикла (GLB models/office_desk.glb) =====
+      const deskSlots = [
+        [-4.6, -2.2], [-2.2, -2.2], [0.2, -2.2], [2.6, -2.2],
+        [-4.6, 1.9], [-2.2, 1.9], [0.2, 1.9], [2.4, 1.9] // последний — стол игрока
+      ];
+      gltfLoader.load('models/office_desk.glb', (gltf) => {
+        const proto = gltf.scene;
+        proto.updateMatrixWorld(true);
+        deskSlots.forEach(([x, z]) => {
+          const inst = proto.clone(true);
+          inst.rotation.y = Math.PI / 2; // вход в кубикл — со стороны двери (+z)
+          inst.updateMatrixWorld(true);
+          const b = new THREE.Box3().setFromObject(inst);
+          const c = b.getCenter(new THREE.Vector3());
+          inst.position.set(x - c.x, -b.min.y, z - c.z);
+          officeScene.add(softenMetal(inst));
         });
-        // Монитор
-        const mon = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.34, 0.05), occupied ? screenOn : screenOff);
-        mon.position.set(0, 1.05, -0.18); g.add(mon);
-        const stand = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.18, 0.09), deskLegMat);
-        stand.position.set(0, 0.86, -0.18); g.add(stand);
-        // Клавиатура
-        const kb = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.025, 0.15), new THREE.MeshStandardMaterial({ color: 0x2f333c, roughness: 0.6 }));
-        kb.position.set(0, 0.78, 0.12); g.add(kb);
-        // Стул
-        const seat = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.07, 18), chairMat);
-        seat.position.set(0, 0.48, 0.62); g.add(seat);
-        const back = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.55, 0.06), chairMat);
-        back.position.set(0, 0.78, 0.88); g.add(back);
-        if (playerDesk) {
-          // Монитор игрока поярче
-          mon.material = new THREE.MeshStandardMaterial({ color: 0x0c1018, emissive: 0x31405f, emissiveIntensity: 1.6, roughness: 0.2 });
-          // Кружка
-          const mug = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.12, 14), new THREE.MeshStandardMaterial({ color: 0xb03030, roughness: 0.4 }));
-          mug.position.set(0.62, 0.84, 0.08); g.add(mug);
-          // Папка с документами
-          const folder = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.04, 0.22), new THREE.MeshStandardMaterial({ color: 0xc9a23f, roughness: 0.8 }));
-          folder.position.set(-0.55, 0.79, 0.05); folder.rotation.y = 0.4; g.add(folder);
-        }
-        g.position.set(x, 0, z);
-        officeScene.add(g);
-      };
-      // Два ряда столов
-      mkDesk(-4.6, -1.7, false, true);
-      mkDesk(-2.2, -1.7, false, true);
-      mkDesk(0.2, -1.7, false, true);
-      mkDesk(2.6, -1.7, false, false);  // пустой стол «нового»
-      mkDesk(-4.6, 1.3, false, true);
-      mkDesk(-2.2, 1.3, false, true);
-      mkDesk(0.2, 1.3, false, true);
-      mkDesk(2.4, 1.5, true, true);     // стол игрока (у окна/переговорной)
+      }, undefined, (e) => console.warn('office_desk fail', e));
 
-      // ===== Кабинетные двери (северная стена) =====
-      const doorFrameMat = new THREE.MeshStandardMaterial({ color: 0x4a4137, roughness: 0.6 });
-      const doorMat = new THREE.MeshStandardMaterial({ color: 0x5d5346, roughness: 0.75 });
+      // ===== Двери офиса — GLB models/metal_door__game_ready.glb =====
+      gltfLoader.load('models/metal_door__game_ready.glb', (gltf) => {
+        const proto = gltf.scene;
+        proto.updateMatrixWorld(true);
+        const pBox = new THREE.Box3().setFromObject(proto);
+        const pSize = pBox.getSize(new THREE.Vector3());
+        const placeDoor = (x, z, rotY, height) => {
+          const s = height / pSize.y;
+          const inst = proto.clone(true);
+          inst.scale.setScalar(s);
+          inst.rotation.y = rotY;
+          inst.updateMatrixWorld(true);
+          const b = new THREE.Box3().setFromObject(inst);
+          const c = b.getCenter(new THREE.Vector3());
+          inst.position.set(x - c.x, -b.min.y, z - c.z);
+          officeScene.add(softenMetal(inst));
+        };
+        placeDoor(-5.4, -4.92, 0, 2.24);            // О. СЕРГЕЕВ
+        placeDoor(-2.6, -4.92, 0, 2.24);            // М. КОВАЛЁВА
+        placeDoor(0.2, -4.92, 0, 2.24);             // Д. АРТЕМЬЕВ
+        placeDoor(3.0, -4.92, 0, 2.24);             // ПЕРЕГОВОРНАЯ
+        placeDoor(7.92, 0.8, -Math.PI / 2, 2.15);   // СЕРВЕРНАЯ
+        placeDoor(0, 4.92, Math.PI, 2.3);           // ВЫХОД
+      }, undefined, (e) => console.warn('metal_door fail', e));
+
       const mkDoor = (x, nameText, subText) => {
-        const frame = new THREE.Mesh(new THREE.BoxGeometry(1.14, 2.24, 0.1), doorFrameMat);
-        frame.position.set(x, 1.12, -4.93); officeScene.add(frame);
-        const door = new THREE.Mesh(new THREE.BoxGeometry(0.98, 2.08, 0.06), doorMat);
-        door.position.set(x, 1.04, -4.88); officeScene.add(door);
         const signTex = makeLabelTex(nameText, subText);
         const sign = new THREE.Mesh(
           new THREE.PlaneGeometry(0.72, 0.36),
           new THREE.MeshStandardMaterial({ map: signTex, emissive: 0xffffff, emissiveMap: signTex, emissiveIntensity: 0.35, roughness: 0.6 })
         );
-        sign.position.set(x, 1.62, -4.84); officeScene.add(sign);
-        const handle = new THREE.Mesh(new THREE.SphereGeometry(0.045, 10, 10), new THREE.MeshStandardMaterial({ color: 0xd8c47a, metalness: 0.85, roughness: 0.25 }));
-        handle.position.set(x + 0.36, 1.0, -4.83); officeScene.add(handle);
+        sign.position.set(x, 1.62, -4.68); officeScene.add(sign);
       };
       mkDoor(-5.4, 'О. СЕРГЕЕВ', 'тимлид · 204');
       mkDoor(-2.6, 'М. КОВАЛЁВА', 'офис-менеджер · 202');
@@ -1792,28 +1815,33 @@
       const glassMat = new THREE.MeshStandardMaterial({ color: 0x9fc4d8, transparent: true, opacity: 0.16, roughness: 0.08, metalness: 0.1 });
       const glass = new THREE.Mesh(new THREE.PlaneGeometry(9.6, 3.0), glassMat);
       glass.position.set(7.9, 1.5, 0); glass.rotation.y = -Math.PI / 2; officeScene.add(glass);
-      // Стойки внутри серверной
-      const rackMat = new THREE.MeshStandardMaterial({ color: 0x14161c, roughness: 0.4, metalness: 0.6 });
-      for (let i = 0; i < 5; i++) {
-        const rack = new THREE.Mesh(new THREE.BoxGeometry(0.9, 2.1, 0.8), rackMat);
-        rack.position.set(6.7, 1.05, -3.2 + i * 1.55); officeScene.add(rack);
-        for (let j = 0; j < 10; j++) {
-          const led = new THREE.Mesh(
-            new THREE.PlaneGeometry(0.06, 0.03),
-            new THREE.MeshStandardMaterial({ color: 0x000000, emissive: (j * 7 + i) % 3 === 0 ? 0x25e065 : ((j + i) % 4 === 0 ? 0xffc542 : 0x25e065), emissiveIntensity: 2 })
-          );
-          led.position.set(6.28, 0.35 + j * 0.17, -3.2 + i * 1.55); led.rotation.y = -Math.PI / 2; officeScene.add(led);
+      // Стойки внутри серверной — GLB models/server_box.glb
+      gltfLoader.load('models/server_box.glb', (gltf) => {
+        const proto = gltf.scene;
+        proto.updateMatrixWorld(true);
+        const pBox = new THREE.Box3().setFromObject(proto);
+        const pSize = pBox.getSize(new THREE.Vector3());
+        const k = 2.15 / pSize.y; // стойка ~2.15 м высотой
+        proto.scale.setScalar(k);
+        for (let i = 0; i < 5; i++) {
+          const inst = proto.clone(true);
+          inst.rotation.y = -Math.PI / 2; // дверка стойки — в сторону офиса
+          inst.updateMatrixWorld(true);
+          const b = new THREE.Box3().setFromObject(inst);
+          const c = b.getCenter(new THREE.Vector3());
+          inst.position.set(6.7 - c.x, -b.min.y, -3.2 + i * 1.55 - c.z);
+          officeScene.add(softenMetal(inst));
         }
-      }
-      // Дверь серверной
-      const srvDoor = new THREE.Mesh(new THREE.BoxGeometry(0.08, 2.15, 1.1), new THREE.MeshStandardMaterial({ color: 0x2e333d, roughness: 0.5, metalness: 0.5 }));
-      srvDoor.position.set(7.95, 1.07, 0.8); officeScene.add(srvDoor);
+      }, undefined, (e) => console.warn('server_box fail', e));
+      const srvGlow = new THREE.PointLight(0x86c8ff, 8, 7);
+      srvGlow.position.set(6.7, 2.1, 0); officeScene.add(srvGlow);
+      // Дверь серверной — GLB (ставится выше в блоке дверей)
       const srvSignTex = makeLabelTex('СЕРВЕРНАЯ', 'только по заявке', '#e06c5a');
       const srvSign = new THREE.Mesh(
         new THREE.PlaneGeometry(0.8, 0.4),
         new THREE.MeshStandardMaterial({ map: srvSignTex, emissive: 0xffffff, emissiveMap: srvSignTex, emissiveIntensity: 0.4 })
       );
-      srvSign.position.set(7.83, 1.66, 0.8); srvSign.rotation.y = -Math.PI / 2; officeScene.add(srvSign);
+      srvSign.position.set(7.68, 2.34, 0.8); srvSign.rotation.y = -Math.PI / 2; officeScene.add(srvSign);
 
       // ===== Растения и плакат =====
       const potMat = new THREE.MeshStandardMaterial({ color: 0x9a4632, roughness: 0.6 });
@@ -1834,22 +1862,18 @@
       const clockMesh = new THREE.Mesh(new THREE.CircleGeometry(0.32, 32), new THREE.MeshStandardMaterial({ map: clockTex, roughness: 0.5 }));
       clockMesh.position.set(0, 2.35, -4.93); officeScene.add(clockMesh);
 
-      // ===== Выход (юг, центр) =====
-      const exitFrame = new THREE.Mesh(new THREE.BoxGeometry(1.7, 2.5, 0.16), doorFrameMat);
-      exitFrame.position.set(0, 1.25, 4.93); officeScene.add(exitFrame);
-      const exitDoor = new THREE.Mesh(new THREE.BoxGeometry(1.4, 2.3, 0.1), new THREE.MeshStandardMaterial({ color: 0x28303c, roughness: 0.35, metalness: 0.55 }));
-      exitDoor.position.set(0, 1.15, 4.9); officeScene.add(exitDoor);
+      // ===== Выход (юг, центр); дверь — GLB models/metal_door__game_ready.glb =====
       const exitSignTex = makeLabelTex('ВЫХОД', '', '#7fd0a0');
       const exitSign = new THREE.Mesh(
         new THREE.PlaneGeometry(0.6, 0.3),
         new THREE.MeshStandardMaterial({ map: exitSignTex, emissive: 0xffffff, emissiveMap: exitSignTex, emissiveIntensity: 0.7 })
       );
-      exitSign.position.set(0, 2.42, 4.83); exitSign.rotation.y = Math.PI; officeScene.add(exitSign);
+      exitSign.position.set(0, 2.46, 4.68); exitSign.rotation.y = Math.PI; officeScene.add(exitSign);
 
       // ===== Коллайдеры офиса =====
       state.officeColliders = [
-        { x: -4.6, z: -1.7, r: 1.0 }, { x: -2.2, z: -1.7, r: 1.0 }, { x: 0.2, z: -1.7, r: 1.0 }, { x: 2.6, z: -1.7, r: 1.0 },
-        { x: -4.6, z: 1.3, r: 1.0 }, { x: -2.2, z: 1.3, r: 1.0 }, { x: 0.2, z: 1.3, r: 1.0 }, { x: 2.4, z: 1.5, r: 1.0 }, // игрок — включает стол игрока
+        { x: -4.6, z: -2.2, r: 1.15 }, { x: -2.2, z: -2.2, r: 1.15 }, { x: 0.2, z: -2.2, r: 1.15 }, { x: 2.6, z: -2.2, r: 1.15 },
+        { x: -4.6, z: 1.9, r: 1.15 }, { x: -2.2, z: 1.9, r: 1.15 }, { x: 0.2, z: 1.9, r: 1.15 }, { x: 2.4, z: 1.9, r: 1.15 }, // игрок — включает стол игрока
         { x: -5.4, z: -4.6, r: 0.75 }, { x: -2.6, z: -4.6, r: 0.75 }, { x: 0.2, z: -4.6, r: 0.75 }, { x: 3.0, z: -4.6, r: 0.75 },
         { x: 6.7, z: 0, r: 2.6 },   // серверная
         { x: 5.6, z: -4.2, r: 0.4 }, { x: -7.3, z: -4.2, r: 0.4 }
@@ -2017,10 +2041,10 @@
 
       // Земля (снег); проезжая часть — GLB-модель models/road.glb
       const ground = new THREE.Mesh(
-        new THREE.PlaneGeometry(90, 80),
-        new THREE.MeshStandardMaterial({ map: makeSpeckleTex('#b8bccf', [['rgba(255,255,255,0.5)', 420, 3], ['#8f94ab', 320, 2]], 256, [10, 9]), roughness: 1 })
+        new THREE.PlaneGeometry(90, 112),
+        new THREE.MeshStandardMaterial({ map: makeSpeckleTex('#b8bccf', [['rgba(255,255,255,0.5)', 420, 3], ['#8f94ab', 320, 2]], 256, [10, 12]), roughness: 1 })
       );
-      ground.rotation.x = -Math.PI / 2; ground.position.y = -0.02; streetScene.add(ground);
+      ground.rotation.x = -Math.PI / 2; ground.position.set(0, -0.02, 6); streetScene.add(ground);
       // Фонари
       const poleMat = new THREE.MeshStandardMaterial({ color: 0x23262c, roughness: 0.6, metalness: 0.4 });
       const lampMat = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xffd9a0, emissiveIntensity: 1.6 });
@@ -2036,15 +2060,8 @@
         glow.position.set(side * 4.6, 4.1, z); streetScene.add(glow);
       });
 
-      // Дом игрока (старт утром, финиш вечером)
-      const building = new THREE.Mesh(
-        new THREE.BoxGeometry(16, 12, 6),
-        new THREE.MeshStandardMaterial({ map: makeSkinnyWindowsTex(), roughness: 0.9 })
-      );
-      building.position.set(-2, 6, 36); streetScene.add(building);
+      // Дом игрока — GLB-модель models/home.glb (панельная многоэтажка)
       const domoFon = new THREE.MeshStandardMaterial({ color: 0x11141b, roughness: 0.95 });
-      const pod = new THREE.Mesh(new THREE.BoxGeometry(2.4, 2.9, 1.2), domoFon);
-      pod.position.set(2.2, 1.45, 32.9); streetScene.add(pod);
 
       // Ларёк «Шаверма и Доширак»
       const larek = new THREE.Group();
@@ -2130,8 +2147,8 @@
           obj.updateMatrixWorld(true);
           const box = new THREE.Box3().setFromObject(obj);
           const size = box.getSize(new THREE.Vector3());
-          place(obj, size, box);
-          streetScene.add(obj);
+          const root = place(obj, size, box) || obj;
+          streetScene.add(root);
           console.log('GLB loaded', path);
         }, undefined, (e) => console.warn('GLB FAIL', path, e));
       };
@@ -2172,6 +2189,17 @@
         const apron = new THREE.Mesh(new THREE.PlaneGeometry(6.4, 1.6), new THREE.MeshStandardMaterial({ color: 0x343945, roughness: 0.9 }));
         apron.rotation.x = -Math.PI / 2; apron.position.set(0, -0.012, -26.6); streetScene.add(apron);
       });
+      addGlb('models/home.glb', (obj, size, box) => {
+        obj.rotation.y = Math.PI; // фасад с подъездами — к улице
+        obj.updateMatrixWorld(true);
+        const merged = softenMetal(mergeStaticModel(obj));
+        const b = new THREE.Box3().setFromObject(merged);
+        const c = b.getCenter(new THREE.Vector3());
+        // Подъезд (правый) ставим к отметке «E — войти в подъезд» (2.2, 32.5)
+        merged.position.set(-4.6 - c.x, 0.02 - b.min.y, 39.74 - c.z);
+        merged.traverse((m) => { if (m.isMesh) { m.castShadow = false; m.receiveShadow = true; } });
+        return merged;
+      });
       // Парковочный карман у проходной (слоты для сотрудников)
       const parkPad = new THREE.Mesh(new THREE.PlaneGeometry(6.2, 7.6), new THREE.MeshStandardMaterial({ color: 0x2d313a, roughness: 0.97 }));
       parkPad.rotation.x = -Math.PI / 2; parkPad.position.set(-7.4, -0.014, -16.5); streetScene.add(parkPad);
@@ -2196,11 +2224,18 @@
       const gateFlood = new THREE.PointLight(0xffd9a8, 40, 24);
       gateFlood.position.set(2.6, 4.6, -25.4);
       streetScene.add(gateFlood);
+      // Прожектор на фасад дома — «твой подъезд» читается в темноте
+      const homeFlood = new THREE.PointLight(0xffd9a8, 26, 24);
+      homeFlood.position.set(2.2, 4.6, 27.0);
+      streetScene.add(homeFlood);
 
       addSnow(streetScene, 300);
       // Коллизии улицы (круги на XZ; ПАЗ добавляется динамически в setScene)
       state.streetStatic = [
-        { x: -2, z: 37.8, r: 6.2 },                      // дом игрока
+        { x: -6.5, z: 36.6, r: 4.1 },                    // дом игрока (GLB)
+        { x: -2, z: 36.6, r: 4.1 },
+        { x: 2.5, z: 36.6, r: 4.1 },
+        { x: 7, z: 36.6, r: 4.1 },
         { x: 2.6, z: -27, r: 1.25 },                     // будка проходной
         { x: -6.4, z: 10, r: 2.1 },                      // ларёк
         { x: 6.2, z: -4, r: 0.32 },                      // рекламный столб
@@ -4636,7 +4671,7 @@ Northbridge Systems.
         const B = state.sceneId === 'office'
           ? { xMin: -7.4, xMax: 7.4, zMin: -4.4, zMax: 4.4 }
           : state.sceneId === 'street'
-          ? { xMin: -6.6, xMax: 6.6, zMin: -27.2, zMax: 32.2 }
+          ? { xMin: -6.6, xMax: 6.6, zMin: -27.2, zMax: 31.6 }
           : state.sceneId === 'metro'
           ? { xMin: -2.25, xMax: 2.25, zMin: -11.3, zMax: 11.3 }
           : state.sceneId === 'marshrutka'
