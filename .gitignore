@@ -1,0 +1,16 @@
+# ОС и редакторы
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.swp
+
+# Логи
+*.log
+npm-debug.log*
+
+# Зависимости и сборка (на случай, если позже появится инструментарий)
+node_modules/
+dist/
+.cache/

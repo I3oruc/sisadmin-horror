@@ -701,15 +701,7 @@
 
       // MacBook loads after table (called from table loader)
       function loadMacOnTable(tx, tableTopY, tz) {
-        const paths = ['models/macbook_pro_proled_xdr.glb', 'models/macbook.glb'];
-        let i = 0;
-        function tryOne() {
-          if (i >= paths.length) {
-            console.warn('MacBook missing');
-            return;
-          }
-          const p = paths[i++];
-          gltfLoader.load(p, (gltf) => {
+        gltfLoader.load('models/macbook_pro_proled_xdr.glb', (gltf) => {
             const mac = gltf.scene;
             const box = new THREE.Box3().setFromObject(mac);
             const size = new THREE.Vector3();
@@ -726,9 +718,7 @@
             state.monitor = mac;
             state.pcInteractPos.set(tx, tableTopY + 0.4, tz + 0.5);
             console.log('MacBook on table y=', (tableTopY - min.y).toFixed(2));
-          }, undefined, tryOne);
-        }
-        tryOne();
+        }, undefined, (err) => console.warn('MacBook load failed', err));
       }
 
       // === CEILING LAMP (model + light) ===
