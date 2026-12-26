@@ -432,6 +432,46 @@
       cursor: pointer; font-size: 12px; backdrop-filter: blur(8px);
     }
     #exit-pc:hover { background: rgba(0,0,0,0.6); color: #fff; }
+    /* ---------- Job detail view (hh.ru vacancy page) ---------- */
+    .job-detail { display: none; flex: 1; min-height: 0; flex-direction: column; }
+    .job-detail.active { display: flex; }
+    .job-back {
+      align-self: flex-start; margin: 10px 14px 0; background: transparent; border: none;
+      color: var(--accent); font-size: 13px; cursor: pointer; padding: 4px 8px; border-radius: 6px;
+    }
+    .job-back:hover { background: var(--row-hover); }
+    .job-detail-scroll { flex: 1; overflow-y: auto; padding: 4px 20px 22px; color: var(--win-text); }
+    .jd-title { font-size: 21px; font-weight: 700; margin: 8px 0 4px; line-height: 1.3; }
+    .jd-salary { font-size: 18px; font-weight: 700; color: #30d158; margin-bottom: 4px; }
+    .jd-meta { font-size: 12px; opacity: 0.65; margin-bottom: 14px; }
+    .jd-about {
+      font-size: 13px; line-height: 1.6; margin: 0 0 6px; padding: 11px 13px;
+      background: var(--field-bg); border: 0.5px solid var(--field-border); border-radius: 10px;
+    }
+    .job-detail-scroll h3 {
+      font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px;
+      opacity: 0.55; margin: 18px 0 6px;
+    }
+    .job-detail-scroll ul { margin: 0; padding-left: 20px; font-size: 13px; line-height: 1.7; }
+    .jd-apply {
+      margin-top: 18px; padding-top: 14px; border-top: 0.5px solid var(--win-border);
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .jd-apply textarea {
+      background: var(--field-bg); border: 0.5px solid var(--field-border); border-radius: 10px;
+      color: var(--win-text); padding: 11px 13px; font: inherit; font-size: 13px;
+      resize: vertical; min-height: 46px; outline: none; user-select: text;
+    }
+    .jd-apply textarea:focus { border-color: var(--accent); }
+    .jd-apply-btn {
+      background: var(--accent); color: #fff; border: none; border-radius: 10px;
+      padding: 13px; font-size: 15px; font-weight: 700; cursor: pointer;
+    }
+    .jd-apply-btn:hover:not(:disabled) { filter: brightness(1.12); }
+    .jd-apply-btn:disabled { background: #30d158; cursor: default; }
+    .jd-applied-note { font-size: 12px; opacity: 0.65; }
+    .applied-badge { margin-top: 6px; font-size: 12px; color: #30d158; font-weight: 600; }
+
     /* Cinematic subtitles — small, clean, click to continue */
     #dialogue {
       position: absolute;
@@ -442,7 +482,7 @@
       justify-content: flex-end;
       padding: 0 32px 52px;
       pointer-events: auto;
-      z-index: 50;
+      z-index: 400;
       background: linear-gradient(to top, rgba(0,0,0,0.6) 0%, rgba(0,0,0,0.2) 55%, transparent 100%);
       min-height: 120px;
       cursor: pointer;
@@ -631,7 +671,7 @@
           </div>
           <div class="mwin-body">
             <div class="safari-toolbar">
-              <div class="safari-nav"><button>‹</button><button>›</button></div>
+              <div class="safari-nav"><button id="safari-back" title="Назад к списку">‹</button><button disabled style="opacity:.35">›</button></div>
               <div class="safari-url"><span class="lock">🔒</span>hh.ru/search/vacancy</div>
               <div class="safari-nav"><button id="reload-btn" title="Обновить">⟳</button></div>
             </div>
@@ -641,6 +681,10 @@
                 <button id="search-btn">Найти</button>
               </div>
               <div class="job-list" id="job-list"></div>
+              <div class="job-detail" id="job-detail">
+                <button class="job-back" id="job-back">‹ Все вакансии</button>
+                <div class="job-detail-scroll" id="job-detail-content"></div>
+              </div>
             </div>
           </div>
         </div>
@@ -1358,17 +1402,58 @@
 
     // ===================== JOB DATA =====================
     const jobVacancies = [
-      { title: 'Системный администратор', company: 'ООО «ТехноСервис»', salary: '80–110 тыс. ₽', city: 'Москва', exp: 'от 1 года' },
-      { title: 'Системный администратор / DevOps', company: 'АО «ДатаЦентр»', salary: '120–160 тыс. ₽', city: 'Москва', exp: 'от 3 лет' },
-      { title: 'Junior системный администратор', company: 'ИП Смирнов', salary: '55–70 тыс. ₽', city: 'Москва', exp: 'без опыта' },
-      { title: 'Системный администратор Linux', company: 'ООО «КлаудСофт»', salary: '100–140 тыс. ₽', city: 'Москва', exp: 'от 2 лет' },
-      { title: 'Helpdesk / Системный администратор', company: 'Банк «Северный»', salary: '70–90 тыс. ₽', city: 'Москва', exp: 'от 1 года' },
-      { title: 'Системный администратор', company: 'ООО «МедТех»', salary: '90–120 тыс. ₽', city: 'Москва', exp: 'от 2 лет' },
-      { title: 'Сетевой / Системный администратор', company: 'ПАО «СвязьИнвест»', salary: '110–150 тыс. ₽', city: 'Москва', exp: 'от 3 лет' },
-      { title: 'Системный администратор (удалённо)', company: 'ООО «РегионИТ»', salary: '70–95 тыс. ₽', city: 'Удалённо', exp: 'от 1 года' },
-      { title: 'Системный администратор Windows', company: 'АО «Промышленные системы»', salary: '85–115 тыс. ₽', city: 'Москва', exp: 'от 2 лет' },
-      { title: 'Системный администратор', company: 'ООО «ЛогистикПро»', salary: '75–100 тыс. ₽', city: 'Москва', exp: 'от 1 года' },
+      { title: 'Системный администратор', company: 'ООО «ТехноСервис»', salary: '80–110 тыс. ₽', city: 'Москва', exp: 'от 1 года',
+        about: 'Интегратор малого и среднего бизнеса: обслуживаем офисы клиентов по Москве и области. В команде шесть инженеров.',
+        duties: ['Сопровождение ~300 рабочих станций и серверов клиентов', 'Ввод в эксплуатацию и закупка оборудования', 'Устранение инцидентов по заявкам (SLA 4 часа)', 'Мелкая автоматизация: AD, групповые политики, скрипты'],
+        reqs: ['Опыт администрирования Windows Server от 1 года', 'Сети: TCP/IP, DNS, DHCP, VLAN', 'Виртуализация (Hyper-V или VMware)', 'Готовность к выездам по городу'],
+        conditions: ['5/2, офис у м. Электрозаводская', 'ДМС после испытательного срока', 'Оформление по ТК РФ'] },
+      { title: 'Системный администратор / DevOps', company: 'АО «ДатаЦентр»', salary: '120–160 тыс. ₽', city: 'Москва', exp: 'от 3 лет',
+        about: 'Крупный ЦОД: колокация, аренда стоек, частные облака. Инфраструктурная команда — 12 человек, круглосуточная сменность.',
+        duties: ['Поддержка Linux-парка (~1200 серверов) и мониторинга', 'Участие в дежурствах сменами', 'Деплой и поддержка CI/CD (GitLab)', 'Документирование процедур, разбор инцидентов'],
+        reqs: ['Linux глубоко: RHEL/Alma/Debian, systemd', 'L7 и балансировка: nginx, firewall', 'Ansible или аналогичный IaC', 'Kubernetes — будет плюсом'],
+        conditions: ['5/2, возможны дежурства', 'Годовая премия ~20%', 'Удалёнка не предусмотрена'] },
+      { title: 'Junior системный администратор', company: 'ИП Смирнов', salary: '55–70 тыс. ₽', city: 'Москва', exp: 'без опыта',
+        about: 'Небольшой сервисный отдел: обслуживание техники и сетей у клиента на севере Москвы. Ищут человека «без опыта, но с руками».',
+        duties: ['Установка и настройка ПК, ОС, офисного ПО', 'Прокладка и оконцовка кабеля, замена картриджей', 'Сопровождение внутреннего учёта (1С — плюс)', 'Помощь старшему инженеру на объектах'],
+        reqs: ['Базовое понимание устройства ПК и сетей', 'Ответственность и пунктуальность', 'Обучаемость важнее диплома'],
+        conditions: ['5/2, офис у клиента (Красногорск)', 'Испытательный срок 2 месяца'] },
+      { title: 'Системный администратор Linux', company: 'ООО «КлаудСофт»', salary: '100–140 тыс. ₽', city: 'Москва', exp: 'от 2 лет',
+        about: 'Разработчик облачной платформы для b2b. Ключевой офис — Москва, команда эксплуатации — 8 человек.',
+        duties: ['Сопровождение кластеров Kubernetes и PostgreSQL', 'Инциденты L3, эскалации от поддержки', 'Планирование мощности, участие в ревью', 'Ротация дежурств раз в 4 недели'],
+        reqs: ['Kubernetes и контейнеры в продакшене 2+ года', 'PostgreSQL: бэкапы, репликация, настройка', 'Linux, bash, немного python/go', 'Английский B1 для чтения документации'],
+        conditions: ['Гибрид (2 дня офис на Пречистенке)', 'ДМС, обучение, конференции'] },
+      { title: 'Helpdesk / Системный администратор', company: 'Банк «Северный»', salary: '70–90 тыс. ₽', city: 'Москва', exp: 'от 1 года',
+        about: 'Федеральный банк: процессинг, сети отделений, банкоматная сеть. Внутренняя поддержка — 150 человек, первая линия.',
+        duties: ['Обработка обращений: телефон, чат, заявки', 'Диагностика рабочих мест и банковского ПО', 'Выдача и списание техники, учёт в системе', 'Эскалация на вторую линию, контроль SLA'],
+        reqs: ['Опыт helpdesk от 1 года (банк — плюс)', 'Windows, Office, сеть уверенно', 'Грамотная речь, стрессоустойчивость'],
+        conditions: ['5/2, график 9:00–18:00', 'Белая зарплата и ДМС', 'Рост до второй линии — за полгода'] },
+      { title: 'Системный администратор', company: 'ООО «МедТех»', salary: '90–120 тыс. ₽', city: 'Москва', exp: 'от 2 лет',
+        about: 'Сеть частных клиник: 14 филиалов, цифровое медоборудование, МИС собственной разработки.',
+        duties: ['Сопровождение серверов и рабочих станций в 14 клиниках', 'Администрирование МИС (мед. информационная система)', 'Связь с вендорами, интеграции (HL7)', 'Выезды в филиалы по графику (~раз в месяц в каждый)'],
+        reqs: ['2+ года: Windows Server и MS SQL', 'Готовность к командировкам по Москве', 'Аккуратность при работе с медданными (ФЗ-152)'],
+        conditions: ['5/2, офис в центре (Трубная)', 'ДМС с конца испытательного срока'] },
+      { title: 'Сетевой / Системный администратор', company: 'ПАО «СвязьИнвест»', salary: '110–150 тыс. ₽', city: 'Москва', exp: 'от 3 лет',
+        about: 'Телеком-оператор магистрального уровня: транспортная сеть, городские узлы, каналы для юрлиц.',
+        duties: ['Эксплуатация узлов связи (Juniper/Cisco)', 'Мониторинг (Zabbix), участие в устранении аварий', 'Настройка и тестирование новых каналов', 'Ведение эксплуатационной документации'],
+        reqs: ['Сети L2/L3, BGP/OSPF — практика', 'Linux обязателен', 'Редкие ночные инциденты по графику'],
+        conditions: ['5/2 + оплачиваемые дежурства', 'Белая зарплата, годовые премии'] },
+      { title: 'Системный администратор (удалённо)', company: 'ООО «РегионИТ»', salary: '70–95 тыс. ₽', city: 'Удалённо', exp: 'от 1 года',
+        about: 'Аутсорсинг поддержки для региональных компаний: вся ИТ «на подряде» — от ноутбуков до АТС.',
+        duties: ['Удалённая поддержка (1С, почта, кассы)', 'Серверы клиентов: Windows/Linux', 'Реагирование на алерты Zabbix', 'Понятные письменные отчёты по задачам'],
+        reqs: ['Удалённый опыт от 1 года, самодисциплина', 'VPN/RDP/SSH, базовые скрипты', 'Терпение к региональным клиентам'],
+        conditions: ['Полностью удалённо, 5/2', 'Гибкое начало дня (9–11)'] },
+      { title: 'Системный администратор Windows', company: 'АО «Промышленные системы»', salary: '85–115 тыс. ₽', city: 'Москва', exp: 'от 2 лет',
+        about: 'Машиностроительный завод полного цикла: офисная инфраструктура, учёт, АСУ ТП. Завод в Химках.',
+        duties: ['Сопровождение AD, политик, файловых серверов', 'Взаимодействие с командой АСУ ТП', 'Заявки пользователей: Windows и Office', 'Ревизия прав доступа, инвентаризация'],
+        reqs: ['Windows Server, AD, GPO — уверенно', 'Опыт на производстве — плюс', 'Готовность работать на проходной (Химки)'],
+        conditions: ['5/2, график 8:00–17:00', 'Официальное оформление, соц. пакет завода'] },
+      { title: 'Системный администратор', company: 'ООО «ЛогистикПро»', salary: '75–100 тыс. ₽', city: 'Москва', exp: 'от 1 года',
+        about: '3PL-оператор: склады класса А, WMS, терминалы сбора данных, до 4000 сотрудников в пике.',
+        duties: ['Поддержка складской ИТ: ТСД, Wi-Fi, WMS', 'Ежедневная эксплуатация рабочих мест на складе', 'Заявки складского персонала в дни отгрузок', 'Учёт техники; работа с подрядчиками по Wi-Fi'],
+        reqs: ['Опыт от 1 года или сильный интерес к складской ИТ', 'Понимание Wi-Fi (site survey — плюс)', 'Стрессоустойчивость в дни отгрузок'],
+        conditions: ['5/2, склад в Подольске', 'Развозка от метро', 'Оформление по ТК РФ'] },
     ];
+    state.appliedJobs = new Set();
 
     const rejectionTemplates = [
       'Благодарим за интерес к вакансии. К сожалению, мы остановили свой выбор на другом кандидате.',
@@ -2023,31 +2108,78 @@
       const list = document.getElementById('job-list');
       list.innerHTML = '';
       jobVacancies.forEach((job, i) => {
+        job.id = i;
+        const applied = state.appliedJobs.has(i);
         const el = document.createElement('div');
-        el.className = 'job-item';
+        el.className = 'job-item' + (applied ? ' applied' : '');
         el.innerHTML = `
           <div class="title">${job.title}</div>
           <div class="meta">${job.company} · ${job.city} · опыт ${job.exp}</div>
           <div class="salary">${job.salary}</div>
+          ${applied ? '<div class="applied-badge">✓ Отклик отправлен</div>' : ''}
         `;
-        el.onclick = () => applyToJob(job, i);
+        el.onclick = () => openJobDetail(job);
         list.appendChild(el);
       });
     }
 
-    function applyToJob(job, idx) {
+    function showJobList() {
+      const detail = document.getElementById('job-detail');
+      if (detail) detail.classList.remove('active');
+      const list = document.getElementById('job-list');
+      if (list) list.style.display = '';
+    }
+
+    function escHtml(str) {
+      return String(str).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    }
+
+    function openJobDetail(job) {
+      const applied = state.appliedJobs.has(job.id);
+      const content = document.getElementById('job-detail-content');
+      content.innerHTML = `
+        <h1 class="jd-title">${escHtml(job.title)}</h1>
+        <div class="jd-salary">${escHtml(job.salary)}</div>
+        <div class="jd-meta">${escHtml(job.company)} · ${escHtml(job.city)} · опыт ${escHtml(job.exp)}</div>
+        <p class="jd-about">${escHtml(job.about)}</p>
+        <h3>Чем предстоит заниматься</h3>
+        <ul>${job.duties.map(d => `<li>${escHtml(d)}</li>`).join('')}</ul>
+        <h3>Что от вас ждут</h3>
+        <ul>${job.reqs.map(d => `<li>${escHtml(d)}</li>`).join('')}</ul>
+        <h3>Условия</h3>
+        <ul>${job.conditions.map(d => `<li>${escHtml(d)}</li>`).join('')}</ul>
+        <div class="jd-apply">
+          <textarea id="jd-letter" rows="2" placeholder="Сопроводительное письмо (необязательно)…"></textarea>
+          <button class="jd-apply-btn" id="jd-apply-btn" ${applied ? 'disabled' : ''}>${applied ? '✓ Отклик отправлен' : 'Откликнуться'}</button>
+          ${applied ? '<div class="jd-applied-note">Отклик отправлен · 18 декабря. Ожидайте ответ на почту.</div>' : ''}
+        </div>`;
+      content.querySelector('#jd-apply-btn').addEventListener('click', () => applyFromDetail(job));
+      document.getElementById('job-list').style.display = 'none';
+      const detail = document.getElementById('job-detail');
+      document.getElementById('job-detail-content').scrollTop = 0;
+      detail.classList.add('active');
+    }
+
+    function applyFromDetail(job) {
+      if (state.appliedJobs.has(job.id)) return;
+      state.appliedJobs.add(job.id);
       state.applications++;
-      // Simulate delay then rejection (most of the time)
-      showDialogue(`Отклик на «${job.title}» в ${job.company} отправлен.\n\nОжидание ответа...`, [
+      const btn = document.getElementById('jd-apply-btn');
+      btn.disabled = true;
+      btn.textContent = '✓ Отклик отправлен';
+      const note = document.createElement('div');
+      note.className = 'jd-applied-note';
+      note.textContent = 'Отклик отправлен · 18 декабря. Ожидайте ответ на почту.';
+      btn.parentElement.appendChild(note);
+      showDialogue(`Отклик на «${job.title}» в ${job.company} отправлен.\n\nСопроводительное письмо прикреплено.\nОжидание ответа...`, [
         { text: 'Продолжить', action: () => {
           hideDialogue();
-          // After a few applications, start getting rejections in mail
-          setTimeout(() => {
-            addRejectionMail(job);
-          }, 800 + Math.random() * 1200);
+          setTimeout(() => { addRejectionMail(job); }, 800 + Math.random() * 1200);
         }}
       ]);
+      renderJobList();
     }
+
 
     function addRejectionMail(job) {
       state.rejections++;
@@ -2431,9 +2563,14 @@ Northbridge Systems.
       const q = document.getElementById('job-query').value.trim();
       state.lastQuery = q;
       renderJobList();
+      showJobList();
     });
     const reloadBtn = document.getElementById('reload-btn');
-    if (reloadBtn) reloadBtn.addEventListener('click', renderJobList);
+    if (reloadBtn) reloadBtn.addEventListener('click', () => { renderJobList(); showJobList(); });
+
+    document.getElementById('job-back').addEventListener('click', showJobList);
+    const safariBack = document.getElementById('safari-back');
+    if (safariBack) safariBack.addEventListener('click', showJobList);
 
     // ===================== START =====================
     document.getElementById('start-btn').addEventListener('click', () => {
