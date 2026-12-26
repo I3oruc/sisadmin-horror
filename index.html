@@ -530,6 +530,100 @@
       letter-spacing: 2px; transition: all 0.3s;
     }
     #start-btn:hover { border-color: #aaa; color: #fff; background: rgba(255,255,255,0.05); }
+    #continue-btn {
+      display: none; margin-top: 14px; background: transparent; border: 1px solid #333;
+      color: #8a8a8a; padding: 11px 32px; font-size: 12px; cursor: pointer;
+      border-radius: 4px; letter-spacing: 2px; transition: all 0.3s;
+    }
+    #continue-btn:hover { border-color: #aaa; color: #fff; background: rgba(255,255,255,0.05); }
+
+
+    /* ===== Choice (branching) overlay ===== */
+    #choice-overlay {
+      position: absolute; inset: 0; z-index: 360; display: none;
+      align-items: flex-end; justify-content: center; padding-bottom: 12vh;
+      background: rgba(4,6,10,0.55); backdrop-filter: blur(2px);
+    }
+    #choice-overlay.open { display: flex; }
+    .ch-window {
+      width: min(560px, 92vw); background: rgba(16,19,27,0.96);
+      border: 1px solid #2e3547; border-radius: 14px; padding: 18px 20px;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.55);
+    }
+    .ch-text { color: #e2e7f4; font-size: 15px; line-height: 1.65; white-space: pre-wrap; margin-bottom: 14px; }
+    .ch-opts { display: flex; flex-direction: column; gap: 8px; }
+    .ch-opt {
+      text-align: left; background: #1b2230; border: 1px solid #2b354b; border-radius: 9px;
+      color: #cfd6ec; padding: 11px 13px; font-size: 13px; cursor: pointer; line-height: 1.45;
+      font-family: inherit;
+    }
+    .ch-opt:hover { border-color: #55678c; background: #202a3e; color: #fff; }
+
+    /* ===== Office week ===== */
+    #ticket-overlay {
+      position: absolute; inset: 0; z-index: 350; display: none;
+      align-items: center; justify-content: center;
+      background: rgba(4,6,10,0.82); backdrop-filter: blur(2px);
+    }
+    #ticket-overlay.open { display: flex; }
+    .tk-window {
+      width: min(760px, 94vw); height: min(560px, 88vh);
+      background: #141821; border: 1px solid #2a3142; border-radius: 12px;
+      display: flex; flex-direction: column; overflow: hidden;
+      box-shadow: 0 30px 80px rgba(0,0,0,0.6); font-family: inherit;
+    }
+    .tk-header {
+      display: flex; align-items: center; gap: 10px; padding: 10px 14px;
+      background: #1a1f2b; border-bottom: 1px solid #242b3a;
+    }
+    .tk-dots { display: flex; gap: 6px; }
+    .tk-dots .dot { width: 11px; height: 11px; border-radius: 50%; }
+    .dot.r { background: #ff5f57; } .dot.y { background: #febc2e; } .dot.g { background: #28c840; }
+    .tk-title { flex: 1; text-align: center; color: #9aa4bd; font-size: 12px; letter-spacing: 1px; }
+    .tk-close { background: transparent; border: 1px solid #333d52; color: #8a93ab; border-radius: 6px;
+      padding: 4px 10px; font-size: 11px; cursor: pointer; }
+    .tk-close:hover { color: #fff; border-color: #55607a; }
+    .tk-body { flex: 1; display: flex; min-height: 0; }
+    .tk-list {
+      width: 250px; border-right: 1px solid #242b3a; overflow-y: auto; padding: 8px;
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .tk-item {
+      background: #181e2a; border: 1px solid #232b3c; border-radius: 8px;
+      padding: 8px 10px; cursor: pointer; text-align: left; color: #cdd4e8;
+      font-size: 12px; line-height: 1.35;
+    }
+    .tk-item:hover { border-color: #3d4a68; }
+    .tk-item .tk-subj { font-weight: 600; font-size: 12px; }
+    .tk-item .tk-from { color: #7b849c; font-size: 10px; margin-top: 3px; }
+    .tk-item.done { opacity: 0.45; }
+    .tk-item.done .tk-subj::after { content: '  ✓'; color: #35d07f; }
+    .tk-detail { flex: 1; overflow-y: auto; padding: 16px; color: #dfe4f3; }
+    .tk-detail h3 { margin: 0 0 2px; font-size: 17px; font-weight: 600; }
+    .tk-detail .tk-meta { color: #7b849c; font-size: 11px; margin-bottom: 12px; }
+    .tk-detail .tk-body-text { font-size: 13px; line-height: 1.6; white-space: pre-wrap; color: #c4cbdf; }
+    .tk-opts { display: flex; flex-direction: column; gap: 8px; margin-top: 16px; }
+    .tk-opt {
+      text-align: left; background: #1b2230; border: 1px solid #2b354b; border-radius: 8px;
+      color: #cfd6ec; padding: 10px 12px; font-size: 12px; cursor: pointer; line-height: 1.45;
+    }
+    .tk-opt:hover { border-color: #4a5878; background: #1f2738; }
+    .tk-opt.correct { border-color: #35d07f; background: rgba(53,208,127,0.12); }
+    .tk-hint {
+      margin-top: 12px; padding: 8px 12px; border-radius: 8px; font-size: 12px;
+      background: rgba(254,188,46,0.08); border: 1px solid rgba(254,188,46,0.35); color: #e8c96a;
+    }
+    .tk-empty { color: #5b6379; text-align: center; margin-top: 60px; font-size: 13px; }
+    .tk-footer {
+      display: flex; justify-content: space-between; padding: 8px 16px; font-size: 11px;
+      color: #6b738a; border-top: 1px solid #242b3a; background: #171c26;
+    }
+    #office-note {
+      position: absolute; top: 46px; left: 50%; transform: translateX(-50%);
+      background: rgba(10,12,18,0.85); border: 1px solid #2a3142; color: #aab2cc;
+      padding: 6px 14px; border-radius: 6px; font-size: 12px; z-index: 260; display: none;
+      max-width: 80%; text-align: center;
+    }
 
     /* Interaction prompt */
     #interact-prompt {
@@ -863,6 +957,27 @@
       <div id="dim-overlay"></div>
       <button id="exit-pc">Esc — закрыть MacBook</button>
     </div>
+    <div id="ticket-overlay">
+      <div class="tk-window">
+        <div class="tk-header">
+          <div class="tk-dots"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span></div>
+          <div class="tk-title">HELPDESK · NORTHBRIDGE SYSTEMS</div>
+          <button class="tk-close" id="ticket-close">Закрыть</button>
+        </div>
+        <div class="tk-body">
+          <div class="tk-list" id="tk-list"></div>
+          <div class="tk-detail" id="tk-detail"><div class="tk-empty">Выберите тикет слева…</div></div>
+        </div>
+        <div class="tk-footer"><span id="tk-day-label">День 1 · 23 декабря</span><span id="tk-progress">0/4</span></div>
+      </div>
+    </div>
+    <div id="choice-overlay">
+      <div class="ch-window">
+        <div class="ch-text" id="ch-text"></div>
+        <div class="ch-opts" id="ch-opts"></div>
+      </div>
+    </div>
+    <div id="office-note"></div>
     <div id="dialogue"></div>
     <div id="fade"></div>
 
@@ -870,6 +985,7 @@
       <h1>КАНУН</h1>
       <p>интерактивная история</p>
       <button id="start-btn">НАЧАТЬ</button>
+      <button id="continue-btn">ПРОДОЛЖИТЬ</button>
     </div>
   </div>
 
@@ -908,6 +1024,16 @@
       lookingAtSwitch: false,
       lookingAtBed: false,
       lookingAtFridge: false,
+      lookingAtDoor: false,
+      lookingAtDesk: false,
+      lookingAtOleg: false,
+      lookingAtMasha: false,
+      lookingAtDenis: false,
+      lookingAtMeeting: false,
+      lookingAtServer: false,
+      lookingAtOfficeFridge: false,
+      lookingAtOfficeTable: false,
+      lookingAtExit: false,
       switchPos: new THREE.Vector3(-3.3, 1.4, 0.35),
       bedPos: new THREE.Vector3(-2.7, 0, -1.88),
       fridgePos: new THREE.Vector3(2.6, 0, 2.4),
@@ -916,14 +1042,69 @@
       lampMesh: null,
       hunger: 40,
       energy: 55,
-      foodLeft: 3
+      foodLeft: 3,
+      sceneId: 'apartment',
+      office: {
+        dayIdx: 0,          // 0..4 → 23..27 декабря
+        ticketsDone: [],
+        flags: {},          // envelope, chat3am, denisWarning, ...
+        met: {},            // oleg, masha, denis, guard
+        lunchDone: false,
+        missedTickets: 0,
+        weekDone: false
+      }
     };
+
+
+    // ===================== SAVE / LOAD =====================
+    const SAVE_KEY = 'sisadmin-save-v1';
+    function saveGame() {
+      if (state.phase === 'title') return;
+      try {
+        const data = {
+          v: 2,
+          day: state.day, hour: state.hour, minute: state.minute,
+          rejections: state.rejections, applications: state.applications, hasOffer: state.hasOffer,
+          hunger: state.hunger, energy: state.energy, foodLeft: state.foodLeft,
+          mails: state.mails, appliedJobs: [...state.appliedJobs],
+          notes: (document.getElementById('notes-text') || {}).value || '',
+          office: state.office, sceneId: state.sceneId
+        };
+        localStorage.setItem(SAVE_KEY, JSON.stringify(data));
+      } catch (e) { console.warn('save failed', e); }
+    }
+    function loadSaveData() {
+      try { const raw = localStorage.getItem(SAVE_KEY); return raw ? JSON.parse(raw) : null; }
+      catch (e) { return null; }
+    }
+    function clearSave() { try { localStorage.removeItem(SAVE_KEY); } catch (e) {} }
+    function restoreSave(d) {
+      state.day = d.day ?? state.day; state.hour = d.hour ?? 14; state.minute = d.minute ?? 0;
+      state.rejections = d.rejections ?? 0;
+      state.applications = d.applications ?? 0;
+      state.hasOffer = !!d.hasOffer;
+      state.hunger = d.hunger ?? 40; state.energy = d.energy ?? 55; state.foodLeft = d.foodLeft ?? 3;
+      state.mails = Array.isArray(d.mails) ? d.mails : [];
+      state.appliedJobs = new Set(Array.isArray(d.appliedJobs) ? d.appliedJobs : []);
+      state.office = Object.assign({
+        dayIdx: 0, ticketsDone: [], flags: {}, met: {},
+        lunchDone: false, missedTickets: 0, weekDone: false
+      }, d.office || {});
+      // Всегда просыпаемся дома — продолжение восстановит тот же день
+      state.sceneId = 'apartment';
+      const notes = document.getElementById('notes-text');
+      if (notes && typeof d.notes === 'string') notes.value = d.notes;
+      updateTimeDisplay();
+    }
+    window.addEventListener('beforeunload', saveGame);
 
     // ===================== THREE.JS SETUP =====================
     const container = document.getElementById('canvas-container');
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0x0b0c10);
     scene.fog = new THREE.FogExp2(0x0b0c10, 0.045);
+    let officeScene = null; // строится лениво в createOffice()
+    function activeScene() { return (state.sceneId === 'office' && officeScene) ? officeScene : scene; }
 
     const camera = new THREE.PerspectiveCamera(68, window.innerWidth / window.innerHeight, 0.05, 40);
     camera.position.set(0.3, 1.55, 2.4);
@@ -1363,6 +1544,7 @@
         { x: -3.4, z: 1.0, r: 0.55 },    // door
         { x: 2.6, z: 2.5, r: 0.7 },      // fridge
       ];
+      state.apartmentColliders = state.colliders.slice();
 
       // Fill from door side
       const fill = new THREE.DirectionalLight(0xe8e0d0, 0.22);
@@ -1399,6 +1581,862 @@
     }
 
     createApartment();
+
+    // ===================== OFFICE WEEK =====================
+    // Дни: 23..27 декабря 2026 (28-е — утро письма про дежурство)
+    const OFFICE_DAYS = ['23 декабря', '24 декабря', '25 декабря', '26 декабря', '27 декабря'];
+    const OFFICE_WEEKDAYS = ['среда', 'четверг', 'пятница', 'суббота', 'воскресенье'];
+    const OFFICE_BOUNDS = { xMin: -7.5, xMax: 7.5, zMin: -4.5, zMax: 4.5 };
+
+    function officeDayDate() { return 23 + state.office.dayIdx; }
+    function localToOfficeDay() { state.office.dayIdx = Math.max(0, Math.min(4, state.day - 23)); }
+
+    function makeLabelTex(text, sub = '', accent = '#d8c47a') {
+      const c = document.createElement('canvas'); c.width = 512; c.height = 256;
+      const g = c.getContext('2d');
+      g.fillStyle = '#15181f'; g.fillRect(0, 0, c.width, c.height);
+      g.strokeStyle = '#2c3242'; g.lineWidth = 6; g.strokeRect(10, 10, c.width - 20, c.height - 20);
+      g.fillStyle = accent; g.font = 'bold 44px -apple-system, Arial'; g.textAlign = 'center';
+      g.fillText(text, c.width / 2, sub ? 118 : 148);
+      if (sub) { g.fillStyle = '#8a93ab'; g.font = '28px -apple-system, Arial'; g.fillText(sub, c.width / 2, 176); }
+      const t = new THREE.CanvasTexture(c); t.anisotropy = 4; return t;
+    }
+    function makePosterTex() {
+      const c = document.createElement('canvas'); c.width = 512; c.height = 640;
+      const g = c.getContext('2d');
+      g.fillStyle = '#0e1420'; g.fillRect(0, 0, 512, 640);
+      g.fillStyle = '#1b2740'; g.fillRect(40, 40, 432, 560);
+      g.fillStyle = '#e8ecf8'; g.font = 'bold 52px Georgia, serif'; g.textAlign = 'center';
+      g.fillText('ПРОЦЕСС', 256, 180); g.fillText('НЕ ЖДЁТ', 256, 250);
+      g.fillStyle = '#d8c47a'; g.font = '22px -apple-system, Arial';
+      g.fillText('Northbridge Systems', 256, 360);
+      g.fillStyle = '#5b6a8f'; g.font = '18px -apple-system, Arial';
+      g.fillText('мы нанимаем лучших', 256, 400);
+      const t = new THREE.CanvasTexture(c); t.anisotropy = 4; return t;
+    }
+    function makeClockTex() {
+      const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+      const g = c.getContext('2d');
+      g.fillStyle = '#e8e6df'; g.beginPath(); g.arc(128, 128, 120, 0, 7); g.fill();
+      g.strokeStyle = '#222'; g.lineWidth = 8; g.stroke();
+      g.fillStyle = '#222';
+      for (let i = 0; i < 12; i++) {
+        const a = i * Math.PI / 6;
+        g.beginPath(); g.arc(128 + Math.sin(a) * 96, 128 - Math.cos(a) * 96, i % 3 ? 5 : 9, 0, 7); g.fill();
+      }
+      g.strokeStyle = '#111'; g.lineWidth = 7; g.beginPath(); g.moveTo(128, 128); g.lineTo(128 + 40, 128 - 62); g.stroke();
+      g.lineWidth = 4; g.beginPath(); g.moveTo(128, 128); g.lineTo(128 + 72, 128 - 30); g.stroke();
+      return new THREE.CanvasTexture(c);
+    }
+
+    function createOffice() {
+      officeScene = new THREE.Scene();
+      officeScene.background = new THREE.Color(0x0d0f14);
+      officeScene.fog = new THREE.FogExp2(0x0d0f14, 0.03);
+
+      // Lighting — холодный офисный свет
+      officeScene.add(new THREE.HemisphereLight(0xdde6f5, 0x23252c, 1.15));
+      officeScene.add(new THREE.AmbientLight(0xaeb8cc, 0.35));
+      const key = new THREE.DirectionalLight(0xfff3e0, 0.6);
+      key.position.set(2, 6, 3);
+      officeScene.add(key);
+      const fill = new THREE.PointLight(0xc3d3ee, 0.55, 26);
+      fill.position.set(0, 2.6, 0);
+      officeScene.add(fill);
+      const fill2 = new THREE.PointLight(0xc3d3ee, 0.45, 24);
+      fill2.position.set(-6, 2.6, -2);
+      officeScene.add(fill2);
+      const fill3 = new THREE.PointLight(0xc3d3ee, 0.4, 22);
+      fill3.position.set(5, 2.6, 2.5);
+      officeScene.add(fill3);
+
+      // Floor — серый ковролин
+      const floorC = document.createElement('canvas'); floorC.width = floorC.height = 256;
+      const fg = floorC.getContext('2d');
+      fg.fillStyle = '#3a3f4a'; fg.fillRect(0, 0, 256, 256);
+      for (let i = 0; i < 900; i++) {
+        fg.fillStyle = `rgba(255,255,255,${Math.random() * 0.05})`;
+        fg.fillRect(Math.random() * 256, Math.random() * 256, 3, 3);
+      }
+      for (let i = 0; i < 700; i++) {
+        fg.fillStyle = `rgba(0,0,0,${Math.random() * 0.18})`;
+        fg.fillRect(Math.random() * 256, Math.random() * 256, 3, 3);
+      }
+      const floorTex = new THREE.CanvasTexture(floorC);
+      floorTex.wrapS = floorTex.wrapT = THREE.RepeatWrapping; floorTex.repeat.set(8, 5);
+      const floor = new THREE.Mesh(
+        new THREE.PlaneGeometry(16, 10),
+        new THREE.MeshStandardMaterial({ map: floorTex, roughness: 0.98 })
+      );
+      floor.rotation.x = -Math.PI / 2;
+      officeScene.add(floor);
+
+      // Ceiling
+      const ceil = new THREE.Mesh(
+        new THREE.PlaneGeometry(16, 10),
+        new THREE.MeshBasicMaterial({ color: 0x565d6b })
+      );
+      ceil.rotation.x = Math.PI / 2; ceil.position.y = 3.0;
+      officeScene.add(ceil);
+
+      // Walls
+      const wallMat = new THREE.MeshStandardMaterial({ color: 0xb9bcc4, roughness: 0.92 });
+      const wallMatDark = new THREE.MeshStandardMaterial({ color: 0x6d7280, roughness: 0.95 });
+      const mkWall = (w, h, x, y, z, ry = 0, mat = wallMat) => {
+        const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat);
+        m.position.set(x, y, z); m.rotation.y = ry; officeScene.add(m);
+      };
+      mkWall(16, 3.0, 0, 1.5, -5, 0);            // north (кабинеты)
+      mkWall(10, 3.0, -8, 1.5, 0, Math.PI / 2);  // west
+      mkWall(10, 3.0, 8, 1.5, 0, -Math.PI / 2, wallMatDark); // east (серверная)
+      mkWall(16, 3.0, 0, 1.5, 5, Math.PI);       // south (вход)
+      // Потолочные световые панели
+      const panelMat = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xf4f6ff, emissiveIntensity: 0.9 });
+      [[-5, -2.2], [0, -2.2], [5, -2.2], [-5, 2.2], [0, 2.2], [5, 2.2]].forEach(([x, z]) => {
+        const p = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 1.0), panelMat);
+        p.rotation.x = Math.PI / 2; p.position.set(x, 2.96, z);
+        officeScene.add(p);
+      });
+
+      // ===== Рабочие места: 2 ряда по 4 стола =====
+      const deskTopMat = new THREE.MeshStandardMaterial({ color: 0x7a6a52, roughness: 0.7 });
+      const deskLegMat = new THREE.MeshStandardMaterial({ color: 0x2b2b30, roughness: 0.5, metalness: 0.4 });
+      const screenOff = new THREE.MeshStandardMaterial({ color: 0x05070c, roughness: 0.25, metalness: 0.15, emissive: 0x0a0f1e, emissiveIntensity: 0.7 });
+      const screenOn = new THREE.MeshStandardMaterial({ color: 0x10131c, roughness: 0.2, emissive: 0x27324f, emissiveIntensity: 1.35 });
+      const chairMat = new THREE.MeshStandardMaterial({ color: 0x1d1f26, roughness: 0.9 });
+
+      const mkDesk = (x, z, playerDesk = false, occupied = true) => {
+        const g = new THREE.Group();
+        const top = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.06, 0.8), deskTopMat);
+        top.position.set(0, 0.74, 0); g.add(top);
+        [[-0.78, -0.32], [0.78, -0.32], [-0.78, 0.32], [0.78, 0.32]].forEach(([lx, lz]) => {
+          const leg = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.74, 0.06), deskLegMat);
+          leg.position.set(lx, 0.37, lz); g.add(leg);
+        });
+        // Монитор
+        const mon = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.34, 0.05), occupied ? screenOn : screenOff);
+        mon.position.set(0, 1.05, -0.18); g.add(mon);
+        const stand = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.18, 0.09), deskLegMat);
+        stand.position.set(0, 0.86, -0.18); g.add(stand);
+        // Клавиатура
+        const kb = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.025, 0.15), new THREE.MeshStandardMaterial({ color: 0x2f333c, roughness: 0.6 }));
+        kb.position.set(0, 0.78, 0.12); g.add(kb);
+        // Стул
+        const seat = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.07, 18), chairMat);
+        seat.position.set(0, 0.48, 0.62); g.add(seat);
+        const back = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.55, 0.06), chairMat);
+        back.position.set(0, 0.78, 0.88); g.add(back);
+        if (playerDesk) {
+          // Монитор игрока поярче
+          mon.material = new THREE.MeshStandardMaterial({ color: 0x0c1018, emissive: 0x31405f, emissiveIntensity: 1.6, roughness: 0.2 });
+          // Кружка
+          const mug = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.12, 14), new THREE.MeshStandardMaterial({ color: 0xb03030, roughness: 0.4 }));
+          mug.position.set(0.62, 0.84, 0.08); g.add(mug);
+          // Папка с документами
+          const folder = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.04, 0.22), new THREE.MeshStandardMaterial({ color: 0xc9a23f, roughness: 0.8 }));
+          folder.position.set(-0.55, 0.79, 0.05); folder.rotation.y = 0.4; g.add(folder);
+        }
+        g.position.set(x, 0, z);
+        officeScene.add(g);
+      };
+      // Два ряда столов
+      mkDesk(-4.6, -1.7, false, true);
+      mkDesk(-2.2, -1.7, false, true);
+      mkDesk(0.2, -1.7, false, true);
+      mkDesk(2.6, -1.7, false, false);  // пустой стол «нового»
+      mkDesk(-4.6, 1.3, false, true);
+      mkDesk(-2.2, 1.3, false, true);
+      mkDesk(0.2, 1.3, false, true);
+      mkDesk(2.4, 1.5, true, true);     // стол игрока (у окна/переговорной)
+
+      // ===== Кабинетные двери (северная стена) =====
+      const doorFrameMat = new THREE.MeshStandardMaterial({ color: 0x4a4137, roughness: 0.6 });
+      const doorMat = new THREE.MeshStandardMaterial({ color: 0x5d5346, roughness: 0.75 });
+      const mkDoor = (x, nameText, subText) => {
+        const frame = new THREE.Mesh(new THREE.BoxGeometry(1.14, 2.24, 0.1), doorFrameMat);
+        frame.position.set(x, 1.12, -4.93); officeScene.add(frame);
+        const door = new THREE.Mesh(new THREE.BoxGeometry(0.98, 2.08, 0.06), doorMat);
+        door.position.set(x, 1.04, -4.88); officeScene.add(door);
+        const signTex = makeLabelTex(nameText, subText);
+        const sign = new THREE.Mesh(
+          new THREE.PlaneGeometry(0.72, 0.36),
+          new THREE.MeshStandardMaterial({ map: signTex, emissive: 0xffffff, emissiveMap: signTex, emissiveIntensity: 0.35, roughness: 0.6 })
+        );
+        sign.position.set(x, 1.62, -4.84); officeScene.add(sign);
+        const handle = new THREE.Mesh(new THREE.SphereGeometry(0.045, 10, 10), new THREE.MeshStandardMaterial({ color: 0xd8c47a, metalness: 0.85, roughness: 0.25 }));
+        handle.position.set(x + 0.36, 1.0, -4.83); officeScene.add(handle);
+      };
+      mkDoor(-5.4, 'О. СЕРГЕЕВ', 'тимлид · 204');
+      mkDoor(-2.6, 'М. КОВАЛЁВА', 'офис-менеджер · 202');
+      mkDoor(0.2, 'Д. АРТЕМЬЕВ', 'системный администратор · 201');
+      mkDoor(3.0, 'ПЕРЕГОВОРНАЯ', 'только по заявке');
+
+      // ===== Серверная — стеклянная стена + дверь (восток) =====
+      const glassMat = new THREE.MeshStandardMaterial({ color: 0x9fc4d8, transparent: true, opacity: 0.16, roughness: 0.08, metalness: 0.1 });
+      const glass = new THREE.Mesh(new THREE.PlaneGeometry(9.6, 3.0), glassMat);
+      glass.position.set(7.9, 1.5, 0); glass.rotation.y = -Math.PI / 2; officeScene.add(glass);
+      // Стойки внутри серверной
+      const rackMat = new THREE.MeshStandardMaterial({ color: 0x14161c, roughness: 0.4, metalness: 0.6 });
+      for (let i = 0; i < 5; i++) {
+        const rack = new THREE.Mesh(new THREE.BoxGeometry(0.9, 2.1, 0.8), rackMat);
+        rack.position.set(6.7, 1.05, -3.2 + i * 1.55); officeScene.add(rack);
+        for (let j = 0; j < 10; j++) {
+          const led = new THREE.Mesh(
+            new THREE.PlaneGeometry(0.06, 0.03),
+            new THREE.MeshStandardMaterial({ color: 0x000000, emissive: (j * 7 + i) % 3 === 0 ? 0x25e065 : ((j + i) % 4 === 0 ? 0xffc542 : 0x25e065), emissiveIntensity: 2 })
+          );
+          led.position.set(6.28, 0.35 + j * 0.17, -3.2 + i * 1.55); led.rotation.y = -Math.PI / 2; officeScene.add(led);
+        }
+      }
+      // Дверь серверной
+      const srvDoor = new THREE.Mesh(new THREE.BoxGeometry(0.08, 2.15, 1.1), new THREE.MeshStandardMaterial({ color: 0x2e333d, roughness: 0.5, metalness: 0.5 }));
+      srvDoor.position.set(7.95, 1.07, 0.8); officeScene.add(srvDoor);
+      const srvSignTex = makeLabelTex('СЕРВЕРНАЯ', 'только по заявке', '#e06c5a');
+      const srvSign = new THREE.Mesh(
+        new THREE.PlaneGeometry(0.8, 0.4),
+        new THREE.MeshStandardMaterial({ map: srvSignTex, emissive: 0xffffff, emissiveMap: srvSignTex, emissiveIntensity: 0.4 })
+      );
+      srvSign.position.set(7.83, 1.66, 0.8); srvSign.rotation.y = -Math.PI / 2; officeScene.add(srvSign);
+
+      // ===== Кухня (юго-запад) =====
+      const kitchenMat = new THREE.MeshStandardMaterial({ color: 0x8b909b, roughness: 0.7 });
+      const counter = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.9, 0.62), kitchenMat);
+      counter.position.set(-6.6, 0.45, 3.6); officeScene.add(counter);
+      const microwave = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.32, 0.4), new THREE.MeshStandardMaterial({ color: 0x22242a, roughness: 0.35, metalness: 0.5 }));
+      microwave.position.set(-7.0, 1.06, 3.58); officeScene.add(microwave);
+      const fridge = new THREE.Mesh(new THREE.BoxGeometry(0.78, 1.9, 0.72), new THREE.MeshStandardMaterial({ color: 0xd6d9de, roughness: 0.35, metalness: 0.15 }));
+      fridge.position.set(-7.5, 0.95, 1.6); officeScene.add(fridge);
+      const tableTop = new THREE.Mesh(new THREE.CylinderGeometry(0.72, 0.72, 0.06, 20), new THREE.MeshStandardMaterial({ color: 0x746a58, roughness: 0.7 }));
+      tableTop.position.set(-5.3, 0.76, 2.4); officeScene.add(tableTop);
+      const tableLeg = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.09, 0.74, 12), deskLegMat);
+      tableLeg.position.set(-5.3, 0.37, 2.4); officeScene.add(tableLeg);
+
+      // ===== Растения и плакат =====
+      const potMat = new THREE.MeshStandardMaterial({ color: 0x9a4632, roughness: 0.6 });
+      const leafMat = new THREE.MeshStandardMaterial({ color: 0x2e5d33, roughness: 0.9 });
+      [[5.6, -4.2], [-7.3, -4.2]].forEach(([x, z]) => {
+        const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.17, 0.42, 14), potMat);
+        pot.position.set(x, 0.21, z); officeScene.add(pot);
+        const leaves = new THREE.Mesh(new THREE.ConeGeometry(0.38, 0.95, 10), leafMat);
+        leaves.position.set(x, 0.92, z); officeScene.add(leaves);
+      });
+      const posterTex = makePosterTex();
+      const poster = new THREE.Mesh(
+        new THREE.PlaneGeometry(1.5, 1.85),
+        new THREE.MeshStandardMaterial({ map: posterTex, emissive: 0xffffff, emissiveMap: posterTex, emissiveIntensity: 0.25, roughness: 0.8 })
+      );
+      poster.position.set(7.82, 1.6, -2.6); poster.rotation.y = -Math.PI / 2; officeScene.add(poster);
+      const clockTex = makeClockTex();
+      const clockMesh = new THREE.Mesh(new THREE.CircleGeometry(0.32, 32), new THREE.MeshStandardMaterial({ map: clockTex, roughness: 0.5 }));
+      clockMesh.position.set(0, 2.35, -4.93); officeScene.add(clockMesh);
+
+      // ===== Выход (юг, центр) =====
+      const exitFrame = new THREE.Mesh(new THREE.BoxGeometry(1.7, 2.5, 0.16), doorFrameMat);
+      exitFrame.position.set(0, 1.25, 4.93); officeScene.add(exitFrame);
+      const exitDoor = new THREE.Mesh(new THREE.BoxGeometry(1.4, 2.3, 0.1), new THREE.MeshStandardMaterial({ color: 0x28303c, roughness: 0.35, metalness: 0.55 }));
+      exitDoor.position.set(0, 1.15, 4.9); officeScene.add(exitDoor);
+      const exitSignTex = makeLabelTex('ВЫХОД', '', '#7fd0a0');
+      const exitSign = new THREE.Mesh(
+        new THREE.PlaneGeometry(0.6, 0.3),
+        new THREE.MeshStandardMaterial({ map: exitSignTex, emissive: 0xffffff, emissiveMap: exitSignTex, emissiveIntensity: 0.7 })
+      );
+      exitSign.position.set(0, 2.42, 4.83); exitSign.rotation.y = Math.PI; officeScene.add(exitSign);
+
+      // ===== Коллайдеры офиса =====
+      state.officeColliders = [
+        { x: -4.6, z: -1.7, r: 1.0 }, { x: -2.2, z: -1.7, r: 1.0 }, { x: 0.2, z: -1.7, r: 1.0 }, { x: 2.6, z: -1.7, r: 1.0 },
+        { x: -4.6, z: 1.3, r: 1.0 }, { x: -2.2, z: 1.3, r: 1.0 }, { x: 0.2, z: 1.3, r: 1.0 }, { x: 2.4, z: 1.5, r: 1.0 }, // игрок — включает стол игрока
+        { x: -6.6, z: 3.6, r: 1.1 }, { x: -7.5, z: 1.6, r: 0.6 }, { x: -5.3, z: 2.4, r: 0.78 },
+        { x: -5.4, z: -4.6, r: 0.75 }, { x: -2.6, z: -4.6, r: 0.75 }, { x: 0.2, z: -4.6, r: 0.75 }, { x: 3.0, z: -4.6, r: 0.75 },
+        { x: 6.7, z: 0, r: 2.6 },   // серверная
+        { x: 5.6, z: -4.2, r: 0.4 }, { x: -7.3, z: -4.2, r: 0.4 }
+      ];
+      state.officeCollidersNote = true;
+
+      console.log('Office built');
+    }
+
+    // Апартаментная дверь — выход на работу
+    state.apartmentDoorPos = new THREE.Vector3(-3.4, 0, 1.0);
+
+
+    function showWeekFinale() {
+      state.office.weekDone = true;
+      pushMail({
+        from: 'Northbridge Systems',
+        subject: 'Дежурство 29–31 декабря',
+        body: 'Добрый вечер.\n\nНапоминаем: согласно трудовому договору вы выходите на дежурство в ночь с 29 на 30 декабря.\nЯвка строго обязательна. Опоздание считается неявкой.\nУточнение: опоздание отсутствует как категория.\n\nМы в вас не сомневались.',
+        type: 'offer'
+      });
+      AudioSys.offerChime();
+      saveGame();
+      showDialogue('28 декабря. Утро.\n\nРазблокируешь телефон — письмо от «Northbridge Systems».\nТема складывается сама: Дежурство. 29–31 декабря.\n\nМаша подпишет «Об неразглашении». Олег уже знает. Денис знает больше всех.\n\nТы перечитываешь письмо четыре раза.\n\n(Конец обучающей недели. Продолжение — дежурство и Новый год — будет в следующем обновлении.)', [
+        { text: 'Закрыть письмо', action: hideDialogue }
+      ]);
+    }
+
+    // ===================== CHOICE OVERLAY =====================
+    function showChoice(text, options) {
+      const overlay = document.getElementById('choice-overlay');
+      document.getElementById('ch-text').innerHTML = String(text).replace(/\n/g, '<br>');
+      const box = document.getElementById('ch-opts');
+      box.innerHTML = '';
+      options.forEach(o => {
+        const b = document.createElement('button');
+        b.className = 'ch-opt';
+        b.textContent = o.text;
+        b.addEventListener('click', () => {
+          AudioSys.tick();
+          hideChoice();
+          if (o.action) o.action();
+        });
+        box.appendChild(b);
+      });
+      document.getElementById('bottom-hint').style.opacity = '0';
+      overlay.classList.add('open');
+      if (document.pointerLockElement) controls.unlock();
+    }
+    function hideChoice() {
+      document.getElementById('choice-overlay').classList.remove('open');
+      const hint = document.getElementById('bottom-hint');
+      if (hint) hint.style.opacity = state.atComputer ? '0' : '0.85';
+    }
+
+    // ===================== OFFICE LOGIC =====================
+    function clearMoveKeys() { move.forward = move.back = move.left = move.right = false; velocity.set(0, 0, 0); }
+    function teleport(x, z, yaw) {
+      clearMoveKeys();
+      controls.object.position.set(x, 1.55, z);
+      if (yaw !== undefined) controls.object.rotation.set(0, yaw, 0);
+      state.stepTimer = 0;
+    }
+    function setScene(name) {
+      state.sceneId = name;
+      state.colliders = (name === 'office' ? state.officeColliders : state.apartmentColliders).map(c => ({ ...c }));
+      state.lookingAtPC = state.lookingAtSwitch = state.lookingAtBed = state.lookingAtFridge = state.lookingAtDoor = false;
+      state.lookingAtDesk = state.lookingAtOleg = state.lookingAtMasha = state.lookingAtDenis = state.lookingAtMeeting = state.lookingAtServer = state.lookingAtOfficeFridge = state.lookingAtOfficeTable = state.lookingAtExit = false;
+      const hint = document.getElementById('bottom-hint');
+      if (hint) hint.textContent = name === 'office'
+        ? 'WASD — по офису · E — взаимодействие · тикеты — на своём рабочем месте'
+        : 'WASD — ходить · Мышь — смотреть · E — открыть MacBook · Esc — закрыть';
+      updateInteractPrompt();
+    }
+    function setTime(h, m) { state.hour = ((h % 24) + 24) % 24; state.minute = m; updateTimeDisplay(); }
+    function setLocation(t) { document.getElementById('location').textContent = t; }
+    function officeAdvance(mins) {
+      let total = state.hour * 60 + state.minute + mins;
+      state.hour = Math.floor(total / 60) % 24;
+      state.minute = Math.floor(total % 60);
+      updateTimeDisplay();
+    }
+    function fadeTo(ms, midFn) {
+      const fade = document.getElementById('fade');
+      fade.classList.add('active');
+      setTimeout(() => {
+        if (midFn) midFn();
+        setTimeout(() => fade.classList.remove('active'), 350);
+      }, ms);
+    }
+    function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+    function pushMail(mail) {
+      mail.id = state.mails.length ? Math.max(...state.mails.map(m => m.id ?? 0)) + 1 : 0;
+      mail.unread = true;
+      state.mails.unshift(mail);
+      if (typeof renderMailList === 'function') renderMailList();
+      if (typeof updateMailBadge === 'function') updateMailBadge();
+    }
+
+    // ---------- Апартамент: look flags from position ----------
+    function computeApartmentLook(pos) {
+      const distXZ = (ax, az) => Math.hypot(pos.x - ax, pos.z - az);
+      state.lookingAtPC = state.pcInteractPos
+        ? distXZ(state.pcInteractPos.x, state.pcInteractPos.z) < 1.7 : false;
+      state.lookingAtSwitch = distXZ(state.switchPos.x, state.switchPos.z) < 1.6;
+      state.lookingAtBed = distXZ(state.bedPos.x, state.bedPos.z) < 2.2;
+      state.lookingAtFridge = distXZ(state.fridgePos.x, state.fridgePos.z) < 1.9;
+      state.lookingAtDoor = distXZ(state.apartmentDoorPos.x, state.apartmentDoorPos.z) < 1.6;
+    }
+
+    // ---------- Дорога на работу ----------
+    const MORNING_EVENTS = [
+      { flag: 'advertBoard', text: 'На стене у входа — новый плакат: «NORTHBRIDGE SYSTEMS ИЩЕТ ЛУЧШИХ. ОСТАЛЬНЫЕ — ЛИШНИЕ».\nРядом — стрелка вниз. Никто не комментирует.' },
+      { flag: 'smsMama', text: 'SMS от «Мамы»: «Сынок, как на новой работе? Ты там не перерабатывайся. И поешь нормально».\nТы пишешь «всё нормально». Удаляешь. Пишешь снова.' },
+      { flag: 'readerNewspaper', text: 'В вагоне напротив — мужчина в пальто читает газету.\nНа первой полосе — только логотип: звезда в круге.\nУвидев, что ты смотришь, он сворачивает газету и смотрит в окно.' },
+      { flag: 'stationOtchet', text: 'В вагоне объявляют: «Осторожно, двери открываются. Станция… Отдельная».\nТы не находил такой станции на схеме метро никогда.\nВпрочем, темнее стало только на минуту.' },
+      { flag: 'forgotBadge', text: 'На подходе к проходной ты понимаешь, что оставил пропуск дома.\nОхранник смотрит на тебя ровно три секунды — и молча кивает в сторону турникета.\nОн так смотрит всегда. Всем.' },
+      { flag: 'nightWorkerBus', text: 'Маршрутка почти пуста. Водитель не включает радио.\nНа лобовом стекле наклейка: «Работа — это всё. Остальное — сон».' }
+    ];
+    const EVENING_EVENTS = [
+      { flag: 'shopQueue', text: 'В ларьке у проходной — очередь из таких же, как ты.\nВсе берут одно и то же: доширак и сигареты.\nНикто не разговаривает.' },
+      { flag: 'liftBroken', text: 'В подъезде твой лифт, как обычно, не работает.\nВместо руки — чья-то записка: «починят в январе».\nСлово «январь» перечёркнуто.' },
+      { flag: 'strangeBox', text: 'На лестничной клетке — чужая коробка.\nВнутри — детские раскраски про звёзды и счёт за электричество на чужое имя.\nТы не трогаешь.' },
+      { flag: 'silentNeighbor', text: 'Сосед из квартиры 3 — мужчина в халате — стоит в тамбуре и смотрит в глазок чужой двери.\nТы проходишь мимо. Он не оборачивается.' },
+      { flag: 'smsMama2', text: 'SMS от «Мамы»: «Как дела? <3»\nТы отвечаешь сердечком и ставишь телефон на беззвучный.' }
+    ];
+    const TRANSPORT = {
+      metro:       { label: 'Метро', h: 9, m: 5 + Math.floor(Math.random() * 15), e: -3, t: 'Станция Тупиковая — так её называют все, кто ездит к проходной.' },
+      marshrutka:  { label: 'Маршрутка', h: 8, m: 50 + Math.floor(Math.random() * 10), e: -4, t: 'Маршрутка № 61 «до проходной». Водитель принимает только наличные и никогда не сдаёт.' },
+      walk:        { label: 'Пешком', h: 9, m: 40 + Math.floor(Math.random() * 15), e: -9, t: 'Пешком — сорок минут по обочине промзоны. Зато видишь, как дымит труба за забором Northbridge.' }
+    };
+
+    function startMorningCommute() {
+      clearMoveKeys();
+      fadeTo(900, () => {
+        setLocation('Дорога на работу');
+        const d = state.office.dayIdx;
+        const intros = [
+          '07:30. Будильник. Ты не помнишь, во сколько поставил.',
+          '07:30. Вторник… нет, уже не важно. Просто будильник и холодный чайник.',
+          '07:30. Пятница… или суббота? В календаре — 25-е. Кажется, сегодня обед перед праздниками. Только здесь праздников нет.',
+          '07:30. Шестой день у них. Тело привыкло вставать само.',
+          '07:30. Последний день недели. Что бы это ни значило здесь.'
+        ];
+        showChoice(`${intros[d] || intros[0]}\n\nКак добираться?`, [
+          { text: 'Метро', action: () => commuteVehicle('metro', 'утро') },
+          { text: 'Маршрутка', action: () => commuteVehicle('marshrutka', 'утро') },
+          { text: 'Пешком', action: () => commuteVehicle('walk', 'утро') }
+        ]);
+      });
+    }
+    function commuteVehicle(mode, dir) {
+      const t = TRANSPORT[mode];
+      const ev = pick(dir === 'утро' ? MORNING_EVENTS : EVENING_EVENTS);
+      if (ev.flag) state.office.flags[ev.flag] = true;
+      state.energy = Math.max(0, state.energy + t.e);
+      showChoice(`${t.t}\n\n${ev.text}`, [
+        { text: dir === 'утро' ? 'Дойти до офиса' : 'Дойти до дома', action: () => {
+          dir === 'утро' ? arriveOffice(t) : arriveHome(t);
+        }}
+      ]);
+    }
+    function arriveOffice(t) {
+      setTime(t.h, t.m);
+      localToOfficeDay();
+      enterOffice();
+    }
+    function arriveHome(t) {
+      setScene('apartment');
+      setTime(t.h + 10, t.m); // вечер: метро 19:05, маршрутка 18:50, пешком 19:40+
+      if (state.hour >= 24) state.hour -= 24;
+      teleport(0.3, 2.4, 0);
+      setLocation('Квартира');
+      showDialogue('Ты дома.\n\nМатрас. Коробки. Тишина, которая здесь честнее, чем там — там она тоже есть, просто с кондиционерами.\n\nНужно поспать.', [
+        { text: 'Лечь', action: () => { hideDialogue(); saveGame(); } }
+      ]);
+      saveGame();
+    }
+    function startEveningCommute() {
+      clearMoveKeys();
+      fadeTo(900, () => {
+        setLocation('Дорога домой');
+        showChoice('18:00. Пропуск пищит на выходе.\n\nКак добираться?', [
+          { text: 'Метро', action: () => commuteVehicle('metro', 'вечер') },
+          { text: 'Маршрутка', action: () => commuteVehicle('marshrutka', 'вечер') },
+          { text: 'Пешком (на свежую голову)', action: () => commuteVehicle('walk', 'вечер') }
+        ]);
+      });
+    }
+
+    // ---------- Выход из квартиры (дверь) ----------
+    function leaveApartment() {
+      const inWeek = state.hasOffer && state.day >= 23 && state.day <= 27;
+      if (state.office.weekDone || state.day > 27) {
+        showDialogue('Дверь открывается сама — в коридоре слишком тихо.\n\n29-е близко.\n\nТы остаёшься.');
+        return;
+      }
+      if (inWeek && state.hour < 12) { AudioSys.tick(); startMorningCommute(); return; }
+      if (inWeek) {
+        showDialogue('Слишком поздно — турникет отключился.\nДверь офиса будет открыта завтра в 09:00.');
+        return;
+      }
+      showDialogue('Подъезд, коробки с макаронами и гитара в углу.\n\nИдти некуда. Пока.');
+    }
+
+    // ---------- Офис: вход ----------
+    function enterOffice() {
+      if (!officeScene) createOffice();
+      setScene('office');
+      state.hunger = Math.max(0, state.hunger - 3);
+      teleport(0.4, 2.6, 0);
+      setLocation('Northbridge Systems · Офис');
+      state.atComputer = false;
+      officeArriveBeat();
+      saveGame();
+    }
+    function officeArriveBeat() {
+      const d = state.office.dayIdx;
+      const date = OFFICE_DAYS[d];
+      if (d === 0 && !state.office.flags.onboarded) {
+        state.office.flags.onboarded = true; state.office.met.oleg = true;
+        showDialogue(`09:0${Math.floor(Math.random() * 6)}. Пропуск срабатывает — зелёный.\n\nОлег (тимлид, 204) встречает в open-space с ноутбуком в руках.\n\n«Алексей? Ты — Алексей. Садись туда, у окна. Ноутбук — наш, логин — как домен, пароль — как обычно выдаём.\nПравило одно: в 20:00 турникет отключает пропуска. Потом — только пешком, если вообще выпустят.\nВопросы?»\n\nУ тебя есть вопросы. Ты киваешь.`, [
+          { text: 'Сесть за рабочий стол', action: () => hideDialogue() }
+        ]);
+        return;
+      }
+      if (d === 1 && !state.office.flags.chat3am) {
+        state.office.flags.chat3am = true;
+        AudioSys.mailDing();
+        pushMail({ from: '#it', subject: '03:33 · автоматически', body: 'Доброе утро.\n\nСервер уже ждёт.', type: 'weird' });
+        showDialogue('Ты садишься за место. На мониторе — уведомление в системном чате.\n\n#it · 03:33\n«Доброе утро. Сервер уже ждёт.»\n\nТы не писал это. Никто не писал.', [
+          { text: 'К тикетам', action: () => hideDialogue() }
+        ]);
+        return;
+      }
+      if (d === 2 && !state.office.flags.envelope) {
+        state.office.flags.envelope = true;
+        showDialogue('На твоём столе — конверт.\n\nБез адресата, без марки, без печати. Просто конверт из плотной бумаги.\n\nВнутри: чистый лист и жёваный хлеб.\n\nТы кладешь это в ящик стола.', [
+          { text: 'К тикетам', action: () => { hideDialogue(); AudioSys.tick(); } }
+        ]);
+        return;
+      }
+      showDialogue(`${date}. Офис такой же, как вчера.\nТакой же свет. Такие же мониторы. Такие же люди — если это люди делают тикеты и не смотрят в глаза.\n\nНа рабочем месте — очередь задач.`, [
+        { text: 'К работе', action: () => hideDialogue() }
+      ]);
+    }
+
+    // ---------- Обед ----------
+    function officeLunch() {
+      if (state.office.lunchDone) {
+        showDialogue('Обед уже был. Доширак на всех — это щедрость.');
+        return;
+      }
+      state.office.lunchDone = true;
+      state.hunger = Math.max(0, state.hunger - 28);
+      state.energy = Math.min(100, state.energy + 10);
+      officeAdvance(45);
+      AudioSys.fridgeDoor();
+      setTimeout(() => AudioSys.eatCrunch(), 220);
+      showDialogue('13:00. Кухня пуста, как всегда.\n\nВсе берут из ларька у проходной. Ты — тоже.\n\nДоширак с котлетой. Из ларька. Как все.', [
+        { text: 'Обратно к тикетам', action: () => { hideDialogue(); saveGame(); } }
+      ]);
+      saveGame();
+    }
+
+    // ---------- Серверная ----------
+    function serverDenied() {
+      AudioSys.denied();
+      showDialogue('Дверь в серверную не поддаётся.\n\nСтекло чистое — видно стойки и зелёный/жёлтый рой светодиодов.\n\nНа ручке — табличка: «НЕ ОТКРЫВАТЬ. ОБРАЩАЙТЕСЬ ПО ЗАЯВКЕ. ЗАЯВКУ НЕ ПРИНИМАЕМ».', [
+        { text: 'Отойти', action: hideDialogue }
+      ]);
+    }
+
+    // ---------- Люди ----------
+    const PERSON_TALKS = {
+      oleg: [
+        ['Это у тебя первый раз в тикетах? Держи: сначала воспроизведи, потом чини. И не подходи к серверной.', 'К server запрещено', 'Ничего не ищи. Мы — не искатели.'],
+        ['Позавчера ты flakily закрыл K:. Сегодня — VPN. Завтра — кто знает.', 'Что в K:?', 'Не твоё дело. Правильно закрыл.'],
+        ['Совещание в 13:00. Повестки нет. Придешь — хорошо. Не придешь — тоже.', 'Зачем совещание?', 'Чтобы сидеть вместе. Все так делают.'],
+        ['В пятницу все сидят тихо. Я — тоже.', 'А если в пятницу вызова?', 'Сегодня — суббота для них. Для тебя — рабочий день.'],
+        ['Ты закрыл всё за неделю. Или почти всё. Это редкая вещь.', 'Что будет в январе?', 'Январь решает не я.']
+      ],
+      masha: [
+        ['Привет! Я Маша, всё «про людей». Как прошла первая ночь?', 'Как будто всегда здесь работал.', 'Вот это правильное ощущение!'],
+        ['У нас «денежка» приходит в пятницу — если не сгорела премия. Расслабься.', 'Можно мне отпуск 30-го?', 'О, конечно… наверное. Я спрошу у Олега. Наверное.'],
+        ['Завтра будет «тимбилдинг». Все придут. Без исключения.', 'А если я не хочу?', 'Тогда тебя придут. Это не страшно! Наверное.'],
+        ['Ты уже часть команды, честно. Даже если не знаешь, часть чего.', 'Частью чего?', 'Ну… всего! Не задумывайся.'],
+        ['Я попросила у тебя подписанную бумажку — «Об неразглашении». Не читая подпиши, все так делают.', 'А если я не подпишу?', 'Ой. Лучше подпиши. Правда-правда.']
+      ],
+      denis: [
+        ['Денис. Старый. Тихий. Если что — зови меня, я рядом всегда.', 'Что тут происходит?', 'Не спрашивай. Сегодня — тикеты.'],
+        ['Тебя когда-нибудь звали «на вечерний вызов»? Не надо. Уходи в 18:00.', 'А если попросят?', 'Попросят — всё равно уходи.'],
+        ['Вчера кто-то перезагрузил сервер в 03:33. Я видел в логе. Никто не входил.', 'Кто-то входил?', 'Входили. Все и никто.'],
+        ['Дежурство 29-го — не ходи. Если можешь — не ходи.', 'Почему?', 'Потому что я вчера в логе видел твой логин. Но тебя не было.'],
+        ['Неделя прошла. Ты ещё тут. Значит, всё пока хорошо.', 'А дальше?', 'Дальше… дальше ты увидишь.']
+      ]
+    };
+    function personTalk(who) {
+      const d = Math.min(4, state.office.dayIdx);
+      const lines = (PERSON_TALKS[who] && PERSON_TALKS[who][d]) || null;
+      if (!lines) return;
+      state.office.met[who] = true;
+      officeAdvance(15);
+      showChoice(lines[0], [
+        { text: lines[1], action: () => showDialogue(lines[2], () => { saveGame(); }) },
+        { text: 'Понял, спасибо', action: () => saveGame() }
+      ]);
+    }
+
+    // ---------- Выход ----------
+    function tryExitOffice() {
+      const todays = OFFICE_TICKETS[state.office.dayIdx] || [];
+      const remaining = todays.filter(t => !state.office.ticketsDone.includes(t.id)).length;
+      if (remaining > 0) {
+        showChoice(`На сегодня осталось тикетов: ${remaining}.\n\nУйти сейчас?`, [
+          { text: 'Остаться', action: () => {} },
+          { text: 'Уйти домой', action: () => { state.office.missedTickets += remaining; startEveningCommute(); } }
+        ]);
+      } else {
+        startEveningCommute();
+      }
+    }
+
+    // ---------- Кабинет переговорной ----------
+    function meetingTalk() {
+      if (state.office.dayIdx === 2 && !state.office.flags.meeting) {
+        state.office.flags.meeting = true;
+        officeAdvance(30);
+        showDialogue('Переговорная. Все сидят за длинным столом.\n\nПроектора нет. Повестки нет. Тишину разбавляет только кондиционер.\n\nЧерез сорок минут Олег произносит единственное:\n\n«Работаем.»\n\nВсе расходятся.', [
+          { text: 'Выйти', action: () => { hideDialogue(); saveGame(); } }
+        ]);
+      } else {
+        showDialogue('Переговорная пуста. На столе — стаканы, которые никто не забирает.', [
+          { text: 'Выйти', action: hideDialogue }
+        ]);
+      }
+    }
+
+    // ---------- Взаимодействия ----------
+    function computeOfficeLook(pos) {
+      const d = (ax, az) => Math.hypot(pos.x - ax, pos.z - az);
+      state.lookingAtDesk = d(2.4, 1.5) < 1.7;
+      state.lookingAtExit = d(0, 4.75) < 1.05;
+      state.lookingAtOfficeFridge = d(-7.5, 1.6) < 1.6;
+      state.lookingAtOfficeTable = d(-5.3, 2.4) < 1.5;
+      state.lookingAtOleg = d(-5.4, -4.3) < 1.6;
+      state.lookingAtMasha = d(-2.6, -4.3) < 1.6;
+      state.lookingAtDenis = d(0.2, -4.3) < 1.6;
+      state.lookingAtMeeting = d(3.0, -4.3) < 1.6;
+      state.lookingAtServer = d(7.5, 0.8) < 2.1;
+    }
+    function officeInteract() {
+      computeOfficeLook(controls.object.position);
+      if (state.lookingAtDesk) { AudioSys.tick(); openTickets(); return; }
+      if (state.lookingAtExit) { AudioSys.tick(); tryExitOffice(); return; }
+      if (state.lookingAtOfficeFridge || state.lookingAtOfficeTable) { officeLunch(); return; }
+      if (state.lookingAtOleg) { personTalk('oleg'); return; }
+      if (state.lookingAtMasha) { personTalk('masha'); return; }
+      if (state.lookingAtDenis) { personTalk('denis'); return; }
+      if (state.lookingAtMeeting) { AudioSys.tick(); meetingTalk(); return; }
+      if (state.lookingAtServer) { serverDenied(); return; }
+    }
+
+
+    // ===================== TICKETS (данные + система) =====================
+    function officeDayLabel() {
+      return `День ${state.office.dayIdx + 1} · ${OFFICE_DAYS[state.office.dayIdx]} · ${OFFICE_WEEKDAYS[state.office.dayIdx]}`;
+    }
+    function ticketsForToday() { return OFFICE_TICKETS[state.office.dayIdx] || []; }
+    const OFFICE_TICKETS = [
+      [ // День 1 · 23 декабря
+        { id: 'd1-1c', from: 'Иванова (бухгалтерия)', subj: 'Не открывается 1С', min: 45,
+          body: 'Доброе утро! При попытке входа 1С выдаёт: «Доступ запрещён. Обратитесь к администратору». Я ничего не нажимала. Честно.',
+          options: [
+            { t: 'Проверить группу в AD, сбросить пароль, выдать одноразовый', ok: true },
+            { t: 'Сказать ей спросить у соседки', ok: false, hint: 'Иванова спрашивала. Соседка не знает. Она уже плакала один раз сегодня.' },
+            { t: 'Перезагрузить ей компьютер «на всякий случай»', ok: false, hint: '1С падает не от перезагрузки. Но и не поднимается от неё.' }
+          ] },
+        { id: 'd1-printer', from: 'Ковалёва М. (HR)', subj: 'Принтер «печатает» пустые листы', min: 40,
+          body: 'Принтер в HR-комнате выдаёт девственно чистые листы по актам. Я попросила два. Чистые. Оба.',
+          options: [
+            { t: 'Очистить очередь заданий, проверить картридж, перезапустить печать', ok: true },
+            { t: 'Постучать по принтеру трижды, как все делают', ok: false, hint: 'Пальцы ты отбил, листы остались чистыми. Про удар током не говори ему.' },
+            { t: 'Выкинуть принтер за окно', ok: false, hint: 'Это нарушение трудового договора. Или повышение, но скорее первое.' }
+          ] },
+        { id: 'd1-artiom', from: 'Артём Г. (отдел продаж)', subj: '1С тормозит, «смертельные» 20 секунд при каждом клике', min: 50,
+          body: 'Алексей, привет. Каждый клик в 1С — как выстрел. 20 секунд тишины. Я за это деньги получаю? Продаж? Ну почти. Сделай что-нибудь.',
+          options: [
+            { t: 'Посмотреть на его ПК: 40 вкладок Chrome, 3 сессии 1С. Закрыть лишнее', ok: true },
+            { t: 'Увеличить ему приоритет процесса 1С. Пусть всем покажет', ok: false, hint: 'Приоритет не поставить одному процессу так, чтобы продажи «летали». И никто не оценит.' },
+            { t: 'Написать в чат «#it: у Артёма медленно»', ok: false, hint: 'Чат прочитал. Никто не ответил. Про «03:33» ты сегодня не думаешь.' }
+          ] },
+        { id: 'd1-monitor', from: 'Пахомов Д. (склад)', subj: 'Монитор гаснет каждые 10 минут', min: 30,
+          body: 'Монитор гаснет ровно через 10 минут после включения. Мы думаем, он устал от меня. Это не смешно. Он реально гаснет.',
+          options: [
+            { t: 'Увеличить тайм-аут отключения дисплея в параметрах питания', ok: true },
+            { t: 'Поговорить с монитором', ok: false, hint: 'Он не отвечает. Совсем.' },
+            { t: 'Купить ему новый монитор без согласования', ok: false, hint: '«Подожди заявку», — сказал Олег. Лучше подожди.' }
+          ] }
+      ],
+      [ // День 2 · 24 декабря
+        { id: 'd2-vpn', from: 'Волков А. (удалёнка)', subj: 'VPN отваливается каждый час', min: 45,
+          body: 'Алексей, в десятый раз за день: VPN падает, соединение рвётся. Я сделал скриншот ошибки. Он грустный.',
+          options: [
+            { t: 'Проверить MTU/роутер клиента — на нестабильной машруте пакеты режутся', ok: true },
+            { t: 'Сказать ему «работай без VPN»', ok: false, hint: 'Без VPN он видит только hh.ru. И ты. То есть ничего.' },
+            { t: 'Переустановить VPN ему лично, выехать к нему домой', ok: false, hint: 'Ты не поедешь к Волкову домой. Даже за деньги. Даже в корпоративном автомобиле.' }
+          ] },
+        { id: 'd2-mail', from: 'Шашков Р. (партнёр, внешний)', subj: 'Почта не доходит с нашего домена', min: 40,
+          body: 'Шашков. Пишу с публичной почты, ваш корпоративный сервер молчит уже сутки. Заявка: проверьте SPF/DMARC, иначе мы уходим к конкурентам.',
+          options: [
+            { t: 'Вынести IP партнёра в SPF- include, проверить DMARC-ptr, переотправить', ok: true },
+            { t: 'Сказать Олегу «они сами виноваты»', ok: false, hint: 'Олег सुनул тебя и ответил: «Клиент прав. Пока он клиент».' },
+            { t: 'Добавить любую запись в DNS, наугад', ok: false, hint: 'Наугад — это стиль Северного Ордела, а не ваш. DNS не прощает ошибок.' }
+          ] },
+        { id: 'd2-slowpc', from: 'Жорин С. (кладовщик)', subj: 'Компьютер «завис как в январе»', min: 35,
+          body: 'Компьютер включается минуту, потом открывается. Я ничего не делал, я честно работал. Проверь, пожалуйста.',
+          options: [
+            { t: 'HDD просит замены по SMART; дефрагментация не поможет — заменять', ok: true },
+            { t: 'Дефрагментировать ещё раз', ok: false, hint: 'Он уже дефрагментировал до тебя. Поэтому и стало хуже.' },
+            { t: 'Поставить ему больше оперативки «фиг с ними»', ok: false, hint: 'ОЗУ не лечит умирающий диск. Вообще.' }
+          ] },
+        { id: 'd2-diskk', from: 'Лебедева О. (бухгалтерия)', subj: 'Пропал «диск К:»', min: 50,
+          body: 'У меня пропал сетевой диск К:. Я не трогала настройки. Я даже не знала, что это за диск, пока он был. Верните, как было.',
+          options: [
+            { t: 'Восстановить маппинг групповой политикой пользователя', ok: true },
+            { t: 'Создать ей отдельную папку на рабочем столе', ok: false, hint: 'Она на K: держит общие акты. Рабочий стол ей не поможет — провалится вся бухгалтерия.' },
+            { t: 'Написать в тикет «не воспроизвелось»', ok: false, hint: 'Это отказ, а не решение. И Олег это увидит.' }
+          ] }
+      ],
+      [ // День 3 · 25 декабря
+        { id: 'd3-actprint', from: 'Иванова (бухгалтерия)', subj: '1С не печатает акты сверки', min: 55,
+          body: 'При печати акта сверки — белый лист. Как чистый лист. Вообще ничего. Что делать?',
+          options: [
+            { t: 'Обновить печатную форму акта — старый шаблон ушёл в амортизацию', ok: true },
+            { t: 'Сказать ей печатать из браузера', ok: false, hint: 'Из браузера оно тоже «пусто». Форма ушла в архив, а не в сеть.' },
+            { t: 'Позвонить в 1С разработчикам', ok: false, hint: 'Поддержка 1С работает по будням. Сегодня суббота для них.' }
+          ] },
+        { id: 'd3-audit', from: 'Олег (тимлид)', subj: 'Разбор «наследства» в общем ресурсе', min: 60,
+          body: 'У нас в общем ресурсе PERSONNEL кто-то оставил файлы «для всех». Никто не признаётся. Подними права аккуратно: бизнес-критичные — закрыть, архив — оставить. Помечай в отчёте.',
+          options: [
+            { t: 'Закрыть доступ к PERSONNEL по группам, права оставить на архив', ok: true },
+            { t: 'Открыть всем и забыть', ok: false, hint: 'Олег потом «забыл» тебе напомнить про расстрел. Почти.' },
+            { t: 'Удалить PERSONNEL целиком', ok: false, hint: 'Там кадры. Это преступление, а не администрирование.' }
+          ] },
+        { id: 'd3-acrobat', from: 'Громова Е. (маркетинг)', subj: 'Adobe Reader «просит обновления», не даёт работать', min: 30,
+          body: 'Окошко Adobe висит поверх всего: «требуется обновление», кнопка не нажимается. Я не нажимала, я честно жду.',
+          options: [
+            { t: 'Почистить закешированный установщик, поставить штатное обновление', ok: true },
+            { t: 'Переустановить Windows «с нуля»', ok: false, hint: 'С нуля — это новая ночь. И не твоя вина, но твоя очередь сидеть.' },
+            { t: 'Отправить ей ссылку на браузер PDF.io', ok: false, hint: 'Документы утекают в интернет. Олег просит этого не допускать. Вообще.' }
+          ] },
+        { id: 'd3-call', from: 'Внешний звонок: «клиент из брошюры»', subj: 'Кто-то звонит и спрашивает про «объявление о наборе»', min: 25,
+          body: 'Звонят с городского: «Здравствуйте, вы по объявлению о наборе на должность системного администратора?» На hh нет таких вакансий. Нигде нет.',
+          options: [
+            { t: 'Переключить разговор на Олега — трубка всегда его', ok: true },
+            { t: 'Сказать «да, мы нанимаем, пришлите резюме»', ok: false, hint: 'Ты слышишь щелчок и гудки. Кто-то записал этот разговор.' },
+            { t: 'Положить трубку', ok: false, hint: 'Через минуту звонят снова. И снова. Ты не берёшь. Они знают, что ты не берёшь.' }
+          ] }
+      ],
+      [ // День 4 · 26 декабря
+        { id: 'd4-lag', from: 'Мониторинг (Zabbix)', subj: 'График «latency» ползёт вверх', min: 50,
+          body: 'Автоматическое: средняя задержка ответов за час выросла с 84 до 240 мс. Источник — не ясен. Поручи разбор человеку или сам разберись.',
+          options: [
+            { t: 'Проверить cron: ночной бэкап стартует днём и душит диск', ok: true },
+            { t: 'Перезагрузить «главный сервер»', ok: false, hint: 'Тебя бы кто-нибудь остановил, если бы увидел. Хорошо, что никто не видел.' },
+            { t: 'Игнорировать — само рассосётся', ok: false, hint: 'Оно не рассосалось. Вчерашний отчёт лег у маркетинга с минусом. Олег видел.' }
+          ] },
+        { id: 'd4-intern', from: 'Ковалёва М. (HR)', subj: 'Доступ стажёру — «быстро и без админа»', min: 40,
+          body: 'Алексей, срочно: стажёру Артёму нужны доступы к почте и 1С на неделю. Пожалуйста, по шаблону «intern» — без прав администратора, оформи заявку задним числом.',
+          options: [
+            { t: 'Выдать по шаблону «st-intern», заявка — сегодня, без админа', ok: true },
+            { t: 'Сделать его администратором «чтобы быстрее»', ok: false, hint: 'К концу дня он удалил бы половину продакшна. Хорошо, не сегодня.' },
+            { t: 'Отказать — пусть HR оформит как положено', ok: false, hint: 'Она права: заявку оформишь ты сам. Это и есть «как положено», только за пять минут.' }
+          ] },
+        { id: 'd4-av', from: 'Жорин С. (склад)', subj: 'Антивирус удалил «нужный» драйвер', min: 35,
+          body: 'Антивирус написал «угроза» и удалил драйвер принтера этикеток. Теперь этикетки не печатаются. Клиенты ждут.',
+          options: [
+            { t: 'Восстановить драйвер и добавить хэш в исключения', ok: true },
+            { t: 'Отключить антивирус «совсем»', ok: false, hint: 'Олег про это узнал в тот же вечер. Разговор был «неприятный».' },
+            { t: 'Поставить другой драйвер от случайного принтера', ok: false, hint: 'Этикетки печатались зеркально и вкривь. Склад решил, что это «модно».' }
+          ] },
+        { id: 'd4-color', from: 'Олег (тимлид)', subj: 'Счёт за «цветную печать» 40 страниц', min: 20,
+          body: 'Из бухгалтерии пришло: кто-то ночью печатал «цветное» — 40 страниц на цветном принтере. Никто не признался. Разбор за тобой. Найди и спроси вежливо.',
+          options: [
+            { t: 'Проверить журнал печати — печать в 03:30, учётка Дениса', ok: true },
+            { t: 'Поставить всем предупреждение без имени', ok: false, hint: 'Олег не оценил анонимные выговоры. И Денис тоже.' },
+            { t: 'Списать на «личный интерес» и забыть', ok: false, hint: '40 цветных страниц не списывают. Это абонемент в аквапарк, напечатанный в 03:30.' }
+          ] }
+      ],
+      [ // День 5 · 27 декабря
+        { id: 'd5-critical', from: 'Zabbix (эскалация)', subj: 'КРИТИЧНО: счета-фактуры вернулись с отказом', min: 60,
+          body: 'Мониторинг: 14 исходящих счетов-фактур вернулись с ошибкой подписи. Партнёры отказываются принимать. Дедлайн — сегодня, иначе перенос в январе.',
+          options: [
+            { t: 'Сертификат подписи истёк вчера; переподписать новым и переотправить', ok: true },
+            { t: 'Перезагрузить подписывающий сервер', ok: false, hint: 'Сервер живёт, подписывать некому. Срок сертификата — не сетевая проблема.' },
+            { t: 'Написать партнёрам «подпишите как есть»', ok: false, hint: '«Как есть» у вас не подписывается. Это и есть весь предыдущий год.' }
+          ] },
+        { id: 'd5-rutoken', from: 'Иванова (бухгалтерия)', subj: 'Рутокен «не светится» после проверки антивируса', min: 40,
+          body: 'После обновления антивируса рутокен перестал работать: «ключ не найден». Подписывать нечем. Сегодня — 27-е. Отчётность — 28-го.',
+          options: [
+            { t: 'Внести КриптоПро в доверенные, переустановить драйвер токена', ok: true },
+            { t: 'Сказать ей купить новый рутокен', ok: false, hint: 'Новый — это три недели и документы. Она права, не надо.' },
+            { t: 'Отключить антивирус совсем', ok: false, hint: 'Ты уже делал это один раз. Олег до сих пор при встрече смотрит на тебя иначе.' }
+          ] },
+        { id: 'd5-backup', from: 'Мониторинг (backup)', subj: 'Репликация бэкапа падает на 82%', min: 55,
+          body: 'Ежедневная репликация ночной копии падает на 82% последние три дня. Окно бэкапа — ночь. Если сломается окончательно, восстановление невозможно.',
+          options: [
+            { t: 'Разбить копию на части и перенастроить окно — успеть до конца недели', ok: true },
+            { t: 'Увеличить окно до выходных', ok: false, hint: 'Выходных у этой машины нет. Ты знаешь это лучше всех.' },
+            { t: 'Игнорировать — «завтра починится»', ok: false, hint: 'Завтра — 28-е. Починится только письмо про 29–31.' }
+          ] },
+        { id: 'd5-hidden', from: 'Олег (тимлид)', subj: 'Письмо: «убрать вкладку Отдельные поручения»', min: 30,
+          body: 'Алексей. Одно движение: вомни вкладку «Отдельные поручения» из общей квоты доступа. Просто убери. Вопросов не будет. Отчёт — мне в 17:00.',
+          options: [
+            { t: 'Убрать вкладку, отчёт в 17:00. Без вопросов', ok: true },
+            { t: 'Попросить Олега объяснить, что это за вкладка', ok: false, hint: 'Олег отвечает в 16:58: «Убери. Быстро. Отчёт в 17:00». Ты убираешь.' },
+            { t: 'Открыть вкладку и прочитать, что там', ok: false, hint: 'Ты успеваешь увидеть четыре слова… и потом пять часов не можешь вспомнить, какие.' }
+          ] }
+      ]
+    ];
+
+    let currentTicketId = null;
+    function openTickets() {
+      document.getElementById('ticket-overlay').classList.add('open');
+      document.getElementById('tk-day-label').textContent = officeDayLabel();
+      if (document.pointerLockElement) controls.unlock();
+      renderTickets();
+    }
+    function closeTickets() {
+      document.getElementById('ticket-overlay').classList.remove('open');
+      currentTicketId = null;
+      saveGame();
+    }
+    document.getElementById('ticket-close').addEventListener('click', closeTickets);
+    function renderTickets() {
+      const list = document.getElementById('tk-list');
+      const tickets = ticketsForToday();
+      list.innerHTML = tickets.map(t => `
+        <button class="tk-item ${state.office.ticketsDone.includes(t.id) ? 'done' : ''}" data-id="${t.id}">
+          <div class="tk-subj">${escHtml(t.subj)}</div>
+          <div class="tk-from">${escHtml(t.from)}</div>
+        </button>`).join('');
+      list.querySelectorAll('.tk-item').forEach(el => el.addEventListener('click', () => {
+        currentTicketId = el.dataset.id;
+        AudioSys.tick();
+        renderTicketDetail();
+      }));
+      const done = tickets.filter(t => state.office.ticketsDone.includes(t.id)).length;
+      document.getElementById('tk-progress').textContent = `${done}/${tickets.length} закрыто`;
+      if (currentTicketId) renderTicketDetail(); else document.getElementById('tk-detail').innerHTML = '<div class="tk-empty">Выберите тикет слева…</div>';
+    }
+    function renderTicketDetail(hintText) {
+      const box = document.getElementById('tk-detail');
+      const tk = ticketsForToday().find(t => t.id === currentTicketId);
+      if (!tk) { box.innerHTML = '<div class="tk-empty">Выберите тикет слева…</div>'; return; }
+      const done = state.office.ticketsDone.includes(tk.id);
+      box.innerHTML = `
+        <h3>${escHtml(tk.subj)}</h3>
+        <div class="tk-meta">${escHtml(tk.from)} · ${officeDayLabel()} · ~${tk.min} мин</div>
+        <div class="tk-body-text">${escHtml(tk.body)}</div>
+        <div class="tk-opts">
+          ${tk.options.map((o, i) => `<button class="tk-opt ${done && o.ok ? 'correct' : ''}" data-i="${i}" ${done ? 'disabled' : ''}>${String.fromCharCode(65 + i)}. ${escHtml(o.t)}</button>`).join('')}
+        </div>
+        ${hintText ? `<div class="tk-hint">${escHtml(hintText)}</div>` : ''}`;
+      box.querySelectorAll('.tk-opt').forEach(btn => btn.addEventListener('click', () => answerTicket(Number(btn.dataset.i))));
+    }
+    function answerTicket(i) {
+      const tk = ticketsForToday().find(t => t.id === currentTicketId);
+      if (!tk) return;
+      const opt = tk.options[i];
+      if (opt.ok) {
+        if (!state.office.ticketsDone.includes(tk.id)) state.office.ticketsDone.push(tk.id);
+        officeAdvance(tk.min || 45);
+        AudioSys.mailDing();
+        renderTickets();
+        saveGame();
+        const left = ticketsForToday().filter(t => !state.office.ticketsDone.includes(t.id)).length;
+        if (left === 0 && !state.office.flags['dayDone_' + state.office.dayIdx]) {
+          state.office.flags['dayDone_' + state.office.dayIdx] = true;
+          closeTickets();
+          showDialogue('Все тикеты сегодняшнего дня закрыты.\n\nВ системном чате кто-то поставил тебе «+». Без слов.');
+          saveGame();
+        }
+      } else {
+        AudioSys.denied();
+        state.office.mistakes = (state.office.mistakes || 0) + 1;
+        renderTicketDetail(opt.hint || 'Не вышло. Попробуй другой вариант.');
+      }
+    }
 
     // ===================== JOB DATA =====================
     const jobVacancies = [
@@ -2568,31 +3606,13 @@ Northbridge Systems.
     }
 
     function beginFirstWeekPlaceholder() {
-      // Temporary: show that first week is being built
-      const fade = document.getElementById('fade');
-      fade.classList.add('active');
-      setTimeout(() => {
-        document.getElementById('location').textContent = 'Northbridge Systems · Офис';
-        state.day = 23;
-        state.hour = 10;
-        state.minute = 15;
-        updateTimeDisplay();
-        fade.classList.remove('active');
-        showDialogue('Ты на месте.\n\nОфис выглядит обычно: open-space, серверная за стеклом, несколько человек за мониторами.\n\nТебе выдают ноутбук, доступы, список задач на первую неделю.\n\nПока всё выглядит... нормально.\n\n(Следующие сцены — первая рабочая неделя, ежедневные квесты сисадмина, возвращение домой — сейчас в разработке. После неё начнётся дежурство в канун Нового года.)', [
-          { text: 'Понял, продолжаем разработку', action: () => {
-            hideDialogue();
-            // Return to apartment for now so player can explore more
-            document.getElementById('location').textContent = 'Квартира';
-            state.day = 23;
-            state.hour = 19;
-            state.minute = 10;
-            updateTimeDisplay();
-            showDialogue('Пока что ты можешь вернуться в квартиру и походить.\n\nДальше будут:\n• полноценный офис\n• система тикетов\n• ежедневные задачи\n• дежурство 29–31 декабря\n• хоррор\n• финал-сон\n\nФундамент (квартира + компьютер + реалистичный поиск работы) готов.', [
-              { text: 'Хорошо', action: hideDialogue }
-            ]);
-          }}
-        ]);
-      }, 1200);
+      // Первый день — дорога сама ведёт в офис
+      const n = document.getElementById('notes-text');
+      if (n && !state.office.flags.notesWritten) {
+        state.office.flags.notesWritten = true;
+        n.value = '23 декабря\nПервый день в Northbridge Systems.\n\nНи сайта. Ни ИНН. Ничего.\nТолько адрес на окраине и пропуск, который обещают.\n\nИду.';
+      }
+      startMorningCommute();
     }
 
     function switchApp(name) { openApp(name); }
@@ -2728,17 +3748,40 @@ Northbridge Systems.
         updateTimeDisplay();
         state.energy = Math.min(100, state.energy + 45);
         state.hunger = Math.min(100, state.hunger + 20);
+        if (state.day >= 28 && !state.office.weekDone && state.hasOffer) state.pendingWeekFinale = true;
+        localToOfficeDay();
+        saveGame();
       }, 'Ты просыпаешься.\nГолова тяжёлая, но хоть что-то.');
+      setTimeout(() => {
+        if (state.pendingWeekFinale) { state.pendingWeekFinale = false; showWeekFinale(); }
+      }, 2100);
     }
 
     function updateInteractPrompt() {
       const prompt = document.getElementById('interact-prompt');
       if (state.atComputer) { prompt.style.display = 'none'; return; }
+      if (state.sceneId === 'office') {
+        if (state.lookingAtDesk) prompt.textContent = 'E — рабочие тикеты';
+        else if (state.lookingAtExit) prompt.textContent = 'E — уйти домой';
+        else if (state.lookingAtOfficeFridge || state.lookingAtOfficeTable) prompt.textContent = 'E — обед';
+        else if (state.lookingAtOleg) prompt.textContent = 'E — Олег (тимлид)';
+        else if (state.lookingAtMasha) prompt.textContent = 'E — Маша (HR)';
+        else if (state.lookingAtDenis) prompt.textContent = 'E — Денис (админ)';
+        else if (state.lookingAtMeeting) prompt.textContent = 'E — Переговорная';
+        else if (state.lookingAtServer) prompt.textContent = 'E — Серверная (закрыто)';
+        else { prompt.style.display = 'none'; return; }
+        prompt.style.display = 'block';
+        return;
+      }
       if (state.lookingAtSwitch) {
         prompt.textContent = state.lightsOn ? 'E — выключить свет' : 'E — включить свет';
         prompt.style.display = 'block';
       } else if (state.lookingAtFridge) {
         prompt.textContent = 'E — поесть';
+        prompt.style.display = 'block';
+      } else if (state.lookingAtDoor) {
+        const workday = state.hasOffer && state.day >= 23 && state.day <= 27;
+        prompt.textContent = (workday && state.hour < 12) ? 'E — выйти (на работу)' : 'E — входная дверь';
         prompt.style.display = 'block';
       } else if (state.lookingAtBed) {
         prompt.textContent = 'E — спать · E×2 — дремать';
@@ -2782,6 +3825,17 @@ Northbridge Systems.
         return;
       }
       if (state.phase === 'title') return;
+      if (e.code === 'Escape' && document.getElementById('ticket-overlay').classList.contains('open')) {
+        closeTickets();
+        return;
+      }
+      if (e.code === 'Escape' && document.getElementById('choice-overlay').classList.contains('open')) {
+        hideChoice();
+        return;
+      }
+      const overlaysOpen = document.getElementById('ticket-overlay').classList.contains('open')
+        || document.getElementById('choice-overlay').classList.contains('open');
+      if (overlaysOpen && e.code === 'KeyE') return;
       switch (e.code) {
         case 'KeyW': move.forward = true; break;
         case 'KeyS': move.back = true; break;
@@ -2789,6 +3843,9 @@ Northbridge Systems.
         case 'KeyD': move.right = true; break;
         case 'KeyE':
           if (state.atComputer) break;
+          if (state.sceneId === 'office') { officeInteract(); break; }
+          if (state.sceneId !== 'office') computeApartmentLook(controls.object.position);
+          if (state.lookingAtDoor) { leaveApartment(); break; }
           if (state.lookingAtSwitch) toggleLights();
           else if (state.lookingAtFridge) doEat();
           else if (state.lookingAtBed) onBedInteract();
@@ -2831,7 +3888,29 @@ Northbridge Systems.
     if (safariBack) safariBack.addEventListener('click', showJobList);
 
     // ===================== START =====================
+    const continueBtn = document.getElementById('continue-btn');
+    if (loadSaveData()) continueBtn.style.display = 'inline-block';
+    continueBtn.addEventListener('click', () => {
+      AudioSys.unlock();
+      const d = loadSaveData();
+      if (!d) return;
+      restoreSave(d);
+      const title = document.getElementById('title-screen');
+      title.style.opacity = '0';
+      setTimeout(() => {
+        title.style.display = 'none';
+        state.phase = 'apartment';
+        controls.lock();
+        const workday = state.day >= 23 && state.office && !state.office.weekDone;
+        showDialogue(workday
+          ? `${state.day} декабря.\n\nДень ${Math.min(state.office.dayIdx + 1, 5)} из 5. Офис ждёт к 09:00.\n\nСейчас тебе нужно дойти до двери и выйти.\n\n(Сохранено с: ${d.sceneId === 'office' ? 'после рабочего дня' : 'утро дома'})`
+          : `${state.day} декабря.\n\nПродолжаем.`, [
+          { text: 'Встать и начать', action: () => hideDialogue() }
+        ]);
+      }, 300);
+    });
     document.getElementById('start-btn').addEventListener('click', () => {
+      clearSave();
       AudioSys.unlock();
       const title = document.getElementById('title-screen');
       title.style.opacity = '0';
@@ -2882,8 +3961,11 @@ Northbridge Systems.
 
         // Floor + room bounds
         pos.y = 1.55;
-        pos.x = Math.max(-3.2, Math.min(3.2, pos.x));
-        pos.z = Math.max(-2.9, Math.min(2.9, pos.z));
+        const B = state.sceneId === 'office'
+          ? { xMin: -7.4, xMax: 7.4, zMin: -4.4, zMax: 4.4 }
+          : { xMin: -3.2, xMax: 3.2, zMin: -2.9, zMax: 2.9 };
+        pos.x = Math.max(B.xMin, Math.min(B.xMax, pos.x));
+        pos.z = Math.max(B.zMin, Math.min(B.zMax, pos.z));
 
         // Collision vs furniture (XZ cylinders)
         for (const c of state.colliders) {
@@ -2924,11 +4006,11 @@ Northbridge Systems.
           const dx = pos.x - ax, dz = pos.z - az;
           return Math.sqrt(dx * dx + dz * dz);
         };
-        state.lookingAtPC = state.pcInteractPos
-          ? distXZ(state.pcInteractPos.x, state.pcInteractPos.z) < 1.7 : false;
-        state.lookingAtSwitch = distXZ(state.switchPos.x, state.switchPos.z) < 1.6;
-        state.lookingAtBed = distXZ(state.bedPos.x, state.bedPos.z) < 2.2;
-        state.lookingAtFridge = distXZ(state.fridgePos.x, state.fridgePos.z) < 1.9;
+        if (state.sceneId === 'office') {
+          computeOfficeLook(pos);
+        } else {
+          computeApartmentLook(pos);
+        }
         updateInteractPrompt();
       }
 
@@ -2937,7 +4019,7 @@ Northbridge Systems.
         state.screenMesh.material.color.setHex(state.lookingAtPC ? 0x243050 : 0x1a2030);
       }
 
-      renderer.render(scene, camera);
+      renderer.render(activeScene(), camera);
     }
     animate();
 
