@@ -1,0 +1,2913 @@
+diff --git a/README.md b/README.md
+index e6bf8af..fab81f5 100644
+--- a/README.md
++++ b/README.md
+@@ -57,6 +57,17 @@ python -m http.server 8080        # или: python3 -m http.server 8080
+ 3. Через ~минуту игра доступна по адресу
+    <https://i3oruc.github.io/sisadmin-horror/>
+ 
++## Внутри MacBook
++
++Компьютер Алексея — «macOS-подобный» рабочий стол в браузере:
++
++- Менюбар с рабочими меню (Файл / Правка / Вид / Окно) и меню Apple: «Об этом Mac», переключение тёмной/светлой темы
++- Док с иконками и магнитификацией, индикаторы запущенных приложений, бейдж непрочитанных писем
++- Окна перетаскиваются; кнопки закрыть / свернуть / развернуть работают
++- Рабочий стол с иконками (Macintosh HD, папка проекта), обои в духе Sonoma
++- Центр управления: Фокус, Тёмная тема, яркость (реально затемняет экран) и звук
++- Приложения: Почта (игровая переписка и отказы), hh.ru — поиск работы в окне Safari, Заметки, Finder (файлы проекта), Терминал (`help`, `neofetch`, `open mail`), Калькулятор
++
+ ## Заметки
+ 
+ - Three.js подключается с CDN (jsdelivr), поэтому для игры нужен интернет.
+diff --git a/cleanup.patch b/cleanup.patch
+deleted file mode 100644
+index 4942a86..0000000
+--- a/cleanup.patch
++++ /dev/null
+@@ -1,124 +0,0 @@
+-diff --git a/.gitignore b/.gitignore
+-new file mode 100644
+-index 0000000..4b15a89
+---- /dev/null
+-+++ b/.gitignore
+-@@ -0,0 +1,16 @@
+-+# ОС и редакторы
+-+.DS_Store
+-+Thumbs.db
+-+desktop.ini
+-+.vscode/
+-+.idea/
+-+*.swp
+-+
+-+# Логи
+-+*.log
+-+npm-debug.log*
+-+
+-+# Зависимости и сборка (на случай, если позже появится инструментарий)
+-+node_modules/
+-+dist/
+-+.cache/
+-diff --git a/README.md b/README.md
+-index 8b5a10e..e6bf8af 100644
+---- a/README.md
+-+++ b/README.md
+-@@ -1 +1,64 @@
+--"# sisadmin-horror" 
+-+# Сисадмин — Канун
+-+
+-+Небольшая браузерная 3D-игра / интерактивная история на русском языке.
+-+Вы — Алексей, сисадмин; до Нового года остались считаные дни. Комната,
+-+выключатель света, холодильник, кровать — и MacBook, через который и
+-+решается, чем закончится этот «канун».
+-+
+-+**Жанр:** 3D walking simulator / интерактивная история
+-+**Стек:** Three.js r170 + чистый HTML/CSS/JS, без сборки
+-+**Платформа:** любой современный браузер на компьютере
+-+
+-+## Играть онлайн
+-+
+-+<https://i3oruc.github.io/sisadmin-horror/> (GitHub Pages)
+-+
+-+## Запуск локально
+-+
+-+Важно: открывать `index.html` напрямую через `file://` нельзя —
+-+браузер откажется загружать glTF-модели. Нужен локальный сервер:
+-+
+-+**Windows** — запустите `start.bat` (нужен установленный Python),
+-+затем откройте <http://localhost:8080>
+-+
+-+**Любая ОС:**
+-+
+-+```bash
+-+python -m http.server 8080        # или: python3 -m http.server 8080
+-+```
+-+
+-+и откройте <http://localhost:8080>
+-+
+-+Альтернатива: расширение VS Code **Live Server** (правый клик по
+-+`index.html` → Open with Live Server).
+-+
+-+## Управление
+-+
+-+| Клавиша   | Действие                                             |
+-+|-----------|------------------------------------------------------|
+-+| `W A S D` | ходьба                                               |
+-+| Мышь      | осмотр (кликните по экрану, чтобы захватить курсор)  |
+-+| `E`       | контекстное действие: свет / холодильник / кровать / MacBook |
+-+| `Esc`     | выйти из компьютера                                  |
+-+
+-+## Структура проекта
+-+
+-+| Путь          | Что это                                              |
+-+|---------------|------------------------------------------------------|
+-+| `index.html`  | весь код игры: сцена Three.js, логика, UI            |
+-+| `models/`     | 3D-модели в формате GLB (кровать, стол, MacBook, дверь, …) |
+-+| `textures/`   | текстуры JPG (пол, стены, вид из окна)               |
+-+| `start.bat`   | быстрый запуск локального сервера на Windows         |
+-+
+-+## Публикация на GitHub Pages
+-+
+-+1. Откройте репозиторий → **Settings → Pages**
+-+2. **Source:** Deploy from a branch → **Branch:** `main`, папка `/root` → **Save**
+-+3. Через ~минуту игра доступна по адресу
+-+   <https://i3oruc.github.io/sisadmin-horror/>
+-+
+-+## Заметки
+-+
+-+- Three.js подключается с CDN (jsdelivr), поэтому для игры нужен интернет.
+-+- Часть текстур генерируется программно на `<canvas>`.
+-+- Лицензия не указана — все права у автора проекта.
+-diff --git a/index.html b/index.html
+-index f189915..b8aab3b 100644
+---- a/index.html
+-+++ b/index.html
+-@@ -701,15 +701,7 @@
+- 
+-       // MacBook loads after table (called from table loader)
+-       function loadMacOnTable(tx, tableTopY, tz) {
+--        const paths = ['models/macbook_pro_proled_xdr.glb', 'models/macbook.glb'];
+--        let i = 0;
+--        function tryOne() {
+--          if (i >= paths.length) {
+--            console.warn('MacBook missing');
+--            return;
+--          }
+--          const p = paths[i++];
+--          gltfLoader.load(p, (gltf) => {
+-+        gltfLoader.load('models/macbook_pro_proled_xdr.glb', (gltf) => {
+-             const mac = gltf.scene;
+-             const box = new THREE.Box3().setFromObject(mac);
+-             const size = new THREE.Vector3();
+-@@ -726,9 +718,7 @@
+-             state.monitor = mac;
+-             state.pcInteractPos.set(tx, tableTopY + 0.4, tz + 0.5);
+-             console.log('MacBook on table y=', (tableTopY - min.y).toFixed(2));
+--          }, undefined, tryOne);
+--        }
+--        tryOne();
+-+        }, undefined, (err) => console.warn('MacBook load failed', err));
+-       }
+- 
+-       // === CEILING LAMP (model + light) ===
+diff --git a/index.html b/index.html
+index b8aab3b..9a732e4 100644
+--- a/index.html
++++ b/index.html
+@@ -33,122 +33,405 @@
+       transition: opacity 0.4s;
+     }
+ 
+-    /* Computer Screen Overlay */
++    /* ================= macOS Desktop (in-game MacBook) ================= */
+     #computer-screen {
+-      position: absolute; inset: 0;
+-      background: #0c0c10;
+-      display: none; flex-direction: column;
+-      pointer-events: auto; z-index: 100;
++      position: absolute; inset: 0; z-index: 100;
++      display: none; flex-direction: column; overflow: hidden;
++      font-family: -apple-system, 'SF Pro Text', 'Segoe UI', system-ui, sans-serif;
++      -webkit-font-smoothing: antialiased; user-select: none;
++
++      --mb-bg: rgba(26,26,30,0.72);
++      --mb-text: #f5f5f7;
++      --mb-hover: rgba(255,255,255,0.14);
++      --win-titlebar: rgba(46,46,50,0.92);
++      --win-titlebar-idle: rgba(40,40,44,0.92);
++      --win-body: #232326;
++      --win-text: #e9e9ee;
++      --win-border: rgba(255,255,255,0.10);
++      --win-shadow: 0 30px 90px rgba(0,0,0,0.6), 0 0 0 0.5px rgba(0,0,0,0.55);
++      --sidebar-bg: rgba(43,43,48,0.72);
++      --sidebar-item: rgba(255,255,255,0.06);
++      --field-bg: rgba(255,255,255,0.07);
++      --field-border: rgba(255,255,255,0.12);
++      --accent: #0a84ff;
++      --sel: rgba(10,132,255,0.38);
++      --row-hover: rgba(255,255,255,0.05);
++      --dock-bg: rgba(34,34,40,0.52);
++      --dock-border: rgba(255,255,255,0.16);
++      --menu-bg: rgba(44,44,48,0.88);
++      --menu-text: #f2f2f7;
++      --menu-sep: rgba(255,255,255,0.14);
++      --menu-disabled: rgba(255,255,255,0.32);
++      --cc-bg: rgba(52,52,58,0.82);
++      --cc-tile: rgba(255,255,255,0.10);
++      --icon-label: #ffffff;
++      --dim: 0;
++      background: #000;
++    }
++    #computer-screen.theme-light {
++      --mb-bg: rgba(248,248,250,0.78);
++      --mb-text: #1d1d1f;
++      --mb-hover: rgba(0,0,0,0.08);
++      --win-titlebar: rgba(246,246,248,0.94);
++      --win-titlebar-idle: rgba(240,240,243,0.94);
++      --win-body: #ececf0;
++      --win-text: #1d1d1f;
++      --win-border: rgba(0,0,0,0.10);
++      --win-shadow: 0 28px 80px rgba(0,0,0,0.35), 0 0 0 0.5px rgba(0,0,0,0.18);
++      --sidebar-bg: rgba(238,238,243,0.78);
++      --sidebar-item: rgba(0,0,0,0.05);
++      --field-bg: #ffffff;
++      --field-border: rgba(0,0,0,0.10);
++      --accent: #007aff;
++      --sel: rgba(0,122,255,0.28);
++      --row-hover: rgba(0,0,0,0.04);
++      --dock-bg: rgba(248,248,250,0.55);
++      --dock-border: rgba(0,0,0,0.10);
++      --menu-bg: rgba(250,250,252,0.9);
++      --menu-text: #1d1d1f;
++      --menu-sep: rgba(0,0,0,0.12);
++      --menu-disabled: rgba(0,0,0,0.30);
++      --cc-bg: rgba(250,250,252,0.88);
++      --cc-tile: rgba(0,0,0,0.06);
++      --icon-label: #ffffff;
+     }
+     #computer-screen.active { display: flex; }
+ 
+-    #os-bar {
+-      background: #2c2c2e; height: 38px;
+-      display: flex; align-items: center; padding: 0 16px;
+-      border-bottom: 1px solid #3a3a3c;
+-      font-size: 13px; gap: 18px;
++    /* ---------- Menu bar ---------- */
++    #mb {
++      height: 28px; flex: 0 0 28px; z-index: 500;
++      display: flex; align-items: center; justify-content: space-between;
++      padding: 0 12px; font-size: 13px; color: var(--mb-text);
++      background: var(--mb-bg);
++      backdrop-filter: blur(28px) saturate(1.8); -webkit-backdrop-filter: blur(28px) saturate(1.8);
++      box-shadow: 0 0.5px 0 rgba(0,0,0,0.25);
++      position: relative;
+     }
+-    #os-bar .app { cursor: pointer; padding: 4px 10px; border-radius: 4px; }
+-    #os-bar .app:hover, #os-bar .app.active { background: #2e2e3a; }
+-    #os-clock { margin-left: auto; opacity: 0.7; }
+-
+-    #desktop {
+-      flex: 1; display: flex; position: relative; overflow: hidden;
+-      background: linear-gradient(160deg, #1c1c1e 0%, #0d0d0f 100%);
++    .mb-left, .mb-right { display: flex; align-items: center; gap: 2px; height: 100%; }
++    .mb-btn {
++      height: 22px; padding: 0 9px; display: flex; align-items: center; gap: 5px;
++      background: transparent; border: none; border-radius: 4px;
++      color: var(--mb-text); font-size: 13px; cursor: pointer; line-height: 1;
+     }
+-
+-    /* Window */
+-    .window {
+-      position: absolute; background: #16161e;
+-      border: 1px solid #2c2c38; border-radius: 8px;
+-      box-shadow: 0 12px 40px rgba(0,0,0,0.6);
+-      display: flex; flex-direction: column; overflow: hidden;
+-      min-width: 420px; min-height: 320px;
++    .mb-btn:hover, .mb-btn.open { background: var(--mb-hover); }
++    .mb-apple svg { width: 15px; height: 15px; fill: var(--mb-text); display: block; }
++    .mb-appname { font-weight: 700; padding: 0 9px; font-size: 13px; }
++    .mb-menu { position: relative; height: 100%; display: flex; align-items: center; }
++    .mb-datetime { padding: 0 6px; font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap; }
++    .mb-icobtn { width: 28px; justify-content: center; padding: 0; }
++    .mb-icobtn svg { display: block; }
++    .mb-battery { display: flex; align-items: center; gap: 4px; }
++    .mb-battery span { font-size: 12px; opacity: 0.9; font-variant-numeric: tabular-nums; }
++
++    /* Dropdown menus */
++    .mb-dropdown {
++      display: none; position: absolute; top: 26px; min-width: 250px; z-index: 700;
++      background: var(--menu-bg); backdrop-filter: blur(30px) saturate(1.6); -webkit-backdrop-filter: blur(30px) saturate(1.6);
++      border-radius: 8px; padding: 5px; color: var(--menu-text);
++      box-shadow: 0 12px 40px rgba(0,0,0,0.35), 0 0 0 0.5px var(--menu-sep);
++      font-size: 13px;
+     }
+-    .window-header {
+-      background: #1e1e28; padding: 8px 14px;
+-      display: flex; align-items: center; gap: 10px;
+-      cursor: move; user-select: none; border-bottom: 1px solid #2a2a35;
++    .mb-dropdown.open { display: block; }
++    .mb-dropdown.apple-dd { left: 8px; }
++    .mb-dropdown.menu-dd { left: 0; }
++    .menu-item {
++      display: flex; align-items: center; gap: 8px;
++      padding: 4px 12px; border-radius: 5px; cursor: default; white-space: nowrap;
+     }
+-    .window-title { flex: 1; font-size: 13px; }
+-    .win-btn {
+-      width: 14px; height: 14px; border-radius: 50%;
+-      border: none; cursor: pointer;
++    .menu-item:not(.disabled):hover { background: var(--accent); color: #fff; }
++    .menu-item.disabled { color: var(--menu-disabled); }
++    .menu-item .check { width: 14px; opacity: 0; }
++    .menu-item.checked .check { opacity: 1; }
++    .menu-item .shortcut { margin-left: auto; opacity: 0.55; font-size: 12px; padding-left: 24px; }
++    .menu-sep { height: 1px; background: var(--menu-sep); margin: 5px 10px; }
++
++    /* ---------- Desktop ---------- */
++    #mdesk {
++      position: relative; flex: 1; overflow: hidden;
++      background: #1a1030 url('textures/wallpaper-macos.jpg') center / cover no-repeat;
++    }
++    .desk-icon {
++      position: absolute; right: 18px; width: 92px; padding: 6px 4px;
++      display: flex; flex-direction: column; align-items: center; gap: 5px;
++      border-radius: 8px; cursor: pointer; border: none; background: transparent;
++    }
++    .desk-icon .di-label {
++      font-size: 11px; line-height: 1.3; text-align: center; color: var(--icon-label);
++      text-shadow: 0 1px 3px rgba(0,0,0,0.8), 0 0 8px rgba(0,0,0,0.5);
++      max-width: 92px; overflow: hidden; text-overflow: ellipsis; display: -webkit-box;
++      -webkit-line-clamp: 2; -webkit-box-orient: vertical;
++    }
++    .desk-icon:hover { background: rgba(255,255,255,0.14); }
++    .desk-icon.selected { background: rgba(10,132,255,0.35); }
++
++    /* ---------- Windows ---------- */
++    .mwin {
++      position: absolute; display: none; flex-direction: column; overflow: hidden;
++      background: var(--win-body); border-radius: 12px; border: 0.5px solid var(--win-border);
++      box-shadow: var(--win-shadow); min-width: 300px; min-height: 240px;
++      transition: box-shadow 0.2s;
++    }
++    .mwin.show { display: flex; }
++    .mwin.max { border-radius: 10px; }
++    .mwin:not(.focused) .mwin-bar { background: var(--win-titlebar-idle); }
++    .mwin:not(.focused) { box-shadow: 0 18px 60px rgba(0,0,0,0.45), 0 0 0 0.5px rgba(0,0,0,0.4); }
++    .mwin-bar {
++      flex: 0 0 40px; display: flex; align-items: center; position: relative;
++      background: var(--win-titlebar); border-bottom: 0.5px solid var(--win-border);
++      padding: 0 12px; cursor: grab; touch-action: none;
++    }
++    .mwin-bar:active { cursor: grabbing; }
++    .traffic { display: flex; gap: 8px; z-index: 2; }
++    .tl {
++      width: 12px; height: 12px; border-radius: 50%; border: 0.5px solid rgba(0,0,0,0.22);
++      cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 0;
++    }
++    .tl.close { background: #ff5f57; } .tl.min { background: #febc2e; } .tl.zoom { background: #28c840; }
++    .tl svg { opacity: 0; width: 8px; height: 8px; }
++    .mwin-bar:hover .tl svg { opacity: 0.75; }
++    .mwin-title {
++      position: absolute; left: 70px; right: 70px; text-align: center;
++      font-size: 13px; font-weight: 600; color: var(--win-text); opacity: 0.85;
++      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none;
++    }
++    .mwin-body { flex: 1; overflow: hidden; display: flex; flex-direction: column; color: var(--win-text); min-height: 0; }
++
++    /* ---------- Finder ---------- */
++    #win-finder { width: min(760px, 94%); height: min(480px, calc(100% - 30px)); left: 4%; top: 5%; }
++    .finder-wrap { flex: 1; display: flex; min-height: 0; }
++    .finder-side {
++      width: 172px; flex: 0 0 172px; padding: 12px 8px; overflow-y: auto;
++      background: var(--sidebar-bg); border-right: 0.5px solid var(--win-border);
++      font-size: 12px;
++    }
++    .fs-title { font-size: 11px; font-weight: 700; opacity: 0.55; margin: 8px 8px 4px; }
++    .fs-item {
++      display: flex; align-items: center; gap: 7px; padding: 4px 8px; border-radius: 6px;
++      cursor: default; color: var(--win-text);
++    }
++    .fs-item:hover { background: var(--sidebar-item); }
++    .fs-item.active { background: var(--sel); }
++    .fs-item svg { flex: 0 0 16px; }
++    .finder-main { flex: 1; display: flex; flex-direction: column; min-width: 0; background: var(--win-body); }
++    .finder-list { flex: 1; overflow-y: auto; padding: 6px 8px; }
++    .finder-head, .finder-row {
++      display: grid; grid-template-columns: 1fr 90px 130px; gap: 10px; align-items: center;
++      padding: 4px 10px; font-size: 12px;
++    }
++    .finder-head { opacity: 0.55; font-size: 11px; border-bottom: 0.5px solid var(--win-border); }
++    .finder-row { border-radius: 6px; cursor: default; }
++    .finder-row:hover { background: var(--row-hover); }
++    .finder-row.selected { background: var(--sel); }
++    .finder-row .fname { display: flex; align-items: center; gap: 8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
++    .finder-status {
++      flex: 0 0 26px; display: flex; align-items: center; justify-content: center;
++      font-size: 11px; opacity: 0.6; border-top: 0.5px solid var(--win-border);
+     }
+-    .win-btn.close { background: #ff5f57; }
+-    .win-btn.min { background: #febc2e; }
+-    .win-btn.max { background: #28c840; }
+-
+-    .window-body { flex: 1; overflow: auto; padding: 0; }
+ 
+-    /* Job Search App */
+-    #job-app { width: 780px; height: 560px; left: 80px; top: 50px; }
++    /* ---------- hh.ru (Safari-style) ---------- */
++    #win-job { width: min(800px, 95%); height: min(560px, calc(100% - 30px)); left: 6%; top: 4%; }
++    .safari-toolbar {
++      flex: 0 0 46px; display: flex; align-items: center; gap: 10px; padding: 0 12px;
++      background: var(--win-titlebar); border-bottom: 0.5px solid var(--win-border);
++    }
++    .safari-nav { display: flex; gap: 6px; }
++    .safari-nav button {
++      width: 28px; height: 26px; border-radius: 6px; border: none; background: transparent;
++      color: var(--win-text); opacity: 0.75; cursor: default; font-size: 15px;
++    }
++    .safari-nav button:hover { background: var(--row-hover); }
++    .safari-url {
++      flex: 1; height: 28px; border-radius: 8px; background: var(--field-bg);
++      border: 0.5px solid var(--field-border); display: flex; align-items: center; justify-content: center;
++      gap: 7px; font-size: 12.5px; color: var(--win-text);
++    }
++    .safari-url .lock { font-size: 10px; opacity: 0.6; }
++    .job-body { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+     .job-toolbar {
+-      padding: 12px 16px; background: #1a1a24;
+-      border-bottom: 1px solid #2a2a35;
++      padding: 10px 14px; border-bottom: 0.5px solid var(--win-border);
+       display: flex; gap: 10px; align-items: center;
+     }
+     .job-toolbar input {
+-      flex: 1; background: #0e0e16; border: 1px solid #333;
+-      color: #ddd; padding: 8px 12px; border-radius: 6px; font-size: 14px;
++      flex: 1; background: var(--field-bg); border: 0.5px solid var(--field-border);
++      color: var(--win-text); padding: 8px 12px; border-radius: 8px; font-size: 13px; outline: none;
+     }
++    .job-toolbar input:focus { border-color: var(--accent); }
+     .job-toolbar button {
+-      background: #2a5a9c; color: white; border: none;
+-      padding: 8px 16px; border-radius: 6px; cursor: pointer; font-size: 13px;
+-    }
+-    .job-toolbar button:hover { background: #3468b0; }
+-    .job-list { padding: 8px 0; }
+-    .job-item {
+-      padding: 14px 18px; border-bottom: 1px solid #222;
+-      cursor: pointer; transition: background 0.15s;
+-    }
+-    .job-item:hover { background: #1c1c28; }
+-    .job-item .title { font-size: 15px; font-weight: 500; margin-bottom: 4px; }
+-    .job-item .meta { font-size: 12px; opacity: 0.6; }
+-    .job-item .salary { color: #6a9; font-size: 13px; margin-top: 4px; }
+-
+-    /* Mail App */
+-    #mail-app { width: 720px; height: 520px; left: 140px; top: 80px; display: none; }
+-    .mail-list { max-height: 100%; overflow-y: auto; }
++      background: var(--accent); color: #fff; border: none; padding: 8px 18px;
++      border-radius: 8px; cursor: pointer; font-size: 13px;
++    }
++    .job-list { flex: 1; overflow-y: auto; }
++    .job-item { padding: 12px 18px; border-bottom: 0.5px solid var(--win-border); cursor: pointer; }
++    .job-item:hover { background: var(--row-hover); }
++    .job-item .title { font-size: 14px; font-weight: 600; margin-bottom: 3px; color: var(--win-text); }
++    .job-item .meta { font-size: 11.5px; opacity: 0.6; }
++    .job-item .salary { color: #30d158; font-size: 12.5px; margin-top: 4px; }
++
++    /* ---------- Mail ---------- */
++    #win-mail { width: min(820px, 95%); height: min(560px, calc(100% - 30px)); left: 9%; top: 6%; }
++    .mail-wrap { flex: 1; display: flex; min-height: 0; }
++    .mail-side {
++      width: 168px; flex: 0 0 168px; padding: 12px 8px; background: var(--sidebar-bg);
++      border-right: 0.5px solid var(--win-border); font-size: 12px; overflow-y: auto;
++    }
++    .mail-main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
++    .mail-list { flex: 1; overflow-y: auto; }
+     .mail-item {
+-      padding: 12px 16px; border-bottom: 1px solid #222;
++      padding: 10px 16px; border-bottom: 0.5px solid var(--win-border);
+       cursor: pointer; display: flex; gap: 12px; align-items: flex-start;
+     }
+-    .mail-item:hover { background: #1c1c28; }
+-    .mail-item.unread .subject { font-weight: 600; }
+-    .mail-item .from { width: 140px; font-size: 13px; opacity: 0.85; flex-shrink: 0; }
+-    .mail-item .subject { flex: 1; font-size: 13px; }
+-    .mail-item .date { font-size: 12px; opacity: 0.5; }
+-    .mail-content {
+-      display: none; padding: 20px; height: 100%;
+-      flex-direction: column;
+-    }
++    .mail-item:hover { background: var(--row-hover); }
++    .mail-item.unread .subject { font-weight: 700; }
++    .mail-item .from { width: 128px; font-size: 12px; opacity: 0.85; flex-shrink: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
++    .mail-item .subject { flex: 1; font-size: 12px; color: var(--win-text); }
++    .mail-item .date { font-size: 11px; opacity: 0.5; }
++    .mail-content { display: none; padding: 18px 22px; flex-direction: column; height: 100%; min-height: 0; }
+     .mail-content.active { display: flex; }
+-    .mail-body { flex: 1; white-space: pre-wrap; line-height: 1.55; font-size: 14px; opacity: 0.9; }
+-    .mail-actions { margin-top: 16px; display: flex; gap: 10px; }
+-    .mail-actions button {
+-      padding: 8px 18px; border-radius: 6px; border: none; cursor: pointer; font-size: 13px;
++    .mail-body { flex: 1; overflow-y: auto; white-space: pre-wrap; line-height: 1.6; font-size: 13px; opacity: 0.92; }
++    .mail-actions { margin-top: 14px; display: flex; gap: 10px; }
++    .mail-actions button { padding: 7px 18px; border-radius: 8px; border: none; cursor: pointer; font-size: 13px; }
++    .btn-primary { background: var(--accent); color: #fff; }
++    .btn-secondary { background: var(--field-bg); color: var(--win-text); border: 0.5px solid var(--field-border); }
++    .unread-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--accent); flex: 0 0 9px; margin-top: 4px; visibility: hidden; }
++    .mail-item.unread .unread-dot { visibility: visible; }
++
++    /* ---------- Notes ---------- */
++    #win-notes { width: min(620px, 92%); height: min(470px, calc(100% - 30px)); left: 13%; top: 9%; }
++    #notes-text {
++      flex: 1; background: var(--win-body); color: var(--win-text); border: none; outline: none;
++      padding: 16px 18px; font-family: inherit; font-size: 13.5px; line-height: 1.65;
++      resize: none; user-select: text;
++    }
++    #computer-screen.theme-light #notes-text { background: #fffdf2; }
++
++    /* ---------- Terminal ---------- */
++    #win-term { width: min(640px, 92%); height: min(430px, calc(100% - 30px)); left: 16%; top: 10%; }
++    .term-body {
++      flex: 1; background: #101014; color: #e8e8ec; padding: 12px 14px; overflow-y: auto;
++      font-family: 'SF Mono', 'Consolas', 'Menlo', monospace; font-size: 12px; line-height: 1.55;
++      user-select: text; cursor: text;
++    }
++    .term-body .t-dim { color: #8e8e96; }
++    .term-body .t-green { color: #30d158; }
++    .term-body .t-amber { color: #ffd60a; }
++    .term-prompt { color: #30d158; }
++    .term-host { color: #64d2ff; }
++    .term-input-row { display: flex; gap: 6px; }
++    .term-input {
++      flex: 1; background: transparent; border: none; outline: none; color: #e8e8ec;
++      font: inherit; user-select: text;
+     }
+-    .btn-primary { background: #2a5a9c; color: white; }
+-    .btn-secondary { background: #2a2a35; color: #ccc; }
+ 
+-    /* Terminal / Notes */
+-    #notes-app { width: 480px; height: 360px; left: 320px; top: 160px; display: none; }
+-    #notes-app textarea {
+-      width: 100%; height: 100%; background: #0e0e14; color: #c8c8c8;
+-      border: none; padding: 16px; font-family: 'Consolas', 'Courier New', monospace;
+-      font-size: 13px; resize: none; outline: none; line-height: 1.5;
++    /* ---------- Calculator ---------- */
++    #win-calc { width: 236px; height: 366px; left: 55%; top: 8%; min-width: 236px; min-height: 366px; }
++    .calc-display {
++      flex: 0 0 88px; display: flex; align-items: flex-end; justify-content: flex-end;
++      padding: 10px 16px; font-size: 44px; font-weight: 300; color: var(--win-text);
++      overflow: hidden; font-variant-numeric: tabular-nums; background: var(--win-body);
++    }
++    .calc-grid { flex: 1; display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: var(--win-border); }
++    .calc-key {
++      border: none; font-size: 17px; cursor: pointer; color: var(--win-text);
++      background: var(--cc-tile); display: flex; align-items: center; justify-content: center;
++      font-family: inherit;
++    }
++    .calc-key:active { filter: brightness(1.35); }
++    .calc-key.fn { background: color-mix(in srgb, var(--cc-tile) 60%, #888); }
++    .calc-key.op { background: #ff9f0a; color: #fff; font-size: 20px; }
++    .calc-key.zero { grid-column: span 2; }
++
++    /* ---------- About / README windows ---------- */
++    #win-about { width: 380px; height: auto; left: 32%; top: 10%; min-height: 0; }
++    .about-body { padding: 22px 24px 18px; text-align: center; color: var(--win-text); }
++    .about-body h2 { font-size: 19px; font-weight: 700; margin: 10px 0 2px; }
++    .about-body .sub { font-size: 12px; opacity: 0.6; margin-bottom: 14px; }
++    .about-specs { text-align: left; font-size: 12px; line-height: 1.9; border-top: 0.5px solid var(--win-border); padding-top: 12px; }
++    .about-specs b { opacity: 0.55; font-weight: 600; display: inline-block; min-width: 78px; }
++    #win-readme { width: min(560px, 92%); height: min(460px, calc(100% - 30px)); left: 22%; top: 7%; }
++    .readme-body {
++      flex: 1; overflow: auto; padding: 16px 18px; font-family: 'SF Mono', Consolas, monospace;
++      font-size: 11px; line-height: 1.6; white-space: pre-wrap; color: var(--win-text); user-select: text;
+     }
+ 
+-    /* Exit computer */
+-    #exit-pc {
+-      position: absolute; bottom: 18px; right: 24px;
+-      background: #2a2a35; color: #ccc; border: 1px solid #444;
+-      padding: 8px 16px; border-radius: 6px; cursor: pointer;
+-      font-size: 13px; pointer-events: auto;
++    /* ---------- Dock ---------- */
++    #dock {
++      position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%);
++      z-index: 600; display: flex; align-items: flex-end; gap: 5px;
++      padding: 6px 10px; border-radius: 22px;
++      background: var(--dock-bg); border: 0.5px solid var(--dock-border);
++      backdrop-filter: blur(24px) saturate(1.6); -webkit-backdrop-filter: blur(24px) saturate(1.6);
++      box-shadow: 0 14px 44px rgba(0,0,0,0.4);
++    }
++    .dock-item {
++      position: relative; width: 48px; display: flex; flex-direction: column; align-items: center;
++      background: transparent; border: none; cursor: pointer; transform-origin: 50% 100%;
++      transition: transform 0.12s ease-out; padding: 0 0 10px;
++    }
++    .dock-item svg { width: 46px; height: 46px; display: block; filter: drop-shadow(0 3px 6px rgba(0,0,0,0.35)); }
++    .dock-tip {
++      position: absolute; bottom: 66px; left: 50%; transform: translateX(-50%);
++      background: var(--menu-bg); color: var(--menu-text); font-size: 12px;
++      padding: 4px 10px; border-radius: 6px; white-space: nowrap; pointer-events: none;
++      opacity: 0; transition: opacity 0.15s; box-shadow: 0 6px 18px rgba(0,0,0,0.35); z-index: 10;
++    }
++    .dock-item:hover .dock-tip { opacity: 1; }
++    .dock-dot {
++      position: absolute; bottom: 2px; left: 50%; transform: translateX(-50%);
++      width: 5px; height: 5px; border-radius: 50%; background: var(--mb-text); opacity: 0;
++    }
++    .dock-item.running .dock-dot { opacity: 0.9; }
++    .dock-badge {
++      position: absolute; top: -4px; right: 0; min-width: 20px; height: 20px; padding: 0 5px;
++      background: #ff453a; border-radius: 10px; color: #fff; font-size: 11px; font-weight: 700;
++      display: flex; align-items: center; justify-content: center; box-shadow: 0 1px 4px rgba(0,0,0,0.4);
++    }
++    .dock-sep { width: 1px; align-self: stretch; margin: 4px 3px 12px; background: var(--dock-border); }
++
++    /* ---------- Control Center ---------- */
++    #cc-panel {
++      position: absolute; top: 32px; right: 10px; width: 320px; z-index: 700;
++      background: var(--cc-bg); backdrop-filter: blur(30px) saturate(1.7); -webkit-backdrop-filter: blur(30px) saturate(1.7);
++      border-radius: 14px; padding: 10px; display: none; grid-template-columns: 1fr; gap: 8px;
++      box-shadow: 0 18px 55px rgba(0,0,0,0.4), 0 0 0 0.5px var(--win-border); color: var(--win-text);
++      overflow: hidden;
++    }
++    #cc-panel.open { display: grid; }
++    .cc-tile { background: var(--cc-tile); border-radius: 12px; padding: 10px 12px; font-size: 12px; min-width: 0; overflow: hidden; }
++    .cc-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-width: 0; }
++    .cc-left { justify-content: flex-start; }
++    .cc-row > div { min-width: 0; }
++    .cc-label { font-weight: 600; font-size: 12px; }
++    .cc-sub { opacity: 0.6; font-size: 11px; }
++    .cc-icon { width: 26px; height: 26px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: rgba(0,0,0,0.25); margin-right: 8px; flex: 0 0 26px; }
++    .switch {
++      width: 38px; height: 22px; border-radius: 11px; border: none; cursor: pointer;
++      background: rgba(120,120,128,0.32); position: relative; transition: background 0.2s; flex: 0 0 38px;
++    }
++    .switch::after {
++      content: ''; position: absolute; top: 2px; left: 2px; width: 18px; height: 18px;
++      border-radius: 50%; background: #fff; transition: transform 0.2s; box-shadow: 0 1px 3px rgba(0,0,0,0.35);
++    }
++    .switch.on { background: #30d158; }
++    .switch.on::after { transform: translateX(16px); }
++    .cc-slider { width: 100%; min-width: 0; appearance: none; -webkit-appearance: none; height: 26px; background: transparent; margin-top: 2px; }
++    .cc-slider::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: rgba(120,120,128,0.4); }
++    .cc-slider::-webkit-slider-thumb { appearance: none; width: 20px; height: 20px; border-radius: 50%; background: #fff; margin-top: -7px; box-shadow: 0 1px 4px rgba(0,0,0,0.4); }
++    .cc-batt { display: flex; align-items: center; gap: 8px; font-size: 22px; font-weight: 600; }
++
++    /* ---------- Dim overlay (brightness) ---------- */
++    #dim-overlay {
++      position: absolute; inset: 0; background: #000; opacity: var(--dim);
++      pointer-events: none; z-index: 900; transition: opacity 0.15s;
+     }
+-    #exit-pc:hover { background: #353545; }
+ 
++    /* Exit button — subtle hint, not a Windows-style bar */
++    #exit-pc {
++      position: absolute; bottom: 16px; right: 18px; z-index: 650;
++      background: rgba(0,0,0,0.45); color: rgba(255,255,255,0.85);
++      border: 0.5px solid rgba(255,255,255,0.25); padding: 6px 14px; border-radius: 999px;
++      cursor: pointer; font-size: 12px; backdrop-filter: blur(8px);
++    }
++    #exit-pc:hover { background: rgba(0,0,0,0.6); color: #fff; }
+     /* Cinematic subtitles — small, clean, click to continue */
+     #dialogue {
+       position: absolute;
+@@ -229,60 +512,183 @@
+     <div id="interact-prompt">E — открыть MacBook</div>
+ 
+     <div id="computer-screen">
+-      <div id="os-bar">
+-        <span class="app active" data-app="job">Поиск работы</span>
+-        <span class="app" data-app="mail">Почта</span>
+-        <span class="app" data-app="notes">Заметки</span>
+-        <span id="os-clock">14:27</span>
++      <!-- ======= Menu bar ======= -->
++      <div id="mb">
++        <div class="mb-left">
++          <div class="mb-menu" id="apple-menu-wrap">
++            <button class="mb-btn mb-apple" id="apple-btn" aria-label="Apple menu">
++              <svg viewBox="0 0 384 512"><path d="M215 60c28-24 74-27 88-22-2 38-40 67-79 58-4-12-8-24-9-36z"/><path d="M192 152c-38-38-118-26-137 60-19 96 68 252 108 252 14 0 17-9 29-9s15 9 29 9c40 0 127-156 108-252-19-86-99-98-137-60z"/></svg>
++            </button>
++            <div class="mb-dropdown apple-dd" id="apple-dd">
++              <div class="menu-item" id="mi-about"><span class="check"></span>Об этом Mac</div>
++              <div class="menu-sep"></div>
++              <div class="menu-item checked" id="mi-theme"><span class="check">✓</span>Тёмная тема</div>
++              <div class="menu-sep"></div>
++              <div class="menu-item disabled"><span class="check"></span>Завершить сеанс Алексея…</div>
++            </div>
++          </div>
++          <span class="mb-appname" id="mb-appname">Finder</span>
++          <div class="mb-menu">
++            <button class="mb-btn mb-menu-btn" data-dd="dd-file">Файл</button>
++            <div class="mb-dropdown menu-dd" id="dd-file">
++              <div class="menu-item" data-act="close-win"><span class="check"></span>Закрыть окно<span class="shortcut">⌘W</span></div>
++              <div class="menu-item" data-act="min-win"><span class="check"></span>Свернуть<span class="shortcut">⌘M</span></div>
++            </div>
++          </div>
++          <div class="mb-menu">
++            <button class="mb-btn mb-menu-btn" data-dd="dd-edit">Правка</button>
++            <div class="mb-dropdown menu-dd" id="dd-edit">
++              <div class="menu-item disabled"><span class="check"></span>Отменить<span class="shortcut">⌘Z</span></div>
++              <div class="menu-sep"></div>
++              <div class="menu-item disabled"><span class="check"></span>Вырезать<span class="shortcut">⌘X</span></div>
++              <div class="menu-item disabled"><span class="check"></span>Копировать<span class="shortcut">⌘C</span></div>
++              <div class="menu-item disabled"><span class="check"></span>Вставить<span class="shortcut">⌘V</span></div>
++              <div class="menu-item disabled"><span class="check"></span>Выделить всё<span class="shortcut">⌘A</span></div>
++            </div>
++          </div>
++          <div class="mb-menu">
++            <button class="mb-btn mb-menu-btn" data-dd="dd-view">Вид</button>
++            <div class="mb-dropdown menu-dd" id="dd-view">
++              <div class="menu-item disabled"><span class="check"></span>В виде значков</div>
++              <div class="menu-item disabled"><span class="check"></span>В виде списка</div>
++            </div>
++          </div>
++          <div class="mb-menu">
++            <button class="mb-btn mb-menu-btn" data-dd="dd-window">Окно</button>
++            <div class="mb-dropdown menu-dd" id="dd-window">
++              <div class="menu-item" data-act="min-win"><span class="check"></span>Свернуть<span class="shortcut">⌘M</span></div>
++              <div class="menu-item" data-act="zoom-win"><span class="check"></span>Развернуть</div>
++              <div class="menu-item" data-act="close-win"><span class="check"></span>Закрыть<span class="shortcut">⌘W</span></div>
++            </div>
++          </div>
++        </div>
++        <div class="mb-right">
++          <button class="mb-btn mb-icobtn" id="mb-wifi" title="Wi-Fi: HomeNet_5G">
++            <svg width="17" height="13" viewBox="0 0 17 13"><path fill="var(--mb-text)" d="M8.5 12.2 5.6 9a4.1 4.1 0 0 1 5.8 0L8.5 12.2zM3.4 7a7.3 7.3 0 0 1 10.2 0L12.2 8.5a5.2 5.2 0 0 0-7.4 0L3.4 7zM0.6 4a10.9 10.9 0 0 1 15.8 0l-1.5 1.5a8.8 8.8 0 0 0-12.8 0L0.6 4z"/></svg>
++          </button>
++          <button class="mb-btn mb-battery" id="mb-batt" title="Питание: 87%">
++            <svg width="25" height="12" viewBox="0 0 25 12"><rect x="0.5" y="0.5" width="21" height="11" rx="3.2" fill="none" stroke="var(--mb-text)" opacity="0.5"/><rect x="2.5" y="2.5" width="14.5" height="7" rx="1.6" fill="var(--mb-text)"/><path d="M23.5 4v4a2.2 2.2 0 0 0 0-4z" fill="var(--mb-text)" opacity="0.5"/></svg>
++            <span>87%</span>
++          </button>
++          <button class="mb-btn mb-icobtn" id="mb-cc-btn" title="Пункт управления">
++            <svg width="18" height="12" viewBox="0 0 18 12"><g fill="var(--mb-text)"><rect x="0" y="0" width="18" height="4.6" rx="2.3" opacity="0.35"/><circle cx="4.6" cy="2.3" r="2.3"/><rect x="0" y="7.4" width="18" height="4.6" rx="2.3" opacity="0.35"/><circle cx="13.4" cy="9.7" r="2.3"/></g></svg>
++          </button>
++          <span class="mb-datetime" id="mb-datetime">18 дек · 14:27</span>
++        </div>
+       </div>
+-      <div id="desktop">
+-        <!-- Job Search Window -->
+-        <div class="window" id="job-app">
+-          <div class="window-header">
+-            <div class="win-btn close"></div>
+-            <div class="win-btn min"></div>
+-            <div class="win-btn max"></div>
+-            <div class="window-title">hh.ru — Поиск вакансий</div>
++
++      <!-- ======= Desktop ======= -->
++      <div id="mdesk">
++        <button class="desk-icon" id="desk-hd" style="top: 16px;">
++          <svg width="52" height="52" viewBox="0 0 52 52"><rect x="4" y="12" width="44" height="28" rx="6" fill="#d9d9de" stroke="#a7a7ae"/><rect x="8" y="33" width="36" height="2.6" rx="1.3" fill="#b9b9c0"/><circle cx="41" cy="37" r="1.6" fill="#30d158"/></svg>
++          <span class="di-label">Macintosh HD</span>
++        </button>
++        <button class="desk-icon" id="desk-project" style="top: 122px;">
++          <svg width="52" height="52" viewBox="0 0 52 52"><path d="M4 13a4 4 0 0 1 4-4h11l5 6h20a4 4 0 0 1 4 4v22a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4V13z" fill="#4aa8ff" stroke="#2f7fd6"/><path d="M4 19h44v22a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4V19z" fill="#66baff"/></svg>
++          <span class="di-label">sysadmin-horror</span>
++        </button>
++
++        <!-- ===== Finder ===== -->
++        <div class="mwin" id="win-finder" data-app="finder">
++          <div class="mwin-bar">
++            <div class="traffic">
++              <button class="tl close" data-tl="close"><svg viewBox="0 0 10 10"><path d="M2 2l6 6M8 2L2 8" stroke="#5c0000" stroke-width="1.3" stroke-linecap="round"/></svg></button>
++              <button class="tl min" data-tl="min"><svg viewBox="0 0 10 10"><path d="M2 5h6" stroke="#5c3c00" stroke-width="1.3" stroke-linecap="round"/></svg></button>
++              <button class="tl zoom" data-tl="zoom"><svg viewBox="0 0 10 10"><path d="M2 8V4.5M2 8h3.5M8 2v3.5M8 2H4.5" stroke="#004d00" stroke-width="1.2" stroke-linecap="round" fill="none"/></svg></button>
++            </div>
++            <div class="mwin-title" id="finder-title">sysadmin-horror</div>
+           </div>
+-          <div class="window-body">
+-            <div class="job-toolbar">
+-              <input type="text" id="job-query" value="системный администратор" placeholder="Должность, ключевые слова..." />
+-              <button id="search-btn">Найти</button>
++          <div class="mwin-body">
++            <div class="finder-wrap">
++              <div class="finder-side">
++                <div class="fs-title">Избранное</div>
++                <div class="fs-item active" data-loc="project"><svg width="16" height="16" viewBox="0 0 16 16"><path d="M1.5 3.5a1 1 0 0 1 1-1h3l1.5 1.8h6.5a1 1 0 0 1 1 1V12a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1V3.5z" fill="#4aa8ff"/></svg>sysadmin-horror</div>
++                <div class="fs-item" data-loc="desktop"><svg width="16" height="16" viewBox="0 0 16 16"><rect x="1" y="2.5" width="14" height="9" rx="1.5" fill="#8e8e96"/><rect x="5" y="13" width="6" height="1.4" fill="#8e8e96"/></svg>Рабочий стол</div>
++                <div class="fs-item" data-loc="downloads"><svg width="16" height="16" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.4" fill="none" stroke="#4aa8ff" stroke-width="1.6"/><path d="M8 4.6v6M5.8 8.3 8 10.5l2.2-2.2" stroke="#4aa8ff" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Загрузки</div>
++                <div class="fs-title">Локации</div>
++                <div class="fs-item" data-loc="hd"><svg width="16" height="16" viewBox="0 0 16 16"><rect x="1" y="4" width="14" height="8" rx="2" fill="#d9d9de" stroke="#a7a7ae"/><circle cx="12.3" cy="9.8" r="0.9" fill="#30d158"/></svg>Macintosh HD</div>
++              </div>
++              <div class="finder-main">
++                <div class="finder-list" id="finder-list">
++                  <div class="finder-head"><span>Имя</span><span>Размер</span><span>Вид</span></div>
++                  <div id="finder-rows"></div>
++                </div>
++                <div class="finder-status" id="finder-status">6 объектов</div>
++              </div>
+             </div>
+-            <div class="job-list" id="job-list"></div>
+           </div>
+         </div>
+ 
+-        <!-- Mail Window -->
+-        <div class="window" id="mail-app">
+-          <div class="window-header">
+-            <div class="win-btn close"></div>
+-            <div class="win-btn min"></div>
+-            <div class="win-btn max"></div>
+-            <div class="window-title">Почта — inbox</div>
++        <!-- ===== hh.ru in Safari-style window ===== -->
++        <div class="mwin" id="win-job" data-app="job">
++          <div class="mwin-bar">
++            <div class="traffic">
++              <button class="tl close" data-tl="close"><svg viewBox="0 0 10 10"><path d="M2 2l6 6M8 2L2 8" stroke="#5c0000" stroke-width="1.3" stroke-linecap="round"/></svg></button>
++              <button class="tl min" data-tl="min"><svg viewBox="0 0 10 10"><path d="M2 5h6" stroke="#5c3c00" stroke-width="1.3" stroke-linecap="round"/></svg></button>
++              <button class="tl zoom" data-tl="zoom"><svg viewBox="0 0 10 10"><path d="M2 8V4.5M2 8h3.5M8 2v3.5M8 2H4.5" stroke="#004d00" stroke-width="1.2" stroke-linecap="round" fill="none"/></svg></button>
++            </div>
++            <div class="mwin-title">hh.ru — Safari</div>
+           </div>
+-          <div class="window-body">
+-            <div class="mail-list" id="mail-list"></div>
+-            <div class="mail-content" id="mail-content">
+-              <div style="margin-bottom:12px;">
+-                <div id="mail-from" style="font-size:13px;opacity:0.7;"></div>
+-                <div id="mail-subject" style="font-size:17px;margin:6px 0 12px;"></div>
++          <div class="mwin-body">
++            <div class="safari-toolbar">
++              <div class="safari-nav"><button>‹</button><button>›</button></div>
++              <div class="safari-url"><span class="lock">🔒</span>hh.ru/search/vacancy</div>
++              <div class="safari-nav"><button id="reload-btn" title="Обновить">⟳</button></div>
++            </div>
++            <div class="job-body">
++              <div class="job-toolbar">
++                <input type="text" id="job-query" value="системный администратор" placeholder="Должность, ключевые слова..." />
++                <button id="search-btn">Найти</button>
+               </div>
+-              <div class="mail-body" id="mail-body"></div>
+-              <div class="mail-actions" id="mail-actions"></div>
++              <div class="job-list" id="job-list"></div>
+             </div>
+           </div>
+         </div>
+ 
+-        <!-- Notes -->
+-        <div class="window" id="notes-app">
+-          <div class="window-header">
+-            <div class="win-btn close"></div>
+-            <div class="win-btn min"></div>
+-            <div class="win-btn max"></div>
+-            <div class="window-title">Блокнот</div>
++        <!-- ===== Mail ===== -->
++        <div class="mwin" id="win-mail" data-app="mail">
++          <div class="mwin-bar">
++            <div class="traffic">
++              <button class="tl close" data-tl="close"><svg viewBox="0 0 10 10"><path d="M2 2l6 6M8 2L2 8" stroke="#5c0000" stroke-width="1.3" stroke-linecap="round"/></svg></button>
++              <button class="tl min" data-tl="min"><svg viewBox="0 0 10 10"><path d="M2 5h6" stroke="#5c3c00" stroke-width="1.3" stroke-linecap="round"/></svg></button>
++              <button class="tl zoom" data-tl="zoom"><svg viewBox="0 0 10 10"><path d="M2 8V4.5M2 8h3.5M8 2v3.5M8 2H4.5" stroke="#004d00" stroke-width="1.2" stroke-linecap="round" fill="none"/></svg></button>
++            </div>
++            <div class="mwin-title">Входящие — iCloud</div>
+           </div>
+-          <div class="window-body">
++          <div class="mwin-body">
++            <div class="mail-wrap">
++              <div class="mail-side">
++                <div class="fs-title">iCloud</div>
++                <div class="fs-item active"><svg width="16" height="16" viewBox="0 0 16 16"><rect x="1" y="3" width="14" height="10" rx="1.5" fill="none" stroke="#0a84ff" stroke-width="1.4"/><path d="M1.5 4.5 8 9l6.5-4.5" fill="none" stroke="#0a84ff" stroke-width="1.4" stroke-linejoin="round"/></svg>Входящие<span id="mail-side-count" style="margin-left:auto;font-weight:700;">1</span></div>
++                <div class="fs-item"><svg width="16" height="16" viewBox="0 0 16 16"><path d="M8 1.8l1.9 3.9 4.3.6-3.1 3 .7 4.3L8 11.9l-3.8 2 .7-4.3-3.1-3 4.3-.6L8 1.8z" fill="#ffd60a"/></svg>Помеченные</div>
++                <div class="fs-item"><svg width="16" height="16" viewBox="0 0 16 16"><path d="M2 3h12v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V3z" fill="none" stroke="#8e8e96" stroke-width="1.4"/><path d="M5 6h6M5 9h4" stroke="#8e8e96" stroke-width="1.4" stroke-linecap="round"/></svg>Архив</div>
++              </div>
++              <div class="mail-main">
++                <div class="mail-list" id="mail-list"></div>
++                <div class="mail-content" id="mail-content">
++                  <div style="margin-bottom:10px;">
++                    <div id="mail-from" style="font-size:12px;opacity:0.65;"></div>
++                    <div id="mail-subject" style="font-size:16px;font-weight:600;margin:5px 0 0;"></div>
++                  </div>
++                  <div class="mail-body" id="mail-body"></div>
++                  <div class="mail-actions" id="mail-actions"></div>
++                </div>
++              </div>
++            </div>
++          </div>
++        </div>
++
++        <!-- ===== Notes ===== -->
++        <div class="mwin" id="win-notes" data-app="notes">
++          <div class="mwin-bar">
++            <div class="traffic">
++              <button class="tl close" data-tl="close"><svg viewBox="0 0 10 10"><path d="M2 2l6 6M8 2L2 8" stroke="#5c0000" stroke-width="1.3" stroke-linecap="round"/></svg></button>
++              <button class="tl min" data-tl="min"><svg viewBox="0 0 10 10"><path d="M2 5h6" stroke="#5c3c00" stroke-width="1.3" stroke-linecap="round"/></svg></button>
++              <button class="tl zoom" data-tl="zoom"><svg viewBox="0 0 10 10"><path d="M2 8V4.5M2 8h3.5M8 2v3.5M8 2H4.5" stroke="#004d00" stroke-width="1.2" stroke-linecap="round" fill="none"/></svg></button>
++            </div>
++            <div class="mwin-title">Заметки</div>
++          </div>
++          <div class="mwin-body">
+             <textarea id="notes-text" spellcheck="false">18 декабря
+ Опять ничего.
+ Отправил ещё 12 откликов сегодня.
+@@ -292,10 +698,127 @@
+ </textarea>
+           </div>
+         </div>
++
++        <!-- ===== Terminal ===== -->
++        <div class="mwin" id="win-term" data-app="term">
++          <div class="mwin-bar">
++            <div class="traffic">
++              <button class="tl close" data-tl="close"><svg viewBox="0 0 10 10"><path d="M2 2l6 6M8 2L2 8" stroke="#5c0000" stroke-width="1.3" stroke-linecap="round"/></svg></button>
++              <button class="tl min" data-tl="min"><svg viewBox="0 0 10 10"><path d="M2 5h6" stroke="#5c3c00" stroke-width="1.3" stroke-linecap="round"/></svg></button>
++              <button class="tl zoom" data-tl="zoom"><svg viewBox="0 0 10 10"><path d="M2 8V4.5M2 8h3.5M8 2v3.5M8 2H4.5" stroke="#004d00" stroke-width="1.2" stroke-linecap="round" fill="none"/></svg></button>
++            </div>
++            <div class="mwin-title">alexey@macbook-pro — zsh</div>
++          </div>
++          <div class="mwin-body">
++            <div class="term-body" id="term-body">
++              <div class="t-dim">Последний вход: пт дек 18 09:12:44 на ttys000</div>
++              <div id="term-output"></div>
++              <div class="term-input-row"><span class="term-host">alexey@macbook-pro</span><span class="term-prompt">~ %</span><input class="term-input" id="term-input" autocomplete="off" spellcheck="false" /></div>
++            </div>
++          </div>
++        </div>
++
++        <!-- ===== Calculator ===== -->
++        <div class="mwin" id="win-calc" data-app="calc">
++          <div class="mwin-bar">
++            <div class="traffic">
++              <button class="tl close" data-tl="close"><svg viewBox="0 0 10 10"><path d="M2 2l6 6M8 2L2 8" stroke="#5c0000" stroke-width="1.3" stroke-linecap="round"/></svg></button>
++              <button class="tl min" data-tl="min"><svg viewBox="0 0 10 10"><path d="M2 5h6" stroke="#5c3c00" stroke-width="1.3" stroke-linecap="round"/></svg></button>
++              <button class="tl zoom" data-tl="zoom"><svg viewBox="0 0 10 10"><path d="M2 8V4.5M2 8h3.5M8 2v3.5M8 2H4.5" stroke="#004d00" stroke-width="1.2" stroke-linecap="round" fill="none"/></svg></button>
++            </div>
++            <div class="mwin-title">Калькулятор</div>
++          </div>
++          <div class="mwin-body">
++            <div class="calc-display" id="calc-display">0</div>
++            <div class="calc-grid" id="calc-grid"></div>
++          </div>
++        </div>
++
++        <!-- ===== About This Mac ===== -->
++        <div class="mwin" id="win-about" data-app="about">
++          <div class="mwin-bar">
++            <div class="traffic">
++              <button class="tl close" data-tl="close"><svg viewBox="0 0 10 10"><path d="M2 2l6 6M8 2L2 8" stroke="#5c0000" stroke-width="1.3" stroke-linecap="round"/></svg></button>
++              <button class="tl min" data-tl="min"><svg viewBox="0 0 10 10"><path d="M2 5h6" stroke="#5c3c00" stroke-width="1.3" stroke-linecap="round"/></svg></button>
++              <button class="tl zoom" data-tl="zoom"><svg viewBox="0 0 10 10"><path d="M2 8V4.5M2 8h3.5M8 2v3.5M8 2H4.5" stroke="#004d00" stroke-width="1.2" stroke-linecap="round" fill="none"/></svg></button>
++            </div>
++            <div class="mwin-title">Об этом Mac</div>
++          </div>
++          <div class="mwin-body">
++            <div class="about-body">
++              <svg width="64" height="64" viewBox="0 0 384 512"><path fill="var(--win-text)" d="M215 60c28-24 74-27 88-22-2 38-40 67-79 58-4-12-8-24-9-36z"/><path fill="var(--win-text)" d="M192 152c-38-38-118-26-137 60-19 96 68 252 108 252 14 0 17-9 29-9s15 9 29 9c40 0 127-156 108-252-19-86-99-98-137-60z"/></svg>
++              <h2>MacBook Pro</h2>
++              <div class="sub">14 дюймов · ноябрь 2024</div>
++              <div class="about-specs">
++                <div><b>Чип</b> Apple M4 Pro</div>
++                <div><b>Память</b> 36 ГБ</div>
++                <div><b>Серийный</b> C02XL0AAJHD3</div>
++                <div><b>macOS</b> Sequoia 15.2 (24C101)</div>
++                <div><b>Дисплей</b> Liquid Retina XDR, 3024×1964</div>
++              </div>
++            </div>
++          </div>
++        </div>
++
++        <!-- ===== README viewer ===== -->
++        <div class="mwin" id="win-readme" data-app="readme">
++          <div class="mwin-bar">
++            <div class="traffic">
++              <button class="tl close" data-tl="close"><svg viewBox="0 0 10 10"><path d="M2 2l6 6M8 2L2 8" stroke="#5c0000" stroke-width="1.3" stroke-linecap="round"/></svg></button>
++              <button class="tl min" data-tl="min"><svg viewBox="0 0 10 10"><path d="M2 5h6" stroke="#5c3c00" stroke-width="1.3" stroke-linecap="round"/></svg></button>
++              <button class="tl zoom" data-tl="zoom"><svg viewBox="0 0 10 10"><path d="M2 8V4.5M2 8h3.5M8 2v3.5M8 2H4.5" stroke="#004d00" stroke-width="1.2" stroke-linecap="round" fill="none"/></svg></button>
++            </div>
++            <div class="mwin-title">README.md</div>
++          </div>
++          <div class="mwin-body"><div class="readme-body" id="readme-body"></div></div>
++        </div>
++      </div><!-- /mdesk -->
++
++      <!-- ======= Dock ======= -->
++      <div id="dock" aria-label="Dock"></div>
++
++      <!-- ======= Control Center ======= -->
++      <div id="cc-panel">
++        <div class="cc-tile">
++          <div class="cc-row">
++            <div class="cc-row cc-left">
++              <span class="cc-icon"><svg width="15" height="15" viewBox="0 0 15 15"><path fill="#ffd60a" d="M7.5.5a7 7 0 0 0 0 14 5.6 5.6 0 0 1 0-14z"/></svg></span>
++              <div><div class="cc-label">Фокус</div><div class="cc-sub" id="cc-dnd-state">Выключен</div></div>
++            </div>
++            <button class="switch" id="cc-dnd" aria-label="Фокус"></button>
++          </div>
++        </div>
++        <div class="cc-tile">
++          <div class="cc-row">
++            <div class="cc-row cc-left">
++              <span class="cc-icon"><svg width="14" height="14" viewBox="0 0 14 14"><circle cx="7" cy="7" r="3.4" fill="#f5f5f7"/><g stroke="#f5f5f7" stroke-width="1.3" stroke-linecap="round"><path d="M7 0.5v2M7 11.5v2M0.5 7h2M11.5 7h2M2.4 2.4l1.4 1.4M10.2 10.2l1.4 1.4M2.4 11.6l1.4-1.4M10.2 3.8l1.4-1.4"/></g></svg></span>
++              <div><div class="cc-label">Тёмная тема</div><div class="cc-sub">или светлая</div></div>
++            </div>
++            <button class="switch on" id="cc-theme" aria-label="Тёмная тема"></button>
++          </div>
++        </div>
++        <div class="cc-tile">
++          <div class="cc-row">
++            <div class="cc-row cc-left">
++              <span class="cc-icon"><svg width="14" height="11" viewBox="0 0 14 11"><path fill="#f5f5f7" d="M7 10.2 4.6 7.6a3.4 3.4 0 0 1 4.8 0L7 10.2zM2.7 5.7a6.1 6.1 0 0 1 8.6 0L9.9 7.1a4.3 4.3 0 0 0-5.8 0L2.7 5.7zM.2 3.1a9.3 9.3 0 0 1 13.6 0l-1.4 1.4a7.4 7.4 0 0 0-10.8 0L.2 3.1z"/></svg></span>
++              <div class="cc-label">Wi-Fi</div>
++            </div>
++            <div class="cc-sub">HomeNet_5G</div>
++          </div>
++        </div>
++        <div class="cc-tile">
++          <div class="cc-label" style="margin-bottom:2px;">Яркость</div>
++          <input class="cc-slider" type="range" id="cc-brightness" min="20" max="100" value="100" />
++        </div>
++        <div class="cc-tile">
++          <div class="cc-label" style="margin-bottom:2px;">Звук</div>
++          <input class="cc-slider" type="range" id="cc-volume" min="0" max="100" value="55" />
++        </div>
+       </div>
+-      <button id="exit-pc">Выйти (Esc)</button>
+-    </div>
+ 
++      <div id="dim-overlay"></div>
++      <button id="exit-pc">Esc — закрыть MacBook</button>
++    </div>
+     <div id="dialogue"></div>
+     <div id="fade"></div>
+ 
+@@ -872,12 +1395,628 @@
+     }
+     generateMails();
+ 
++    // ===================== macOS Desktop (in-game) =====================
++    const macState = {
++      theme: 'dark',
++      currentApp: null,
++      zTop: 20,
++      running: new Set(),
++      dnd: false,
++      openFinderLoc: 'project'
++    };
++
++    const APP_TITLES = {
++      finder: 'Finder', job: 'hh.ru', mail: 'Почта', notes: 'Заметки',
++      term: 'Терминал', calc: 'Калькулятор', about: 'Об этом Mac', readme: 'Просмотр'
++    };
++    function winByApp(app) { return document.querySelector(`.mwin[data-app="${app}"]`); }
++
++    function setMenubarApp(name) {
++      const el = document.getElementById('mb-appname');
++      if (el) el.textContent = name;
++    }
++
++    function focusWindow(win) {
++      document.querySelectorAll('.mwin.focused').forEach(w => w.classList.remove('focused'));
++      win.classList.add('focused');
++      macState.zTop += 1;
++      win.style.zIndex = macState.zTop;
++    }
++
++    function syncDock() {
++      document.querySelectorAll('.dock-item[data-app]').forEach(item => {
++        item.classList.toggle('running', macState.running.has(item.dataset.app));
++      });
++    }
++
++    function openApp(app) {
++      const win = winByApp(app);
++      if (!win) return;
++      win.classList.add('show');
++      macState.running.add(app);
++      focusWindow(win);
++      macState.currentApp = app;
++      setMenubarApp(APP_TITLES[app] || 'Finder');
++      syncDock();
++      if (app === 'mail') renderMailList();
++      if (app === 'job') renderJobList();
++      if (app === 'finder') renderFinder(macState.openFinderLoc);
++      if (app === 'term') { const i = document.getElementById('term-input'); setTimeout(() => i.focus(), 50); }
++    }
++
++    function closeApp(app) {
++      const win = winByApp(app);
++      if (!win) return;
++      win.classList.remove('show', 'focused');
++      macState.running.delete(app);
++      if (macState.currentApp === app) { macState.currentApp = null; setMenubarApp('Finder'); }
++      syncDock();
++    }
++
++    function minimizeApp(app) {
++      const win = winByApp(app);
++      if (!win) return;
++      win.classList.remove('show', 'focused'); // stays "running" — dot remains in dock
++      if (macState.currentApp === app) { macState.currentApp = null; setMenubarApp('Finder'); }
++    }
++
++    function zoomApp(app) {
++      const win = winByApp(app);
++      if (!win) return;
++      win.classList.toggle('max');
++      focusWindow(win);
++    }
++
++    function dockActivate(app) {
++      const win = winByApp(app);
++      if (!macState.running.has(app) || !win.classList.contains('show')) { openApp(app); return; }
++      if (win.classList.contains('focused')) { minimizeApp(app); } else { focusWindow(win); macState.currentApp = app; setMenubarApp(APP_TITLES[app] || 'Finder'); }
++    }
++
++    /* ---------- Window dragging + traffic lights + focus ---------- */
++    (function initWindows() {
++      const desk = document.getElementById('mdesk');
++      document.querySelectorAll('.mwin').forEach(win => {
++        win.addEventListener('pointerdown', () => {
++          focusWindow(win);
++          macState.currentApp = win.dataset.app;
++          setMenubarApp(APP_TITLES[win.dataset.app] || 'Finder');
++        });
++        const bar = win.querySelector('.mwin-bar');
++        bar.addEventListener('pointerdown', (e) => {
++          if (e.target.closest('.tl')) return;
++          if (win.classList.contains('max')) return;
++          const deskRect = desk.getBoundingClientRect();
++          const winRect = win.getBoundingClientRect();
++          const offX = e.clientX - winRect.left;
++          const offY = e.clientY - winRect.top;
++          bar.setPointerCapture(e.pointerId);
++          const onMove = (ev) => {
++            let x = ev.clientX - deskRect.left - offX;
++            let y = ev.clientY - deskRect.top - offY;
++            x = Math.max(-(winRect.width - 80), Math.min(x, deskRect.width - 80));
++            y = Math.max(0, Math.min(y, deskRect.height - 44));
++            win.style.left = x + 'px';
++            win.style.top = y + 'px';
++          };
++          const onUp = () => {
++            bar.removeEventListener('pointermove', onMove);
++            bar.removeEventListener('pointerup', onUp);
++          };
++          bar.addEventListener('pointermove', onMove);
++          bar.addEventListener('pointerup', onUp);
++        });
++        bar.querySelectorAll('.tl').forEach(btn => {
++          btn.addEventListener('click', (e) => {
++            e.stopPropagation();
++            const app = win.dataset.app;
++            const act = btn.dataset.tl;
++            if (act === 'close') closeApp(app);
++            else if (act === 'min') minimizeApp(app);
++            else if (act === 'zoom') zoomApp(app);
++          });
++        });
++      });
++    })();
++
++    /* ---------- Dock ---------- */
++    const DOCK_ICONS = {
++      finder: '<svg viewBox="0 0 48 48"><path d="M4 4h40a2 2 0 0 1 2 2v36a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z" fill="#59b1ff"/><path d="M2 4h22v40H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z" fill="#2f7fd6"/><path d="M14 15v7M34 15v7" stroke="#0d3a63" stroke-width="2.6" stroke-linecap="round"/><path d="M15 33c4.5 3.6 13.5 3.6 18 0" stroke="#0d3a63" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M24 20v8" stroke="#0d3a63" stroke-width="2.2" stroke-linecap="round"/></svg>',
++      job: '<svg viewBox="0 0 48 48"><rect x="2" y="2" width="44" height="44" rx="11" fill="#202020"/><text x="24" y="32.5" text-anchor="middle" font-family="Arial Black, Arial, sans-serif" font-weight="900" font-size="24" fill="#fff">hh</text></svg>',
++      mail: '<svg viewBox="0 0 48 48"><defs><linearGradient id="mg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#63b3ff"/><stop offset="1" stop-color="#2b7de0"/></linearGradient></defs><rect x="2" y="2" width="44" height="44" rx="11" fill="url(#mg)"/><rect x="9" y="14" width="30" height="20" rx="3" fill="#fff"/><path d="M9.5 15.5 24 25l14.5-9.5" fill="none" stroke="#2b7de0" stroke-width="2" stroke-linejoin="round"/></svg>',
++      notes: '<svg viewBox="0 0 48 48"><rect x="4" y="2" width="40" height="44" rx="9" fill="#fdfdfd" stroke="#d8d8dc"/><path d="M4 11a9 9 0 0 1 9-9h22a9 9 0 0 1 9 9v3H4v-3z" fill="#f7d54d"/><g stroke="#c9c9ce" stroke-width="2" stroke-linecap="round"><path d="M11 24h26M11 31h26M11 38h16"/></g></svg>',
++      term: '<svg viewBox="0 0 48 48"><rect x="2" y="2" width="44" height="44" rx="11" fill="#131316"/><path d="M11 15l9 7-9 7" fill="none" stroke="#f2f2f7" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M22 31h13" stroke="#f2f2f7" stroke-width="2.4" stroke-linecap="round"/></svg>',
++      calc: '<svg viewBox="0 0 48 48"><rect x="4" y="2" width="40" height="44" rx="9" fill="#2c2c30"/><rect x="10" y="8" width="28" height="10" rx="2" fill="#4a4a50"/><circle cx="14" cy="28" r="3.4" fill="#57575e"/><circle cx="24" cy="28" r="3.4" fill="#57575e"/><circle cx="34" cy="28" r="3.4" fill="#ff9f0a"/><circle cx="14" cy="38.5" r="3.4" fill="#57575e"/><circle cx="24" cy="38.5" r="3.4" fill="#57575e"/><circle cx="34" cy="38.5" r="3.4" fill="#ff9f0a"/></svg>',
++      trash: '<svg viewBox="0 0 48 48"><path d="M13 15h22l-2.4 24a4.5 4.5 0 0 1-4.5 4H19.9a4.5 4.5 0 0 1-4.5-4L13 15z" fill="#c9c9cf" stroke="#9a9aa2"/><path d="M10 15h28" stroke="#9a9aa2" stroke-width="2.2" stroke-linecap="round"/><path d="M18 15v-3.5A2.5 2.5 0 0 1 20.5 9h7A2.5 2.5 0 0 1 30 11.5V15" fill="none" stroke="#9a9aa2" stroke-width="2"/><path d="M21 22v12M27 22v12" stroke="#8e8e96" stroke-width="1.8" stroke-linecap="round"/></svg>'
++    };
++    const DOCK_ORDER = [
++      { app: 'finder', label: 'Finder' },
++      { app: 'job', label: 'hh.ru — Поиск работы' },
++      { app: 'mail', label: 'Почта', badge: true },
++      { app: 'notes', label: 'Заметки' },
++      { app: 'term', label: 'Терминал' },
++      { app: 'calc', label: 'Калькулятор' }
++    ];
++    function buildDock() {
++      const dock = document.getElementById('dock');
++      dock.innerHTML = '';
++      DOCK_ORDER.forEach(({ app, label, badge }) => {
++        const b = document.createElement('button');
++        b.className = 'dock-item';
++        b.dataset.app = app;
++        b.setAttribute('aria-label', label);
++        b.innerHTML = DOCK_ICONS[app] +
++          (badge ? '<span class="dock-badge" id="dock-badge-mail" style="display:none">0</span>' : '') +
++          '<span class="dock-dot"></span><span class="dock-tip">' + label + '</span>';
++        b.addEventListener('click', () => dockActivate(app));
++        dock.appendChild(b);
++      });
++      const sep = document.createElement('div');
++      sep.className = 'dock-sep';
++      dock.appendChild(sep);
++      const trash = document.createElement('button');
++      trash.className = 'dock-item';
++      trash.innerHTML = DOCK_ICONS.trash + '<span class="dock-dot" style="display:none"></span><span class="dock-tip">Корзина — пуста</span>';
++      trash.addEventListener('click', () => {
++        trash.animate(
++          [{ transform: 'translateY(0)' }, { transform: 'translateY(-26px)' }, { transform: 'translateY(0)' }, { transform: 'translateY(-12px)' }, { transform: 'translateY(0)' }],
++          { duration: 600, easing: 'cubic-bezier(.3,1.4,.4,1)' }
++        );
++      });
++      dock.appendChild(trash);
++      // Magnification
++      dock.addEventListener('mousemove', (e) => {
++        dock.querySelectorAll('.dock-item').forEach(item => {
++          const r = item.getBoundingClientRect();
++          const c = r.left + r.width / 2;
++          const d = Math.abs(e.clientX - c);
++          const R = 110;
++          const t = Math.max(0, 1 - d / R);
++          const s = 1 + 0.55 * Math.pow(t, 1.6);
++          item.style.transform = `scale(${s}) translateY(${-(s - 1) * 18}px)`;
++        });
++      });
++      dock.addEventListener('mouseleave', () => {
++        dock.querySelectorAll('.dock-item').forEach(item => { item.style.transform = ''; });
++      });
++    }
++    buildDock();
++
++    /* ---------- Menu bar dropdowns ---------- */
++    const MENU_BTNS = document.querySelectorAll('.mb-menu > .mb-btn');
++    function closeAllMenus() {
++      document.querySelectorAll('.mb-dropdown.open').forEach(d => d.classList.remove('open'));
++      document.querySelectorAll('.mb-btn.open').forEach(b => b.classList.remove('open'));
++    }
++    function toggleDropdown(ddId, btn) {
++      const dd = document.getElementById(ddId);
++      const willOpen = !dd.classList.contains('open');
++      closeAllMenus();
++      document.getElementById('cc-panel').classList.remove('open');
++      if (willOpen) { dd.classList.add('open'); btn.classList.add('open'); }
++    }
++    MENU_BTNS.forEach(btn => {
++      btn.addEventListener('click', (e) => {
++        e.stopPropagation();
++        toggleDropdown(btn.id === 'apple-btn' ? 'apple-dd' : btn.dataset.dd, btn);
++      });
++      btn.addEventListener('mouseenter', () => {
++        const anyOpen = document.querySelector('.mb-dropdown.open');
++        if (anyOpen) toggleDropdown(btn.id === 'apple-btn' ? 'apple-dd' : btn.dataset.dd, btn);
++      });
++    });
++    document.querySelectorAll('.menu-item[data-act]').forEach(item => {
++      item.addEventListener('click', () => {
++        const act = item.dataset.act;
++        const app = macState.currentApp;
++        if (app) {
++          if (act === 'close-win') closeApp(app);
++          else if (act === 'min-win') minimizeApp(app);
++          else if (act === 'zoom-win') zoomApp(app);
++        }
++        closeAllMenus();
++      });
++    });
++    document.getElementById('mi-about').addEventListener('click', () => { closeAllMenus(); openApp('about'); });
++    document.getElementById('mi-theme').addEventListener('click', () => { applyTheme(macState.theme === 'dark' ? 'light' : 'dark'); closeAllMenus(); });
++    document.addEventListener('click', (e) => {
++      if (!e.target.closest('#mb') && !e.target.closest('#cc-panel')) closeAllMenus();
++      if (!e.target.closest('#cc-panel') && !e.target.closest('#mb-cc-btn')) document.getElementById('cc-panel').classList.remove('open');
++    });
++
++    function closeMacOverlays() {
++      const had = !!document.querySelector('.mb-dropdown.open') || document.getElementById('cc-panel').classList.contains('open');
++      closeAllMenus();
++      document.getElementById('cc-panel').classList.remove('open');
++      return had;
++    }
++
++    /* ---------- Theme / Control Center ---------- */
++    function applyTheme(t) {
++      macState.theme = t;
++      const screen = document.getElementById('computer-screen');
++      screen.classList.toggle('theme-light', t === 'light');
++      document.getElementById('cc-theme').classList.toggle('on', t === 'dark');
++      document.getElementById('mi-theme').classList.toggle('checked', t === 'dark');
++    }
++    document.getElementById('cc-theme').addEventListener('click', () => applyTheme(macState.theme === 'dark' ? 'light' : 'dark'));
++    document.getElementById('cc-dnd').addEventListener('click', () => {
++      macState.dnd = !macState.dnd;
++      document.getElementById('cc-dnd').classList.toggle('on', macState.dnd);
++      document.getElementById('cc-dnd-state').textContent = macState.dnd ? 'Включён — тишина' : 'Выключен';
++    });
++    document.getElementById('cc-brightness').addEventListener('input', (e) => {
++      const v = Number(e.target.value);
++      document.getElementById('computer-screen').style.setProperty('--dim', String((100 - v) / 100 * 0.6));
++    });
++    document.getElementById('mb-cc-btn').addEventListener('click', (e) => {
++      e.stopPropagation();
++      closeAllMenus();
++      document.getElementById('cc-panel').classList.toggle('open');
++    });
++    const wifiBtn = document.getElementById('mb-wifi');
++    let wifiOn = true;
++    wifiBtn.addEventListener('click', () => {
++      wifiOn = !wifiOn;
++      wifiBtn.style.opacity = wifiOn ? '1' : '0.35';
++      wifiBtn.title = wifiOn ? 'Wi-Fi: HomeNet_5G' : 'Wi-Fi: выключен';
++    });
++
++    /* ---------- Desktop icons ---------- */
++    document.querySelectorAll('.desk-icon').forEach(icon => {
++      icon.addEventListener('click', () => {
++        document.querySelectorAll('.desk-icon').forEach(i => i.classList.remove('selected'));
++        icon.classList.add('selected');
++      });
++      icon.addEventListener('dblclick', () => {
++        macState.openFinderLoc = icon.id === 'desk-hd' ? 'hd' : 'project';
++        openApp('finder');
++      });
++    });
++    document.getElementById('mdesk').addEventListener('pointerdown', (e) => {
++      if (e.target.id === 'mdesk') document.querySelectorAll('.desk-icon').forEach(i => i.classList.remove('selected'));
++    });
++
++    /* ---------- Finder ---------- */
++    const FINDER_DATA = {
++      project: {
++        title: 'sysadmin-horror',
++        rows: [
++          { n: 'models', s: '—', k: 'Папка', t: 'dir', to: 'models' },
++          { n: 'textures', s: '—', k: 'Папка', t: 'dir', to: 'textures' },
++          { n: 'index.html', s: '57 КБ', k: 'HTML-документ', t: 'html' },
++          { n: 'README.md', s: '2 КБ', k: 'Markdown', t: 'readme' },
++          { n: 'start.bat', s: '1 КБ', k: 'Пакетный файл', t: 'bat' },
++          { n: '.gitignore', s: '1 КБ', k: 'Конфиг git', t: 'git' }
++        ]
++      },
++      models: {
++        title: 'models',
++        rows: [
++          { n: 'bed.glb', s: '14.0 МБ', k: 'glTF-модель', t: 'glb' },
++          { n: 'macbook_pro_proled_xdr.glb', s: '11.3 МБ', k: 'glTF-модель', t: 'glb' },
++          { n: 'boxes.glb', s: '3.0 МБ', k: 'glTF-модель', t: 'glb' },
++          { n: 'door.glb', s: '2.5 МБ', k: 'glTF-модель', t: 'glb' },
++          { n: 'table.glb', s: '2.0 МБ', k: 'glTF-модель', t: 'glb' },
++          { n: 'window.glb', s: '1.8 МБ', k: 'glTF-модель', t: 'glb' },
++          { n: 'lamp.glb', s: '1.5 МБ', k: 'glTF-модель', t: 'glb' },
++          { n: 'carpet.glb', s: '1.4 МБ', k: 'glTF-модель', t: 'glb' },
++          { n: 'wallpaper.glb', s: '1.0 МБ', k: 'glTF-модель', t: 'glb' },
++          { n: 'fridge.glb', s: '729 КБ', k: 'glTF-модель', t: 'glb' }
++        ]
++      },
++      textures: {
++        title: 'textures',
++        rows: [
++          { n: 'carpet_nor.jpg', s: '1.1 МБ', k: 'JPEG-изображение', t: 'img' },
++          { n: 'plaster_nor.jpg', s: '1.0 МБ', k: 'JPEG-изображение', t: 'img' },
++          { n: 'carpet_diff.jpg', s: '978 КБ', k: 'JPEG-изображение', t: 'img' },
++          { n: 'plaster_diff.jpg', s: '617 КБ', k: 'JPEG-изображение', t: 'img' },
++          { n: 'carpet_rough.jpg', s: '434 КБ', k: 'JPEG-изображение', t: 'img' },
++          { n: 'night_city.jpg', s: '373 КБ', k: 'JPEG-изображение', t: 'img' },
++          { n: 'wallpaper-macos.jpg', s: '64 КБ', k: 'JPEG-изображение', t: 'img' }
++        ]
++      },
++      desktop: {
++        title: 'Рабочий стол',
++        rows: [
++          { n: 'sysadmin-horror', s: '—', k: 'Папка', t: 'dir', to: 'project' },
++          { n: 'резюме_финал_ФИНАЛ2.pdf', s: '84 КБ', k: 'PDF-документ', t: 'pdf' }
++        ]
++      },
++      downloads: {
++        title: 'Загрузки',
++        rows: [
++          { n: 'northbridge_offer.pdf', s: '142 КБ', k: 'PDF-документ', t: 'suspicious' },
++          { n: 'screenshot_404.png', s: '96 КБ', k: 'PNG-изображение', t: 'img' }
++        ]
++      },
++      hd: {
++        title: 'Macintosh HD',
++        rows: [
++          { n: 'Applications', s: '—', k: 'Папка', t: 'dir', to: 'applications' },
++          { n: 'System', s: '—', k: 'Папка', t: 'locked' },
++          { n: 'Users', s: '—', k: 'Папка', t: 'dir', to: 'users' },
++          { n: 'Library', s: '—', k: 'Папка', t: 'locked' }
++        ]
++      },
++      applications: {
++        title: 'Applications',
++        rows: [
++          { n: 'Safari.app', s: '—', k: 'Программа', t: 'app' },
++          { n: 'Mail.app', s: '—', k: 'Программа', t: 'app' },
++          { n: 'Notes.app', s: '—', k: 'Программа', t: 'app' },
++          { n: 'Terminal.app', s: '—', k: 'Программа', t: 'app' },
++          { n: 'Calculator.app', s: '—', k: 'Программа', t: 'app' }
++        ]
++      },
++      users: {
++        title: 'Users',
++        rows: [
++          { n: 'alexey', s: '—', k: 'Домашняя папка', t: 'dir', to: 'project' }
++        ]
++      }
++    };
++    function finderIconFor(row) {
++      switch (row.t) {
++        case 'dir': return '<svg width="18" height="18" viewBox="0 0 18 18"><path d="M1.5 4.5a1.2 1.2 0 0 1 1.2-1.2h3.6l1.7 2h7.5a1.2 1.2 0 0 1 1.2 1.2v7.5a1.2 1.2 0 0 1-1.2 1.2H2.7a1.2 1.2 0 0 1-1.2-1.2V4.5z" fill="#4aa8ff"/></svg>';
++        case 'readme': return '<svg width="16" height="16" viewBox="0 0 16 16"><path d="M3 1.5h7L13 4.5v10a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1v-12a1 1 0 0 1 1-1z" fill="#fdfdfd" stroke="#c9c9ce"/><path d="M5 6h6M5 8.5h6M5 11h4" stroke="#8e8e96" stroke-width="1.1"/></svg>';
++        case 'html': return '<svg width="16" height="16" viewBox="0 0 16 16"><rect x="1" y="1" width="14" height="14" rx="3" fill="#ff6d3a"/><path d="M5.5 5 3 8l2.5 3M10.5 5 13 8l-2.5 3" stroke="#fff" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
++        case 'glb': return '<svg width="16" height="16" viewBox="0 0 16 16"><path d="M8 1.2 14 4.8v6.4L8 14.8 2 11.2V4.8L8 1.2z" fill="none" stroke="#a78bfa" stroke-width="1.4" stroke-linejoin="round"/><path d="M2.4 5 8 8.3 13.6 5M8 8.3v6.2" stroke="#a78bfa" stroke-width="1.2"/></svg>';
++        case 'img': return '<svg width="16" height="16" viewBox="0 0 16 16"><rect x="1" y="2" width="14" height="12" rx="1.5" fill="#30b0c7"/><circle cx="5.4" cy="6.2" r="1.3" fill="#fff"/><path d="M1.8 12.5 6 8.5l3.5 3.5 3-3 2.6 3" stroke="#fff" stroke-width="1.2" fill="none" stroke-linejoin="round"/></svg>';
++        case 'pdf': case 'suspicious': return '<svg width="16" height="16" viewBox="0 0 16 16"><path d="M3 1.5h7L13 4.5v10a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1v-12a1 1 0 0 1 1-1z" fill="#ff453a"/><text x="8" y="11.4" text-anchor="middle" font-size="5.6" font-weight="700" fill="#fff" font-family="Arial">PDF</text></svg>';
++        case 'bat': return '<svg width="16" height="16" viewBox="0 0 16 16"><rect x="1" y="1" width="14" height="14" rx="2" fill="#1f1f1f"/><text x="8" y="11.5" text-anchor="middle" font-size="7" fill="#30d158" font-family="monospace">&gt;_</text></svg>';
++        case 'git': return '<svg width="16" height="16" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="#f05133"/><path d="M5 8h6M8 5v6" stroke="#fff" stroke-width="1.4"/></svg>';
++        default: return '<svg width="16" height="16" viewBox="0 0 16 16"><path d="M3 1.5h7L13 4.5v10a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1v-12a1 1 0 0 1 1-1z" fill="#e9e9ee" stroke="#9a9aa2"/></svg>';
++      }
++    }
++    function renderFinder(loc) {
++      macState.openFinderLoc = loc;
++      const data = FINDER_DATA[loc];
++      if (!data) return;
++      document.querySelectorAll('.fs-item[data-loc]').forEach(el => el.classList.toggle('active', el.dataset.loc === loc));
++      document.getElementById('finder-title').textContent = data.title;
++      const rowsEl = document.getElementById('finder-rows');
++      rowsEl.innerHTML = '';
++      data.rows.forEach(row => {
++        const el = document.createElement('div');
++        el.className = 'finder-row';
++        el.innerHTML = `<span class="fname">${finderIconFor(row)}<span>${row.n}</span></span><span>${row.s}</span><span>${row.k}</span>`;
++        el.addEventListener('click', () => {
++          rowsEl.querySelectorAll('.finder-row').forEach(r => r.classList.remove('selected'));
++          el.classList.add('selected');
++        });
++        el.addEventListener('dblclick', () => handleFinderOpen(row));
++        rowsEl.appendChild(el);
++      });
++      document.getElementById('finder-status').textContent = `${data.rows.length} объектов`;
++    }
++    function setFinderStatus(text) { document.getElementById('finder-status').textContent = text; }
++    function handleFinderOpen(row) {
++      if (row.t === 'dir' && row.to) { renderFinder(row.to); return; }
++      if (row.t === 'locked') { setFinderStatus('Отказано в доступе — нужен пароль администратора'); return; }
++      if (row.t === 'readme') { openReadme(); return; }
++      if (row.t === 'html') { setFinderStatus('index.html — откроется сам. Двойной клик не нужен.'); return; }
++      if (row.t === 'suspicious') { setFinderStatus('Предпросмотр недоступен: файл повреждён… или так кажется'); return; }
++      if (row.t === 'app') { setFinderStatus(row.n + ' — уже заботливо открыто в Dock’е'); return; }
++      setFinderStatus(`«${row.n}» — предпросмотр недоступен`);
++    }
++    document.querySelectorAll('.fs-item[data-loc]').forEach(item => {
++      item.addEventListener('click', () => renderFinder(item.dataset.loc));
++    });
++
++    const README_TEXT = `Сисадмин — Канун
++=================
++Трёхмерная игра в браузере.
++Вы — Алексей. До Нового года остались считаные дни.
++
++Зависимости: Three.js r170 (CDN), glTF-модели в models/.
++Запуск:  start.bat  →  http://localhost:8080
++
++Фундамент (квартира + MacBook + поиск работы) — готов.
++Впереди: офис, тикеты, дежурство 29–31 декабря.
++
++Не открывай письмо от Northbridge Systems.
++`;
++    function openReadme() {
++      document.getElementById('readme-body').textContent = README_TEXT;
++      openApp('readme');
++    }
++
++    /* ---------- Terminal ---------- */
++    const termOutput = document.getElementById('term-output');
++    function termPrint(text, cls) {
++      String(text).split('\n').forEach(line => {
++        const div = document.createElement('div');
++        if (cls) div.className = cls;
++        div.textContent = line;
++        termOutput.appendChild(div);
++      });
++      document.getElementById('term-body').scrollTop = document.getElementById('term-body').scrollHeight;
++    }
++    function processCommand(raw) {
++      const cmdLine = raw.trim();
++      const echo = document.createElement('div');
++      echo.innerHTML = '<span class="term-host">alexey@macbook-pro</span> <span class="term-prompt">~ %</span> ';
++      const cmdSpan = document.createElement('span');
++      cmdSpan.textContent = raw;
++      echo.appendChild(cmdSpan);
++      termOutput.appendChild(echo);
++      if (!cmdLine) return;
++      const [cmd, ...args] = cmdLine.split(/\s+/);
++      const argStr = cmdLine.slice(cmd.length).trim();
++      switch (cmd) {
++        case 'help':
++          termPrint('ls            файлы проекта\npwd           где я\nwhoami        кто я\ndate          дата (игровая)\nneofetch      о системе\nopen <app>    mail | notes | finder | hh | calc\necho <текст>  повторить\nclear         очистить\nexit          закрыть терминал', 't-dim');
++          break;
++        case 'ls':
++          termPrint('index.html  README.md  start.bat  .gitignore\nmodels/     textures/');
++          break;
++        case 'pwd': termPrint('/Users/alexey/Desktop/sysadmin-horror'); break;
++        case 'whoami': termPrint('alexey'); break;
++        case 'hostname': termPrint('macbook-pro'); break;
++        case 'date': termPrint(`${state.day} декабря, ${String(state.hour).padStart(2,'0')}:${String(state.minute).padStart(2,'0')}`); break;
++        case 'echo': termPrint(argStr || ''); break;
++        case 'clear': termOutput.innerHTML = ''; break;
++        case 'open': {
++          const map = { mail: 'mail', почта: 'mail', notes: 'notes', заметки: 'notes', finder: 'finder', hh: 'job', calc: 'calc', calculator: 'calc', terminal: 'term' };
++          const target = map[(args[0] || '').toLowerCase()];
++          if (target) { termPrint('открываю…', 't-dim'); openApp(target); }
++          else termPrint(`open: нет приложения «${args[0] || ''}». Попробуйте: mail, notes, finder, hh, calc`, 't-amber');
++          break;
++        }
++        case 'sudo': termPrint('alexey is not in the sudoers file. This incident will be reported.\n(к счастью, некуда отчитываться)', 't-amber'); break;
++        case 'northbridge': case 'northbridge-systems':
++          termPrint('Сканирую nordbridge-systems.ru…', 't-dim');
++          setTimeout(() => termPrint('Хост поднят. Все порты фильтруются.\nОткрыт: 31337 (tcp). Ответ: «ЖДЁМ».', 't-amber'), 450);
++          break;
++        case 'neofetch': {
++          const art = [
++            '         .:oddddo:.       ',
++            '      .oddddddddddo.      ',
++            '    .odddddddd"dddddo.    ',
++            '   oddddddd"    "dddddo   ',
++            '  oddddddd        dddddo  ',
++            '  ddddddd   """"  dddddd  ',
++            '  dddddd        dddddd  ',
++            '  ddddddd      ddddddd  ',
++            '   ddddddddddddddddd    ',
++            '    "ddddddddddddd"      '
++          ];
++          const info = [
++            '<span class="t-green">alexey</span>@<span class="t-green">macbook-pro</span>',
++            '-----------------',
++            '<span class="t-green">OS</span>: macOS Sequoia 15.2',
++            '<span class="t-green">Host</span>: MacBook Pro 14 (M4 Pro)',
++            '<span class="t-green">Shell</span>: zsh 5.9',
++            '<span class="t-green">Uptime</span>: с 16 декабря',
++            '<span class="t-green">Rejections</span>: ' + state.rejections,
++            '<span class="t-green">Оффер</span>: ' + (state.hasOffer ? 'есть (не открывай вложение)' : 'нет')
++          ];
++          for (let i = 0; i < Math.max(art.length, info.length); i++) {
++            const div = document.createElement('div');
++            div.style.whiteSpace = 'pre';
++            const left = document.createElement('span');
++            left.style.color = '#8e8e96';
++            left.textContent = (art[i] || '                          ') + '  ';
++            const right = document.createElement('span');
++            right.innerHTML = info[i] || '';
++            div.appendChild(left); div.appendChild(right);
++            termOutput.appendChild(div);
++          }
++          document.getElementById('term-body').scrollTop = document.getElementById('term-body').scrollHeight;
++          break;
++        }
++        case 'exit': closeApp('term'); break;
++        default:
++          termPrint(`zsh: command not found: ${cmd}  (help — список команд)`, 't-amber');
++      }
++    }
++    const termInput = document.getElementById('term-input');
++    termInput.addEventListener('keydown', (e) => {
++      e.stopPropagation();
++      if (e.key === 'Enter') {
++        const v = termInput.value;
++        termInput.value = '';
++        processCommand(v);
++      }
++    });
++    document.getElementById('term-body').addEventListener('click', () => termInput.focus());
++
++    /* ---------- Calculator ---------- */
++    (function buildCalculator() {
++      const grid = document.getElementById('calc-grid');
++      const keys = [
++        ['C', 'fn'], ['⌫', 'fn'], ['%', 'fn'], ['÷', 'op'],
++        ['7'], ['8'], ['9'], ['×', 'op'],
++        ['4'], ['5'], ['6'], ['−', 'op'],
++        ['1'], ['2'], ['3'], ['+', 'op'],
++        ['±'], ['0'], ['.'], ['=', 'op']
++      ];
++      keys.forEach(([label, cls]) => {
++        const b = document.createElement('button');
++        b.className = 'calc-key' + (cls ? ' ' + cls : '');
++        b.textContent = label;
++        b.dataset.key = label;
++        grid.appendChild(b);
++      });
++      const display = document.getElementById('calc-display');
++      let entry = '0', acc = null, pending = null, fresh = true;
++      const apply = (a, b, op) => {
++        switch (op) {
++          case '+': return a + b;
++          case '−': return a - b;
++          case '×': return a * b;
++          case '÷': return b === 0 ? NaN : a / b;
++        }
++        return b;
++      };
++      const fmt = (n) => {
++        if (Number.isNaN(n) || !Number.isFinite(n)) return 'Ошибка';
++        const rounded = Math.round(n * 1e9) / 1e9;
++        let s = String(rounded);
++        if (s.length > 10) s = rounded.toPrecision(6).replace(/\.?0+e/, 'e');
++        return s;
++      };
++      grid.addEventListener('click', (e) => {
++        const key = e.target.dataset.key;
++        if (key === undefined) return;
++        if (/[0-9]/.test(key)) {
++          entry = fresh || entry === '0' ? key : (entry.length < 9 ? entry + key : entry);
++          fresh = false;
++        } else if (key === '.') {
++          if (fresh) { entry = '0.'; fresh = false; }
++          else if (!entry.includes('.')) entry += '.';
++        } else if (key === 'C') {
++          entry = '0'; acc = null; pending = null; fresh = true;
++        } else if (key === '⌫') {
++          entry = entry.length > 1 ? entry.slice(0, -1) : '0';
++        } else if (key === '±') {
++          entry = entry.startsWith('-') ? entry.slice(1) : (entry !== '0' ? '-' + entry : entry);
++        } else if (key === '%') {
++          entry = fmt(Number(entry) / 100); fresh = true;
++        } else if (['+', '−', '×', '÷'].includes(key)) {
++          const v = Number(entry);
++          if (pending && !fresh) {
++            acc = apply(acc, v, pending);
++            display.textContent = fmt(acc);
++          } else {
++            acc = v;
++          }
++          pending = key; fresh = true;
++          return;
++        } else if (key === '=') {
++          if (pending !== null) {
++            const v = Number(entry);
++            const result = apply(acc, v, pending);
++            display.textContent = fmt(result);
++            entry = fmt(result); acc = null; pending = null; fresh = true;
++            return;
++          }
++        }
++        display.textContent = entry;
++      });
++    })();
++
++    /* ---------- re-render mail badge ---------- */
++    function updateMailBadge() {
++      const unread = state.mails.filter(m => m.unread).length;
++      const badge = document.getElementById('dock-badge-mail');
++      if (badge) {
++        badge.textContent = String(unread);
++        badge.style.display = unread > 0 ? 'flex' : 'none';
++      }
++      const side = document.getElementById('mail-side-count');
++      if (side) side.textContent = String(unread);
++    }
++
+     // ===================== UI FUNCTIONS =====================
+     function updateTimeDisplay() {
+       const h = String(state.hour).padStart(2, '0');
+       const m = String(state.minute).padStart(2, '0');
+       document.getElementById('time-display').textContent = `${h}:${m} · ${state.day} декабря`;
+-      document.getElementById('os-clock').textContent = `${h}:${m}`;
++      const mb = document.getElementById('mb-datetime');
++      if (mb) mb.textContent = `${state.day} дек · ${h}:${m}`;
+     }
+ 
+     function renderJobList() {
+@@ -937,6 +2076,7 @@
+       const list = document.getElementById('mail-list');
+       list.innerHTML = '';
+       list.style.display = 'block';
++      updateMailBadge();
+       document.getElementById('mail-content').classList.remove('active');
+ 
+       state.mails.forEach(mail => {
+@@ -1073,15 +2213,7 @@ Northbridge Systems.
+       }, 1200);
+     }
+ 
+-    function switchApp(name) {
+-      document.querySelectorAll('#os-bar .app').forEach(a => a.classList.remove('active'));
+-      document.querySelector(`#os-bar .app[data-app="${name}"]`).classList.add('active');
+-      document.getElementById('job-app').style.display = name === 'job' ? 'flex' : 'none';
+-      document.getElementById('mail-app').style.display = name === 'mail' ? 'flex' : 'none';
+-      document.getElementById('notes-app').style.display = name === 'notes' ? 'flex' : 'none';
+-      if (name === 'mail') renderMailList();
+-      if (name === 'job') renderJobList();
+-    }
++    function switchApp(name) { openApp(name); }
+ 
+     // Dialogue system
+     let dialogueCallback = null;
+@@ -1239,8 +2371,7 @@ Northbridge Systems.
+       document.getElementById('computer-screen').classList.add('active');
+       document.getElementById('bottom-hint').style.opacity = '0';
+       document.getElementById('interact-prompt').style.display = 'none';
+-      switchApp('job');
+-      renderJobList();
++      openApp('job');
+     }
+     function exitComputer() {
+       state.atComputer = false;
+@@ -1256,6 +2387,10 @@ Northbridge Systems.
+ 
+     // ===================== INPUT =====================
+     document.addEventListener('keydown', (e) => {
++      if (e.target && e.target.matches && e.target.matches('input, textarea')) {
++        if (e.code === 'Escape') e.target.blur();
++        return;
++      }
+       if (state.phase === 'title') return;
+       switch (e.code) {
+         case 'KeyW': move.forward = true; break;
+@@ -1270,6 +2405,7 @@ Northbridge Systems.
+           else if (state.lookingAtPC) enterComputer();
+           break;
+         case 'Escape':
++          if (closeMacOverlays()) break;
+           if (state.atComputer) exitComputer();
+           break;
+       }
+@@ -1290,15 +2426,14 @@ Northbridge Systems.
+       }
+     });
+ 
+-    // App switching
+-    document.querySelectorAll('#os-bar .app').forEach(app => {
+-      app.addEventListener('click', () => switchApp(app.dataset.app));
+-    });
+     document.getElementById('exit-pc').addEventListener('click', exitComputer);
+     document.getElementById('search-btn').addEventListener('click', () => {
+-      // Just re-render for now
++      const q = document.getElementById('job-query').value.trim();
++      state.lastQuery = q;
+       renderJobList();
+     });
++    const reloadBtn = document.getElementById('reload-btn');
++    if (reloadBtn) reloadBtn.addEventListener('click', renderJobList);
+ 
+     // ===================== START =====================
+     document.getElementById('start-btn').addEventListener('click', () => {
+diff --git a/textures/wallpaper-macos.jpg b/textures/wallpaper-macos.jpg
+new file mode 100644
+index 0000000000000000000000000000000000000000..a0ee1cb39ef8d37566238dba0a538393d48c0f68
+GIT binary patch
+literal 63683
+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
+HZ}k5F;l*!V
+
+literal 0
+HcmV?d00001
+
