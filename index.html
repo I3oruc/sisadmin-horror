@@ -1,0 +1,1423 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Сисадмин — Канун</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { overflow: hidden; background: #0a0a0c; font-family: 'Segoe UI', system-ui, sans-serif; color: #e0e0e0; }
+    #canvas-container { width: 100vw; height: 100vh; position: relative; }
+    canvas { display: block; }
+
+    /* UI Overlay */
+    #ui {
+      position: absolute; inset: 0; pointer-events: none;
+      display: flex; flex-direction: column; justify-content: space-between;
+    }
+    #top-bar {
+      pointer-events: auto;
+      background: linear-gradient(to bottom, rgba(0,0,0,0.75), transparent);
+      padding: 12px 20px;
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 14px;
+    }
+    #time-display { font-variant-numeric: tabular-nums; letter-spacing: 1px; }
+    #location { opacity: 0.7; }
+
+    #bottom-hint {
+      pointer-events: none;
+      text-align: center; padding: 20px;
+      background: linear-gradient(to top, rgba(0,0,0,0.7), transparent);
+      font-size: 15px; opacity: 0.85;
+      transition: opacity 0.4s;
+    }
+
+    /* Computer Screen Overlay */
+    #computer-screen {
+      position: absolute; inset: 0;
+      background: #0c0c10;
+      display: none; flex-direction: column;
+      pointer-events: auto; z-index: 100;
+    }
+    #computer-screen.active { display: flex; }
+
+    #os-bar {
+      background: #2c2c2e; height: 38px;
+      display: flex; align-items: center; padding: 0 16px;
+      border-bottom: 1px solid #3a3a3c;
+      font-size: 13px; gap: 18px;
+    }
+    #os-bar .app { cursor: pointer; padding: 4px 10px; border-radius: 4px; }
+    #os-bar .app:hover, #os-bar .app.active { background: #2e2e3a; }
+    #os-clock { margin-left: auto; opacity: 0.7; }
+
+    #desktop {
+      flex: 1; display: flex; position: relative; overflow: hidden;
+      background: linear-gradient(160deg, #1c1c1e 0%, #0d0d0f 100%);
+    }
+
+    /* Window */
+    .window {
+      position: absolute; background: #16161e;
+      border: 1px solid #2c2c38; border-radius: 8px;
+      box-shadow: 0 12px 40px rgba(0,0,0,0.6);
+      display: flex; flex-direction: column; overflow: hidden;
+      min-width: 420px; min-height: 320px;
+    }
+    .window-header {
+      background: #1e1e28; padding: 8px 14px;
+      display: flex; align-items: center; gap: 10px;
+      cursor: move; user-select: none; border-bottom: 1px solid #2a2a35;
+    }
+    .window-title { flex: 1; font-size: 13px; }
+    .win-btn {
+      width: 14px; height: 14px; border-radius: 50%;
+      border: none; cursor: pointer;
+    }
+    .win-btn.close { background: #ff5f57; }
+    .win-btn.min { background: #febc2e; }
+    .win-btn.max { background: #28c840; }
+
+    .window-body { flex: 1; overflow: auto; padding: 0; }
+
+    /* Job Search App */
+    #job-app { width: 780px; height: 560px; left: 80px; top: 50px; }
+    .job-toolbar {
+      padding: 12px 16px; background: #1a1a24;
+      border-bottom: 1px solid #2a2a35;
+      display: flex; gap: 10px; align-items: center;
+    }
+    .job-toolbar input {
+      flex: 1; background: #0e0e16; border: 1px solid #333;
+      color: #ddd; padding: 8px 12px; border-radius: 6px; font-size: 14px;
+    }
+    .job-toolbar button {
+      background: #2a5a9c; color: white; border: none;
+      padding: 8px 16px; border-radius: 6px; cursor: pointer; font-size: 13px;
+    }
+    .job-toolbar button:hover { background: #3468b0; }
+    .job-list { padding: 8px 0; }
+    .job-item {
+      padding: 14px 18px; border-bottom: 1px solid #222;
+      cursor: pointer; transition: background 0.15s;
+    }
+    .job-item:hover { background: #1c1c28; }
+    .job-item .title { font-size: 15px; font-weight: 500; margin-bottom: 4px; }
+    .job-item .meta { font-size: 12px; opacity: 0.6; }
+    .job-item .salary { color: #6a9; font-size: 13px; margin-top: 4px; }
+
+    /* Mail App */
+    #mail-app { width: 720px; height: 520px; left: 140px; top: 80px; display: none; }
+    .mail-list { max-height: 100%; overflow-y: auto; }
+    .mail-item {
+      padding: 12px 16px; border-bottom: 1px solid #222;
+      cursor: pointer; display: flex; gap: 12px; align-items: flex-start;
+    }
+    .mail-item:hover { background: #1c1c28; }
+    .mail-item.unread .subject { font-weight: 600; }
+    .mail-item .from { width: 140px; font-size: 13px; opacity: 0.85; flex-shrink: 0; }
+    .mail-item .subject { flex: 1; font-size: 13px; }
+    .mail-item .date { font-size: 12px; opacity: 0.5; }
+    .mail-content {
+      display: none; padding: 20px; height: 100%;
+      flex-direction: column;
+    }
+    .mail-content.active { display: flex; }
+    .mail-body { flex: 1; white-space: pre-wrap; line-height: 1.55; font-size: 14px; opacity: 0.9; }
+    .mail-actions { margin-top: 16px; display: flex; gap: 10px; }
+    .mail-actions button {
+      padding: 8px 18px; border-radius: 6px; border: none; cursor: pointer; font-size: 13px;
+    }
+    .btn-primary { background: #2a5a9c; color: white; }
+    .btn-secondary { background: #2a2a35; color: #ccc; }
+
+    /* Terminal / Notes */
+    #notes-app { width: 480px; height: 360px; left: 320px; top: 160px; display: none; }
+    #notes-app textarea {
+      width: 100%; height: 100%; background: #0e0e14; color: #c8c8c8;
+      border: none; padding: 16px; font-family: 'Consolas', 'Courier New', monospace;
+      font-size: 13px; resize: none; outline: none; line-height: 1.5;
+    }
+
+    /* Exit computer */
+    #exit-pc {
+      position: absolute; bottom: 18px; right: 24px;
+      background: #2a2a35; color: #ccc; border: 1px solid #444;
+      padding: 8px 16px; border-radius: 6px; cursor: pointer;
+      font-size: 13px; pointer-events: auto;
+    }
+    #exit-pc:hover { background: #353545; }
+
+    /* Cinematic subtitles — small, clean, click to continue */
+    #dialogue {
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      padding: 0 32px 52px;
+      pointer-events: auto;
+      z-index: 50;
+      background: linear-gradient(to top, rgba(0,0,0,0.6) 0%, rgba(0,0,0,0.2) 55%, transparent 100%);
+      min-height: 120px;
+      cursor: pointer;
+    }
+    #dialogue.visible { display: flex; }
+    #dialogue .sub-text {
+      max-width: 520px;
+      text-align: center;
+      font-size: 14px;
+      line-height: 1.5;
+      font-weight: 400;
+      color: rgba(255,255,255,0.9);
+      text-shadow: 0 1px 4px rgba(0,0,0,0.95);
+      letter-spacing: 0.015em;
+    }
+    #dialogue .sub-hint {
+      margin-top: 12px;
+      font-size: 10px;
+      color: rgba(255,255,255,0.3);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    /* Fade overlay for transitions */
+    #fade {
+      position: absolute; inset: 0; background: #000;
+      opacity: 0; pointer-events: none; transition: opacity 1.2s; z-index: 200;
+    }
+    #fade.active { opacity: 1; pointer-events: auto; }
+
+    /* Loading / Title */
+    #title-screen {
+      position: absolute; inset: 0; background: #050508;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      z-index: 300; transition: opacity 1.5s;
+    }
+    #title-screen h1 {
+      font-size: 42px; font-weight: 300; letter-spacing: 6px;
+      margin-bottom: 12px; opacity: 0.9;
+    }
+    #title-screen p { opacity: 0.5; margin-bottom: 40px; font-size: 15px; }
+    #start-btn {
+      background: transparent; border: 1px solid #555; color: #ccc;
+      padding: 12px 36px; font-size: 15px; cursor: pointer; border-radius: 4px;
+      letter-spacing: 2px; transition: all 0.3s;
+    }
+    #start-btn:hover { border-color: #aaa; color: #fff; background: rgba(255,255,255,0.05); }
+
+    /* Interaction prompt */
+    #interact-prompt {
+      position: absolute; top: 55%; left: 50%; transform: translate(-50%, -50%);
+      background: rgba(0,0,0,0.7); padding: 8px 18px; border-radius: 6px;
+      font-size: 14px; display: none; pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+  <div id="canvas-container">
+    <div id="ui">
+      <div id="top-bar">
+        <span id="location">Квартира</span>
+        <span id="time-display">14:27 · 18 декабря</span>
+      </div>
+      <div id="bottom-hint">WASD — ходить · Мышь — смотреть · E — открыть MacBook · Esc — закрыть</div>
+    </div>
+
+    <div id="interact-prompt">E — открыть MacBook</div>
+
+    <div id="computer-screen">
+      <div id="os-bar">
+        <span class="app active" data-app="job">Поиск работы</span>
+        <span class="app" data-app="mail">Почта</span>
+        <span class="app" data-app="notes">Заметки</span>
+        <span id="os-clock">14:27</span>
+      </div>
+      <div id="desktop">
+        <!-- Job Search Window -->
+        <div class="window" id="job-app">
+          <div class="window-header">
+            <div class="win-btn close"></div>
+            <div class="win-btn min"></div>
+            <div class="win-btn max"></div>
+            <div class="window-title">hh.ru — Поиск вакансий</div>
+          </div>
+          <div class="window-body">
+            <div class="job-toolbar">
+              <input type="text" id="job-query" value="системный администратор" placeholder="Должность, ключевые слова..." />
+              <button id="search-btn">Найти</button>
+            </div>
+            <div class="job-list" id="job-list"></div>
+          </div>
+        </div>
+
+        <!-- Mail Window -->
+        <div class="window" id="mail-app">
+          <div class="window-header">
+            <div class="win-btn close"></div>
+            <div class="win-btn min"></div>
+            <div class="win-btn max"></div>
+            <div class="window-title">Почта — inbox</div>
+          </div>
+          <div class="window-body">
+            <div class="mail-list" id="mail-list"></div>
+            <div class="mail-content" id="mail-content">
+              <div style="margin-bottom:12px;">
+                <div id="mail-from" style="font-size:13px;opacity:0.7;"></div>
+                <div id="mail-subject" style="font-size:17px;margin:6px 0 12px;"></div>
+              </div>
+              <div class="mail-body" id="mail-body"></div>
+              <div class="mail-actions" id="mail-actions"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Notes -->
+        <div class="window" id="notes-app">
+          <div class="window-header">
+            <div class="win-btn close"></div>
+            <div class="win-btn min"></div>
+            <div class="win-btn max"></div>
+            <div class="window-title">Блокнот</div>
+          </div>
+          <div class="window-body">
+            <textarea id="notes-text" spellcheck="false">18 декабря
+Опять ничего.
+Отправил ещё 12 откликов сегодня.
+Уже даже не читаю ответы — везде одно и то же.
+
+Нужно просто продолжать.
+</textarea>
+          </div>
+        </div>
+      </div>
+      <button id="exit-pc">Выйти (Esc)</button>
+    </div>
+
+    <div id="dialogue"></div>
+    <div id="fade"></div>
+
+    <div id="title-screen">
+      <h1>КАНУН</h1>
+      <p>интерактивная история</p>
+      <button id="start-btn">НАЧАТЬ</button>
+    </div>
+  </div>
+
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+    }
+  }
+  </script>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { PointerLockControls } from 'three/addons/controls/PointerLockControls.js';
+    import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+
+    // ===================== STATE =====================
+    const state = {
+      phase: 'title',
+      day: 18,
+      hour: 14,
+      minute: 27,
+      rejections: 0,
+      applications: 0,
+      hasOffer: false,
+      atComputer: false,
+      lookingAtPC: false,
+      mails: [],
+      currentMail: null,
+      notes: '',
+      playerName: 'Алексей',
+      pcInteractPos: new THREE.Vector3(0.3, 0.9, -1.7),
+      screenMesh: null,
+      lightsOn: true,
+      lookingAtSwitch: false,
+      lookingAtBed: false,
+      lookingAtFridge: false,
+      switchPos: new THREE.Vector3(-3.3, 1.4, 0.35),
+      bedPos: new THREE.Vector3(-2.7, 0, -1.88),
+      fridgePos: new THREE.Vector3(2.6, 0, 2.4),
+      colliders: [],
+      roomLight: null,
+      lampMesh: null,
+      hunger: 40,
+      energy: 55,
+      foodLeft: 3
+    };
+
+    // ===================== THREE.JS SETUP =====================
+    const container = document.getElementById('canvas-container');
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x0b0c10);
+    scene.fog = new THREE.FogExp2(0x0b0c10, 0.045);
+
+    const camera = new THREE.PerspectiveCamera(68, window.innerWidth / window.innerHeight, 0.05, 40);
+    camera.position.set(0.3, 1.55, 2.4);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+    renderer.shadowMap.enabled = false; // off — heavy GLBs
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.05;
+    container.appendChild(renderer.domElement);
+
+    const controls = new PointerLockControls(camera, document.body);
+    scene.add(controls.object);
+
+    const move = { forward: false, back: false, left: false, right: false };
+    const velocity = new THREE.Vector3();
+    const direction = new THREE.Vector3();
+    const clock = new THREE.Clock();
+    const texLoader = new THREE.TextureLoader();
+    const gltfLoader = new GLTFLoader();
+
+    /** Load GLB, scale so max dimension ≈ targetSize, place on floor at pos */
+    function placeGltf(path, opts = {}) {
+      const {
+        targetSize = 1,
+        pos = [0, 0, 0],
+        rotY = 0,
+        onFloor = true,
+        fitAxis = 'max' // 'x' | 'y' | 'z' | 'max'
+      } = opts;
+      return new Promise((resolve) => {
+        gltfLoader.load(path, (gltf) => {
+          const obj = gltf.scene;
+          // bake transforms
+          obj.updateMatrixWorld(true);
+          const box = new THREE.Box3().setFromObject(obj);
+          const size = new THREE.Vector3();
+          box.getSize(size);
+          let dim = Math.max(size.x, size.y, size.z);
+          if (fitAxis === 'x') dim = size.x;
+          if (fitAxis === 'y') dim = size.y;
+          if (fitAxis === 'z') dim = size.z;
+          const scale = targetSize / Math.max(dim, 0.001);
+          obj.scale.setScalar(scale);
+          box.setFromObject(obj);
+          const center = new THREE.Vector3();
+          box.getCenter(center);
+          const min = box.min;
+          obj.position.set(
+            pos[0] - center.x,
+            onFloor ? (pos[1] - min.y) : (pos[1] - center.y),
+            pos[2] - center.z
+          );
+          obj.rotation.y = rotY;
+          scene.add(obj);
+          console.log('Loaded', path, 'size was', size.x.toFixed(2), size.y.toFixed(2), size.z.toFixed(2));
+          resolve(obj);
+        }, undefined, (err) => {
+          console.warn('GLB fail', path, err);
+          resolve(null);
+        });
+      });
+    }
+
+    // Procedural textures (no network)
+    function makeCanvasTex(size, drawFn, repeat = 1) {
+      const c = document.createElement('canvas');
+      c.width = c.height = size;
+      const ctx = c.getContext('2d');
+      drawFn(ctx, size);
+      const t = new THREE.CanvasTexture(c);
+      t.colorSpace = THREE.SRGBColorSpace;
+      t.wrapS = t.wrapT = THREE.RepeatWrapping;
+      t.repeat.set(repeat, repeat);
+      t.anisotropy = renderer.capabilities.getMaxAnisotropy();
+      return t;
+    }
+    function makeCarpetTex() {
+      return makeCanvasTex(512, (ctx, s) => {
+        // base beige
+        ctx.fillStyle = '#b8a990';
+        ctx.fillRect(0, 0, s, s);
+        // fiber noise
+        for (let i = 0; i < 18000; i++) {
+          const x = Math.random() * s, y = Math.random() * s;
+          const v = 140 + Math.random() * 50;
+          ctx.fillStyle = `rgba(${v},${v - 15},${v - 35},${0.15 + Math.random() * 0.25})`;
+          ctx.fillRect(x, y, 1 + Math.random() * 2, 1);
+        }
+        // subtle dark stains
+        for (let i = 0; i < 12; i++) {
+          const x = Math.random() * s, y = Math.random() * s;
+          const r = 8 + Math.random() * 28;
+          const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+          g.addColorStop(0, 'rgba(90,70,50,0.18)');
+          g.addColorStop(1, 'rgba(90,70,50,0)');
+          ctx.fillStyle = g;
+          ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+        }
+      }, 4);
+    }
+    function makeWallTex() {
+      return makeCanvasTex(512, (ctx, s) => {
+        ctx.fillStyle = '#ece6da';
+        ctx.fillRect(0, 0, s, s);
+        // plaster grain
+        for (let i = 0; i < 12000; i++) {
+          const x = Math.random() * s, y = Math.random() * s;
+          const v = 220 + Math.random() * 30;
+          ctx.fillStyle = `rgba(${v},${v - 5},${v - 15},${0.08 + Math.random() * 0.12})`;
+          ctx.fillRect(x, y, 1, 1);
+        }
+        // faint vertical streaks
+        for (let i = 0; i < 40; i++) {
+          const x = Math.random() * s;
+          ctx.fillStyle = `rgba(180,170,155,${0.03 + Math.random() * 0.05})`;
+          ctx.fillRect(x, 0, 1 + Math.random() * 2, s);
+        }
+      }, 2);
+    }
+    function makeCeilingTex() {
+      return makeCanvasTex(512, (ctx, s) => {
+        // slightly dirty off-white ceiling
+        ctx.fillStyle = '#e4dfd4';
+        ctx.fillRect(0, 0, s, s);
+        for (let i = 0; i < 10000; i++) {
+          const x = Math.random() * s, y = Math.random() * s;
+          const v = 200 + Math.random() * 40;
+          ctx.fillStyle = `rgba(${v},${v - 4},${v - 12},${0.06 + Math.random() * 0.1})`;
+          ctx.fillRect(x, y, 1, 1);
+        }
+        // faint water stain
+        for (let i = 0; i < 5; i++) {
+          const x = Math.random() * s, y = Math.random() * s;
+          const r = 20 + Math.random() * 40;
+          const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+          g.addColorStop(0, 'rgba(160,150,130,0.12)');
+          g.addColorStop(1, 'rgba(160,150,130,0)');
+          ctx.fillStyle = g;
+          ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+        }
+      }, 3);
+    }
+    function makeCardboardTex() {
+      return makeCanvasTex(256, (ctx, s) => {
+        ctx.fillStyle = '#c4a574';
+        ctx.fillRect(0, 0, s, s);
+        for (let i = 0; i < 4000; i++) {
+          const x = Math.random() * s, y = Math.random() * s;
+          const v = 160 + Math.random() * 40;
+          ctx.fillStyle = `rgba(${v},${v - 20},${v - 50},0.2)`;
+          ctx.fillRect(x, y, 2, 1);
+        }
+        // tape lines
+        ctx.strokeStyle = 'rgba(180,150,90,0.35)';
+        ctx.lineWidth = 6;
+        ctx.beginPath(); ctx.moveTo(0, s * 0.5); ctx.lineTo(s, s * 0.5); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(s * 0.5, 0); ctx.lineTo(s * 0.5, s); ctx.stroke();
+      }, 1);
+    }
+    function makeMattressTex() {
+      return makeCanvasTex(256, (ctx, s) => {
+        ctx.fillStyle = '#8a8a8e';
+        ctx.fillRect(0, 0, s, s);
+        for (let i = 0; i < 6000; i++) {
+          const x = Math.random() * s, y = Math.random() * s;
+          const v = 110 + Math.random() * 40;
+          ctx.fillStyle = `rgba(${v},${v},${v + 5},0.25)`;
+          ctx.fillRect(x, y, 1, 1);
+        }
+        // soft fold lines
+        for (let i = 0; i < 6; i++) {
+          const y = (i + 1) * (s / 7);
+          ctx.fillStyle = 'rgba(60,60,70,0.12)';
+          ctx.fillRect(0, y, s, 2);
+        }
+      }, 2);
+    }
+
+    // ===================== APARTMENT =====================
+    function createApartment() {
+      const carpetMap = makeCarpetTex();
+      const wallMap = makeWallTex();
+      const boxMap = makeCardboardTex();
+      const mattressMap = makeMattressTex();
+
+      // === FLOOR ===
+      const floorGeo = new THREE.PlaneGeometry(7.2, 6.5);
+      const floorMat = new THREE.MeshStandardMaterial({
+        map: carpetMap,
+        color: 0xffffff,
+        roughness: 0.95,
+        metalness: 0.0
+      });
+      const floor = new THREE.Mesh(floorGeo, floorMat);
+      floor.rotation.x = -Math.PI / 2;
+      floor.receiveShadow = true;
+      scene.add(floor);
+
+      // === WALLS (with openings for door + window) ===
+      const wallMat = new THREE.MeshStandardMaterial({
+        map: wallMap,
+        color: 0xffffff,
+        roughness: 0.88,
+        metalness: 0.0
+      });
+      // Door opening on left wall: ~1.0 wide, 2.15 high, centered around z=1.0
+      // Window opening on back wall: ~1.3 wide, 1.3 high, center x=2.5, y=1.7
+      function addWallPlane(w, h, x, y, z, rotY) {
+        const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), wallMat.clone());
+        m.position.set(x, y, z);
+        m.rotation.y = rotY || 0;
+        scene.add(m);
+        return m;
+      }
+      // BACK WALL (z=-3.2): left of window | above window | right of window | below window
+      // full width 7.2 from x=-3.6 to 3.6; window hole x=1.85..3.15, y=1.05..2.35
+      addWallPlane(5.45, 2.9, -0.875, 1.45, -3.2, 0);           // left part (x -3.6..1.85)
+      addWallPlane(0.45, 2.9, 3.375, 1.45, -3.2, 0);            // right strip (x 3.15..3.6)
+      addWallPlane(1.3, 1.05, 2.5, 0.525, -3.2, 0);             // under window
+      addWallPlane(1.3, 0.55, 2.5, 2.625, -3.2, 0);             // above window
+      // LEFT WALL (x=-3.6): door hole z=0.5..1.5, y=0..2.15
+      addWallPlane(5.0, 2.9, -3.6, 1.45, -1.75, Math.PI / 2);   // back of left wall (z -3.25..0.5)
+      addWallPlane(1.75, 2.9, -3.6, 1.45, 2.375, Math.PI / 2);  // front of left wall (z 1.5..3.25)
+      addWallPlane(1.0, 0.75, -3.6, 2.525, 1.0, Math.PI / 2);   // above door
+      // RIGHT WALL full
+      addWallPlane(6.5, 2.9, 3.6, 1.45, 0, -Math.PI / 2);
+      // FRONT WALL (opposite window)
+      addWallPlane(7.2, 2.9, 0, 1.45, 3.25, Math.PI);
+      // CEILING
+      const ceilMap = makeCeilingTex();
+      const ceil = new THREE.Mesh(
+        new THREE.PlaneGeometry(7.2, 6.5),
+        new THREE.MeshStandardMaterial({ map: ceilMap, color: 0xffffff, roughness: 0.92 })
+      );
+      ceil.rotation.x = Math.PI / 2;
+      ceil.position.y = 2.9;
+      scene.add(ceil);
+      // Dark void behind door / window
+      const voidMat = new THREE.MeshBasicMaterial({ color: 0x050508 });
+      const doorVoid = new THREE.Mesh(new THREE.PlaneGeometry(1.05, 2.2), voidMat);
+      doorVoid.position.set(-3.62, 1.1, 1.0);
+      doorVoid.rotation.y = Math.PI / 2;
+      scene.add(doorVoid);
+      const winVoid = new THREE.Mesh(new THREE.PlaneGeometry(1.35, 1.35), voidMat);
+      winVoid.position.set(2.5, 1.7, -3.22);
+      scene.add(winVoid);
+
+      // Light switch near door (entrance)
+      const switchPlate = new THREE.Mesh(
+        new THREE.BoxGeometry(0.08, 0.12, 0.03),
+        new THREE.MeshStandardMaterial({ color: 0xf5f0e6 })
+      );
+      switchPlate.position.set(-3.48, 1.35, 0.35);
+      switchPlate.rotation.y = Math.PI / 2;
+      scene.add(switchPlate);
+      const switchBtn = new THREE.Mesh(
+        new THREE.BoxGeometry(0.03, 0.04, 0.02),
+        new THREE.MeshStandardMaterial({ color: 0xffffff })
+      );
+      switchBtn.position.set(-3.46, 1.35, 0.35);
+      switchBtn.rotation.y = Math.PI / 2;
+      scene.add(switchBtn);
+      state.switchPos.set(-3.3, 1.35, 0.35);
+
+      // === BED — bigger, in back-left corner ===
+      gltfLoader.load('models/bed.glb', (gltf) => {
+        const obj = gltf.scene;
+        obj.updateMatrixWorld(true);
+        let box = new THREE.Box3().setFromObject(obj);
+        const size = new THREE.Vector3();
+        box.getSize(size);
+        const horiz = Math.max(size.x, size.z);
+        const s = 2.6 / Math.max(horiz, 0.001);
+        obj.scale.setScalar(s);
+        // Length along Z (into room from back wall)
+        obj.rotation.y = (size.x >= size.z) ? Math.PI / 2 : 0;
+        obj.updateMatrixWorld(true);
+        box.setFromObject(obj);
+        const center = new THREE.Vector3();
+        box.getCenter(center);
+        const min = box.min;
+        // Left wall + closer to window (back) wall
+        const bx = -2.7, bz = -1.88;
+        obj.position.set(bx - center.x, 0 - min.y, bz - center.z);
+        scene.add(obj);
+        state.bedPos.set(bx, 0, bz);
+        console.log('Bed loaded', size.x.toFixed(2), size.y.toFixed(2), size.z.toFixed(2));
+      }, undefined, (e) => console.warn('bed fail', e));
+
+      // === BOXES ===
+      placeGltf('models/boxes.glb', {
+        targetSize: 1.0, pos: [2.15, 0, -2.35], rotY: -0.4
+      });
+
+      // === TABLE along back wall, rotated 180° ===
+      gltfLoader.load('models/table.glb', (gltf) => {
+        const obj = gltf.scene;
+        obj.updateMatrixWorld(true);
+        let box = new THREE.Box3().setFromObject(obj);
+        const size = new THREE.Vector3();
+        box.getSize(size);
+        const s = 1.7 / Math.max(size.x, size.z, 0.001);
+        obj.scale.setScalar(s);
+        // Along wall + 180°
+        let ry = Math.PI;
+        if (size.z > size.x) ry = Math.PI / 2 + Math.PI;
+        obj.rotation.y = ry;
+        obj.updateMatrixWorld(true);
+        box.setFromObject(obj);
+        const center = new THREE.Vector3();
+        box.getCenter(center);
+        const min = box.min;
+        const tableX = 0.8, tableZ = -2.4;
+        obj.position.set(tableX - center.x, 0 - min.y, tableZ - center.z);
+        scene.add(obj);
+        obj.updateMatrixWorld(true);
+        box.setFromObject(obj);
+        const topY = box.max.y;
+        state.tableTopY = topY;
+        console.log('Table loaded topY=', topY.toFixed(2));
+        loadMacOnTable(tableX, topY, tableZ);
+      }, undefined, (e) => {
+        console.warn('table fail', e);
+        loadMacOnTable(0.8, 0.45, -2.4);
+      });
+
+      // Carpet
+      placeGltf('models/carpet.glb', {
+        targetSize: 2.2, fitAxis: 'x', pos: [0.0, 0.01, -0.2], rotY: 0.1
+      });
+
+      // Door bigger
+      placeGltf('models/door.glb', {
+        targetSize: 2.35, fitAxis: 'y', pos: [-3.48, 0, 1.0], rotY: Math.PI / 2
+      });
+
+      // Interaction point (updated when Mac loads)
+      state.pcInteractPos = new THREE.Vector3(0.3, 0.85, -1.9);
+      state.screenMesh = null;
+
+      // MacBook loads after table (called from table loader)
+      function loadMacOnTable(tx, tableTopY, tz) {
+        const paths = ['models/macbook_pro_proled_xdr.glb', 'models/macbook.glb'];
+        let i = 0;
+        function tryOne() {
+          if (i >= paths.length) {
+            console.warn('MacBook missing');
+            return;
+          }
+          const p = paths[i++];
+          gltfLoader.load(p, (gltf) => {
+            const mac = gltf.scene;
+            const box = new THREE.Box3().setFromObject(mac);
+            const size = new THREE.Vector3();
+            box.getSize(size);
+            const scale = 0.34 / Math.max(size.x, size.z, 0.001);
+            mac.scale.setScalar(scale);
+            box.setFromObject(mac);
+            const center = new THREE.Vector3();
+            box.getCenter(center);
+            const min = box.min;
+            mac.position.set(tx - center.x, tableTopY - min.y + 0.002, tz - center.z + 0.05);
+            mac.rotation.y = 0.05;
+            scene.add(mac);
+            state.monitor = mac;
+            state.pcInteractPos.set(tx, tableTopY + 0.4, tz + 0.5);
+            console.log('MacBook on table y=', (tableTopY - min.y).toFixed(2));
+          }, undefined, tryOne);
+        }
+        tryOne();
+      }
+
+      // === CEILING LAMP (model + light) ===
+      // Main light — shines DOWN from ceiling lamp
+      const roomLight = new THREE.SpotLight(0xfff0d8, 2.2, 14, Math.PI / 3.2, 0.55, 1.1);
+      roomLight.position.set(0, 2.75, 0);
+      roomLight.target.position.set(0, 0, 0);
+      scene.add(roomLight);
+      scene.add(roomLight.target);
+      state.roomLight = roomLight;
+
+      // Soft fill so room isn't pure black in corners
+      const roomFill = new THREE.PointLight(0xffe8c8, 0.25, 8);
+      roomFill.position.set(0, 2.0, 0);
+      scene.add(roomFill);
+      state.roomFill = roomFill;
+
+      const amb = new THREE.AmbientLight(0xa09888, 0.18);
+      scene.add(amb);
+      state.ambLight = amb;
+
+      // Dim window fill always on
+      const winFill = new THREE.PointLight(0x6a90c8, 0.22, 5);
+      winFill.position.set(2.5, 1.7, -2.5);
+      scene.add(winFill);
+
+      gltfLoader.load('models/lamp.glb', (gltf) => {
+        const obj = gltf.scene;
+        obj.updateMatrixWorld(true);
+        let box = new THREE.Box3().setFromObject(obj);
+        const size = new THREE.Vector3();
+        box.getSize(size);
+        const s = 0.45 / Math.max(size.y, size.x, size.z, 0.001);
+        obj.scale.setScalar(s);
+        obj.updateMatrixWorld(true);
+        box.setFromObject(obj);
+        const center = new THREE.Vector3();
+        box.getCenter(center);
+        const max = box.max;
+        // Hang from ceiling: top of lamp near y=2.85
+        obj.position.set(0 - center.x, 2.85 - max.y, 0 - center.z);
+        scene.add(obj);
+        state.lampMesh = obj;
+        console.log('Lamp hung');
+      }, undefined, (e) => console.warn('lamp fail', e));
+
+      // Fridge — corner by front wall (opposite window)
+      gltfLoader.load('models/fridge.glb', (gltf) => {
+        const obj = gltf.scene;
+        obj.updateMatrixWorld(true);
+        let box = new THREE.Box3().setFromObject(obj);
+        const size = new THREE.Vector3();
+        box.getSize(size);
+        const s = 1.85 / Math.max(size.y, 0.001);
+        obj.scale.setScalar(s);
+        obj.rotation.y = 0; // 180° from previous
+        obj.updateMatrixWorld(true);
+        box.setFromObject(obj);
+        const center = new THREE.Vector3();
+        box.getCenter(center);
+        const min = box.min;
+        // Front-right corner (wall opposite window)
+        const fx = 2.6, fz = 2.5;
+        obj.position.set(fx - center.x, 0 - min.y, fz - center.z);
+        scene.add(obj);
+        state.fridgePos.set(fx, 0, fz);
+        console.log('Fridge loaded');
+      }, undefined, (e) => console.warn('fridge fail', e));
+
+      // Colliders for solid objects (x, z, radius)
+      state.colliders = [
+        { x: -2.7, z: -1.88, r: 1.2 },   // bed near window wall
+        { x: 0.8, z: -2.4, r: 0.9 },     // table
+        { x: 2.15, z: -2.35, r: 0.95 },  // boxes
+        { x: -3.4, z: 1.0, r: 0.55 },    // door
+        { x: 2.6, z: 2.5, r: 0.7 },      // fridge
+      ];
+
+      // Fill from door side
+      const fill = new THREE.DirectionalLight(0xe8e0d0, 0.22);
+      fill.position.set(0, 2.2, 4);
+      scene.add(fill);
+
+      // ========== WINDOW — model is flat (thin Y), stand up on back wall ==========
+      gltfLoader.load('models/window.glb', (gltf) => {
+        const obj = gltf.scene;
+        // Thin axis was Y → after -90° X, thin becomes Z (into wall)
+        obj.rotation.x = -Math.PI / 2;
+        obj.updateMatrixWorld(true);
+        let box = new THREE.Box3().setFromObject(obj);
+        const size = new THREE.Vector3();
+        box.getSize(size);
+        // Fit ~1.45m opening (a bit larger)
+        const s = Math.min(1.45 / Math.max(size.x, 0.001), 1.45 / Math.max(size.y, 0.001));
+        obj.scale.setScalar(s);
+        obj.updateMatrixWorld(true);
+        box.setFromObject(obj);
+        const center = new THREE.Vector3();
+        box.getCenter(center);
+        obj.position.set(2.5 - center.x, 1.7 - center.y, -3.16 - center.z);
+        obj.traverse((c) => {
+          if (c.isMesh) { c.castShadow = true; c.receiveShadow = true; }
+        });
+        scene.add(obj);
+        console.log('Window upright scale', s.toFixed(6), 'final size', size.x * s, size.y * s);
+      }, undefined, (e) => console.warn('window fail', e));
+
+      const winLight = new THREE.PointLight(0x6a90c8, 0.45, 4.5);
+      winLight.position.set(2.5, 1.65, -2.6);
+      scene.add(winLight);
+    }
+
+    createApartment();
+
+    // ===================== JOB DATA =====================
+    const jobVacancies = [
+      { title: 'Системный администратор', company: 'ООО «ТехноСервис»', salary: '80–110 тыс. ₽', city: 'Москва', exp: 'от 1 года' },
+      { title: 'Системный администратор / DevOps', company: 'АО «ДатаЦентр»', salary: '120–160 тыс. ₽', city: 'Москва', exp: 'от 3 лет' },
+      { title: 'Junior системный администратор', company: 'ИП Смирнов', salary: '55–70 тыс. ₽', city: 'Москва', exp: 'без опыта' },
+      { title: 'Системный администратор Linux', company: 'ООО «КлаудСофт»', salary: '100–140 тыс. ₽', city: 'Москва', exp: 'от 2 лет' },
+      { title: 'Helpdesk / Системный администратор', company: 'Банк «Северный»', salary: '70–90 тыс. ₽', city: 'Москва', exp: 'от 1 года' },
+      { title: 'Системный администратор', company: 'ООО «МедТех»', salary: '90–120 тыс. ₽', city: 'Москва', exp: 'от 2 лет' },
+      { title: 'Сетевой / Системный администратор', company: 'ПАО «СвязьИнвест»', salary: '110–150 тыс. ₽', city: 'Москва', exp: 'от 3 лет' },
+      { title: 'Системный администратор (удалённо)', company: 'ООО «РегионИТ»', salary: '70–95 тыс. ₽', city: 'Удалённо', exp: 'от 1 года' },
+      { title: 'Системный администратор Windows', company: 'АО «Промышленные системы»', salary: '85–115 тыс. ₽', city: 'Москва', exp: 'от 2 лет' },
+      { title: 'Системный администратор', company: 'ООО «ЛогистикПро»', salary: '75–100 тыс. ₽', city: 'Москва', exp: 'от 1 года' },
+    ];
+
+    const rejectionTemplates = [
+      'Благодарим за интерес к вакансии. К сожалению, мы остановили свой выбор на другом кандидате.',
+      'Спасибо за отклик. На данный момент мы не готовы пригласить вас на следующий этап.',
+      'Ваше резюме получено. К сожалению, опыт не соответствует требованиям вакансии.',
+      'Мы рассмотрели вашу кандидатуру. В настоящее время готовы двигаться дальше с другими соискателями.',
+      'Благодарим за проявленный интерес. Позиция уже закрыта.',
+      'К сожалению, мы не можем предложить вам эту позицию. Желаем удачи в поиске.',
+    ];
+
+    function generateMails() {
+      // Initial empty, will be filled by rejections
+      state.mails = [
+        {
+          id: 0,
+          from: 'hh.ru',
+          subject: 'Ваше резюме просмотрено',
+          date: '17 дек',
+          unread: false,
+          body: 'Работодатель ООО «ТехноСервис» просмотрел ваше резюме.\n\nПока ответа нет.',
+          type: 'info'
+        }
+      ];
+    }
+    generateMails();
+
+    // ===================== UI FUNCTIONS =====================
+    function updateTimeDisplay() {
+      const h = String(state.hour).padStart(2, '0');
+      const m = String(state.minute).padStart(2, '0');
+      document.getElementById('time-display').textContent = `${h}:${m} · ${state.day} декабря`;
+      document.getElementById('os-clock').textContent = `${h}:${m}`;
+    }
+
+    function renderJobList() {
+      const list = document.getElementById('job-list');
+      list.innerHTML = '';
+      jobVacancies.forEach((job, i) => {
+        const el = document.createElement('div');
+        el.className = 'job-item';
+        el.innerHTML = `
+          <div class="title">${job.title}</div>
+          <div class="meta">${job.company} · ${job.city} · опыт ${job.exp}</div>
+          <div class="salary">${job.salary}</div>
+        `;
+        el.onclick = () => applyToJob(job, i);
+        list.appendChild(el);
+      });
+    }
+
+    function applyToJob(job, idx) {
+      state.applications++;
+      // Simulate delay then rejection (most of the time)
+      showDialogue(`Отклик на «${job.title}» в ${job.company} отправлен.\n\nОжидание ответа...`, [
+        { text: 'Продолжить', action: () => {
+          hideDialogue();
+          // After a few applications, start getting rejections in mail
+          setTimeout(() => {
+            addRejectionMail(job);
+          }, 800 + Math.random() * 1200);
+        }}
+      ]);
+    }
+
+    function addRejectionMail(job) {
+      state.rejections++;
+      const tpl = rejectionTemplates[Math.floor(Math.random() * rejectionTemplates.length)];
+      const mail = {
+        id: state.mails.length,
+        from: job.company,
+        subject: `Отказ: ${job.title}`,
+        date: `${state.day} дек`,
+        unread: true,
+        body: `Здравствуйте.\n\n${tpl}\n\nС уважением,\nОтдел персонала\n${job.company}`,
+        type: 'rejection'
+      };
+      state.mails.unshift(mail);
+      renderMailList();
+
+      // After enough rejections, trigger the special offer
+      if (state.rejections >= 5 && !state.hasOffer) {
+        setTimeout(() => {
+          triggerMysteriousOffer();
+        }, 2000);
+      }
+    }
+
+    function renderMailList() {
+      const list = document.getElementById('mail-list');
+      list.innerHTML = '';
+      list.style.display = 'block';
+      document.getElementById('mail-content').classList.remove('active');
+
+      state.mails.forEach(mail => {
+        const el = document.createElement('div');
+        el.className = 'mail-item' + (mail.unread ? ' unread' : '');
+        el.innerHTML = `
+          <div class="from">${mail.from}</div>
+          <div class="subject">${mail.subject}</div>
+          <div class="date">${mail.date}</div>
+        `;
+        el.onclick = () => openMail(mail);
+        list.appendChild(el);
+      });
+    }
+
+    function openMail(mail) {
+      mail.unread = false;
+      state.currentMail = mail;
+      document.getElementById('mail-list').style.display = 'none';
+      const content = document.getElementById('mail-content');
+      content.classList.add('active');
+      document.getElementById('mail-from').textContent = mail.from;
+      document.getElementById('mail-subject').textContent = mail.subject;
+      document.getElementById('mail-body').textContent = mail.body;
+
+      const actions = document.getElementById('mail-actions');
+      actions.innerHTML = '';
+      if (mail.type === 'offer') {
+        const accept = document.createElement('button');
+        accept.className = 'btn-primary';
+        accept.textContent = 'Принять предложение';
+        accept.onclick = () => acceptOffer();
+        actions.appendChild(accept);
+      }
+      const back = document.createElement('button');
+      back.className = 'btn-secondary';
+      back.textContent = 'Назад';
+      back.onclick = () => { renderMailList(); };
+      actions.appendChild(back);
+    }
+
+    function triggerMysteriousOffer() {
+      state.hasOffer = true;
+      const mail = {
+        id: state.mails.length,
+        from: 'HR@northbridge-systems.ru',
+        subject: 'Предложение о работе — Системный администратор',
+        date: `${state.day} дек`,
+        unread: true,
+        body: `Здравствуйте, Алексей.\n\nМы внимательно изучили ваше резюме и готовы предложить вам позицию системного администратора в компании Northbridge Systems.\n\nУсловия:\n• Оклад: 145 000 ₽ на руки\n• График: 5/2, возможен дежурный график\n• Оформление: с понедельника, 23 декабря\n• Адрес: будет выслан после подтверждения\n\nПожалуйста, ответьте на это письмо до конца дня, если готовы принять предложение.\n\nС уважением,\nОтдел кадров\nNorthbridge Systems`,
+        type: 'offer'
+      };
+      state.mails.unshift(mail);
+      renderMailList();
+
+      // Subtle notification feeling
+      showDialogue('Новое письмо.\n\nОт кого-то, кого ты не узнаёшь.', [
+        { text: 'Открыть почту', action: () => {
+          hideDialogue();
+          switchApp('mail');
+        }}
+      ]);
+    }
+
+    function acceptOffer() {
+      showDialogue('Ты принимаешь предложение.\n\nОтвет отправлен.\n\nЧерез несколько минут приходит короткое подтверждение: «Ждём вас 23 декабря в 10:00. Адрес и пропуск будут высланы отдельно.»\n\nТы пытаешься найти компанию в интернете.\n\nНичего.\nНи сайта, ни упоминаний, ни ИНН.\nТолько это письмо.', [
+        { text: 'Закрыть компьютер', action: () => {
+          hideDialogue();
+          exitComputer();
+          // Advance time / day
+          advanceToFirstDay();
+        }}
+      ]);
+    }
+
+    function advanceToFirstDay() {
+      // Fade and jump to 23 December morning
+      const fade = document.getElementById('fade');
+      fade.classList.add('active');
+      setTimeout(() => {
+        state.day = 23;
+        state.hour = 9;
+        state.minute = 40;
+        updateTimeDisplay();
+        document.getElementById('location').textContent = 'Квартира · Утро';
+        // Update notes
+        document.getElementById('notes-text').value = `23 декабря
+Сегодня первый день.
+
+Northbridge Systems.
+Нигде нет информации.
+Даже Яндекс ничего не выдаёт.
+
+Адрес пришёл в смс ночью.
+Какой-то бизнес-центр на окраине.
+
+Иду.`;
+        fade.classList.remove('active');
+        showDialogue('23 декабря. Утро.\n\nТы почти не спал.\nВсё ещё странно, что компания не находится в поиске.\nНо деньги нужны. И место реальное — адрес пришёл, пропуск обещали.\n\nТы собираешься и выходишь.', [
+          { text: 'Поехать на работу', action: () => {
+            hideDialogue();
+            // For now: placeholder for office phase
+            beginFirstWeekPlaceholder();
+          }}
+        ]);
+      }, 1400);
+    }
+
+    function beginFirstWeekPlaceholder() {
+      // Temporary: show that first week is being built
+      const fade = document.getElementById('fade');
+      fade.classList.add('active');
+      setTimeout(() => {
+        document.getElementById('location').textContent = 'Northbridge Systems · Офис';
+        state.day = 23;
+        state.hour = 10;
+        state.minute = 15;
+        updateTimeDisplay();
+        fade.classList.remove('active');
+        showDialogue('Ты на месте.\n\nОфис выглядит обычно: open-space, серверная за стеклом, несколько человек за мониторами.\n\nТебе выдают ноутбук, доступы, список задач на первую неделю.\n\nПока всё выглядит... нормально.\n\n(Следующие сцены — первая рабочая неделя, ежедневные квесты сисадмина, возвращение домой — сейчас в разработке. После неё начнётся дежурство в канун Нового года.)', [
+          { text: 'Понял, продолжаем разработку', action: () => {
+            hideDialogue();
+            // Return to apartment for now so player can explore more
+            document.getElementById('location').textContent = 'Квартира';
+            state.day = 23;
+            state.hour = 19;
+            state.minute = 10;
+            updateTimeDisplay();
+            showDialogue('Пока что ты можешь вернуться в квартиру и походить.\n\nДальше будут:\n• полноценный офис\n• система тикетов\n• ежедневные задачи\n• дежурство 29–31 декабря\n• хоррор\n• финал-сон\n\nФундамент (квартира + компьютер + реалистичный поиск работы) готов.', [
+              { text: 'Хорошо', action: hideDialogue }
+            ]);
+          }}
+        ]);
+      }, 1200);
+    }
+
+    function switchApp(name) {
+      document.querySelectorAll('#os-bar .app').forEach(a => a.classList.remove('active'));
+      document.querySelector(`#os-bar .app[data-app="${name}"]`).classList.add('active');
+      document.getElementById('job-app').style.display = name === 'job' ? 'flex' : 'none';
+      document.getElementById('mail-app').style.display = name === 'mail' ? 'flex' : 'none';
+      document.getElementById('notes-app').style.display = name === 'notes' ? 'flex' : 'none';
+      if (name === 'mail') renderMailList();
+      if (name === 'job') renderJobList();
+    }
+
+    // Dialogue system
+    let dialogueCallback = null;
+    let dialogueTimer = null;
+    function showDialogue(text, onContinue = null) {
+      if (Array.isArray(onContinue) && onContinue.length) {
+        dialogueCallback = onContinue[0].action;
+      } else {
+        dialogueCallback = typeof onContinue === 'function' ? onContinue : null;
+      }
+      if (dialogueTimer) clearTimeout(dialogueTimer);
+      const el = document.getElementById('dialogue');
+      el.innerHTML = '';
+      const sub = document.createElement('div');
+      sub.className = 'sub-text';
+      sub.innerHTML = text.replace(/\n/g, '<br>');
+      el.appendChild(sub);
+      el.classList.add('visible');
+      document.getElementById('bottom-hint').style.opacity = '0';
+      // Auto-hide based on text length (~40ms per char, min 3.5s, max 12s)
+      const ms = Math.min(12000, Math.max(3500, text.length * 40));
+      dialogueTimer = setTimeout(() => {
+        const cb = dialogueCallback;
+        dialogueCallback = null;
+        hideDialogue();
+        if (cb) cb();
+      }, ms);
+    }
+    function hideDialogue() {
+      if (dialogueTimer) { clearTimeout(dialogueTimer); dialogueTimer = null; }
+      document.getElementById('dialogue').classList.remove('visible');
+      if (!state.atComputer) {
+        document.getElementById('bottom-hint').style.opacity = '0.85';
+      }
+    }
+
+    function toggleLights() {
+      state.lightsOn = !state.lightsOn;
+      if (state.roomLight) {
+        state.roomLight.intensity = state.lightsOn ? 2.2 : 0.0;
+      }
+      if (state.roomFill) {
+        state.roomFill.intensity = state.lightsOn ? 0.25 : 0.0;
+      }
+      if (state.ambLight) {
+        state.ambLight.intensity = state.lightsOn ? 0.18 : 0.05;
+      }
+      const prompt = document.getElementById('interact-prompt');
+      prompt.textContent = state.lightsOn ? 'Свет включён' : 'Свет выключен';
+      prompt.style.display = 'block';
+      setTimeout(() => { updateInteractPrompt(); }, 700);
+    }
+
+    function advanceTime(hours) {
+      state.hour += hours;
+      while (state.hour >= 24) {
+        state.hour -= 24;
+        state.day += 1;
+      }
+      state.minute = Math.floor(Math.random() * 50);
+      updateTimeDisplay();
+    }
+
+    function fadeAction(ms, midFn, doneText) {
+      const fade = document.getElementById('fade');
+      fade.classList.add('active');
+      setTimeout(() => {
+        if (midFn) midFn();
+        setTimeout(() => {
+          fade.classList.remove('active');
+          if (doneText) showDialogue(doneText);
+        }, 400);
+      }, ms);
+    }
+
+    function doEat() {
+      if (state.foodLeft <= 0) {
+        showDialogue('Холодильник пуст.\nТолько банка маринованных огурцов 2019 года.\nТы закрываешь дверцу.');
+        return;
+      }
+      state.foodLeft -= 1;
+      state.hunger = Math.max(0, state.hunger - 35);
+      state.energy = Math.min(100, state.energy + 5);
+      fadeAction(500, null,
+        state.foodLeft > 0
+          ? `Ты достаёшь что-то съедобное и ешь стоя.\nГолод отпускает.\nОсталось порций: ${state.foodLeft}.`
+          : 'Ты доедаешь последнее.\nХолодильник теперь пуст.'
+      );
+    }
+
+    function doNap() {
+      fadeAction(800, () => {
+        advanceTime(1);
+        state.energy = Math.min(100, state.energy + 15);
+        state.hunger = Math.min(100, state.hunger + 8);
+      }, 'Ты закрываешь глаза на час.\nНемного легче. Но не до конца.');
+    }
+
+    let bedETimer = null;
+    function onBedInteract() {
+      // single E = sleep, double E = nap
+      if (bedETimer) {
+        clearTimeout(bedETimer);
+        bedETimer = null;
+        doNap();
+      } else {
+        bedETimer = setTimeout(() => {
+          bedETimer = null;
+          doSleep();
+        }, 380);
+      }
+    }
+
+    function doSleep() {
+      fadeAction(1200, () => {
+        // Sleep until ~8:00 next day if late, else +6h
+        if (state.hour >= 20 || state.hour < 6) {
+          if (state.hour >= 20) state.day += 1;
+          state.hour = 8;
+          state.minute = 10 + Math.floor(Math.random() * 20);
+        } else {
+          advanceTime(6);
+        }
+        updateTimeDisplay();
+        state.energy = Math.min(100, state.energy + 45);
+        state.hunger = Math.min(100, state.hunger + 20);
+      }, 'Ты просыпаешься.\nГолова тяжёлая, но хоть что-то.');
+    }
+
+    function updateInteractPrompt() {
+      const prompt = document.getElementById('interact-prompt');
+      if (state.atComputer) { prompt.style.display = 'none'; return; }
+      if (state.lookingAtSwitch) {
+        prompt.textContent = state.lightsOn ? 'E — выключить свет' : 'E — включить свет';
+        prompt.style.display = 'block';
+      } else if (state.lookingAtFridge) {
+        prompt.textContent = 'E — поесть';
+        prompt.style.display = 'block';
+      } else if (state.lookingAtBed) {
+        prompt.textContent = 'E — спать · E×2 — дремать';
+        prompt.style.display = 'block';
+      } else if (state.lookingAtPC) {
+        prompt.textContent = 'E — открыть MacBook';
+        prompt.style.display = 'block';
+      } else {
+        prompt.style.display = 'none';
+      }
+    }
+
+    // Computer enter/exit
+    function enterComputer() {
+      if (state.atComputer) return;
+      state.atComputer = true;
+      controls.unlock();
+      document.getElementById('computer-screen').classList.add('active');
+      document.getElementById('bottom-hint').style.opacity = '0';
+      document.getElementById('interact-prompt').style.display = 'none';
+      switchApp('job');
+      renderJobList();
+    }
+    function exitComputer() {
+      state.atComputer = false;
+      document.getElementById('computer-screen').classList.remove('active');
+      document.getElementById('bottom-hint').style.opacity = '0.85';
+      // Re-lock after short delay if still in apartment
+      setTimeout(() => {
+        if (!state.atComputer && state.phase !== 'title') {
+          // controls.lock(); // optional, player can click again
+        }
+      }, 100);
+    }
+
+    // ===================== INPUT =====================
+    document.addEventListener('keydown', (e) => {
+      if (state.phase === 'title') return;
+      switch (e.code) {
+        case 'KeyW': move.forward = true; break;
+        case 'KeyS': move.back = true; break;
+        case 'KeyA': move.left = true; break;
+        case 'KeyD': move.right = true; break;
+        case 'KeyE':
+          if (state.atComputer) break;
+          if (state.lookingAtSwitch) toggleLights();
+          else if (state.lookingAtFridge) doEat();
+          else if (state.lookingAtBed) onBedInteract();
+          else if (state.lookingAtPC) enterComputer();
+          break;
+        case 'Escape':
+          if (state.atComputer) exitComputer();
+          break;
+      }
+    });
+    document.addEventListener('keyup', (e) => {
+      switch (e.code) {
+        case 'KeyW': move.forward = false; break;
+        case 'KeyS': move.back = false; break;
+        case 'KeyA': move.left = false; break;
+        case 'KeyD': move.right = false; break;
+      }
+    });
+
+    // Click to lock
+    renderer.domElement.addEventListener('click', () => {
+      if (state.phase !== 'title' && !state.atComputer) {
+        controls.lock();
+      }
+    });
+
+    // App switching
+    document.querySelectorAll('#os-bar .app').forEach(app => {
+      app.addEventListener('click', () => switchApp(app.dataset.app));
+    });
+    document.getElementById('exit-pc').addEventListener('click', exitComputer);
+    document.getElementById('search-btn').addEventListener('click', () => {
+      // Just re-render for now
+      renderJobList();
+    });
+
+    // ===================== START =====================
+    document.getElementById('start-btn').addEventListener('click', () => {
+      const title = document.getElementById('title-screen');
+      title.style.opacity = '0';
+      setTimeout(() => {
+        title.style.display = 'none';
+        state.phase = 'apartment';
+        controls.lock();
+        showDialogue('18 декабря.\n\nТы сидишь дома уже третью неделю.\nРезюме разослано. Ответы — отказы или тишина.\n\nНадувной матрас, коробки, гитара в углу.\nСегодня ты снова откроешь MacBook и полезешь на hh.ru.\nПросто потому что больше нечего делать.', [
+          { text: 'Подойти к MacBook', action: () => {
+            hideDialogue();
+          }}
+        ]);
+      }, 1200);
+    });
+
+    // ===================== ANIMATION LOOP =====================
+    function animate() {
+      requestAnimationFrame(animate);
+      const delta = Math.min(clock.getDelta(), 0.1);
+
+      if (controls.isLocked && !state.atComputer) {
+        velocity.x -= velocity.x * 8.0 * delta;
+        velocity.z -= velocity.z * 8.0 * delta;
+
+        direction.z = Number(move.forward) - Number(move.back);
+        direction.x = Number(move.right) - Number(move.left);
+        direction.normalize();
+
+        if (move.forward || move.back) velocity.z -= direction.z * 28.0 * delta;
+        if (move.left || move.right) velocity.x -= direction.x * 28.0 * delta;
+
+        const pos = controls.object.position;
+        const prevX = pos.x, prevZ = pos.z;
+
+        controls.moveRight(-velocity.x * delta);
+        controls.moveForward(-velocity.z * delta);
+
+        // Floor + room bounds
+        pos.y = 1.55;
+        pos.x = Math.max(-3.2, Math.min(3.2, pos.x));
+        pos.z = Math.max(-2.9, Math.min(2.9, pos.z));
+
+        // Collision vs furniture (XZ cylinders)
+        for (const c of state.colliders) {
+          const dx = pos.x - c.x;
+          const dz = pos.z - c.z;
+          const d2 = dx * dx + dz * dz;
+          const minR = c.r + 0.28; // player radius
+          if (d2 < minR * minR && d2 > 0.0001) {
+            const d = Math.sqrt(d2);
+            pos.x = c.x + (dx / d) * minR;
+            pos.z = c.z + (dz / d) * minR;
+          }
+        }
+        // If still inside, revert axis
+        for (const c of state.colliders) {
+          const dx = pos.x - c.x, dz = pos.z - c.z;
+          if (dx * dx + dz * dz < (c.r + 0.25) * (c.r + 0.25)) {
+            // try only X move
+            const onlyX = { x: pos.x, z: prevZ };
+            const onlyZ = { x: prevX, z: pos.z };
+            const okX = state.colliders.every(cc => {
+              const ddx = onlyX.x - cc.x, ddz = onlyX.z - cc.z;
+              return ddx * ddx + ddz * ddz >= (cc.r + 0.25) * (cc.r + 0.25);
+            });
+            const okZ = state.colliders.every(cc => {
+              const ddx = onlyZ.x - cc.x, ddz = onlyZ.z - cc.z;
+              return ddx * ddx + ddz * ddz >= (cc.r + 0.25) * (cc.r + 0.25);
+            });
+            if (okX) { pos.z = prevZ; }
+            else if (okZ) { pos.x = prevX; }
+            else { pos.x = prevX; pos.z = prevZ; }
+            break;
+          }
+        }
+
+        // Interactions (XZ only — ignore height difference)
+        const distXZ = (ax, az) => {
+          const dx = pos.x - ax, dz = pos.z - az;
+          return Math.sqrt(dx * dx + dz * dz);
+        };
+        state.lookingAtPC = state.pcInteractPos
+          ? distXZ(state.pcInteractPos.x, state.pcInteractPos.z) < 1.7 : false;
+        state.lookingAtSwitch = distXZ(state.switchPos.x, state.switchPos.z) < 1.6;
+        state.lookingAtBed = distXZ(state.bedPos.x, state.bedPos.z) < 2.2;
+        state.lookingAtFridge = distXZ(state.fridgePos.x, state.fridgePos.z) < 1.9;
+        updateInteractPrompt();
+      }
+
+      // Subtle screen flicker when looking
+      if (state.screenMesh && state.screenMesh.material) {
+        state.screenMesh.material.color.setHex(state.lookingAtPC ? 0x243050 : 0x1a2030);
+      }
+
+      renderer.render(scene, camera);
+    }
+    animate();
+
+    // Resize
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    // Initial
+    updateTimeDisplay();
+  </script>
+</body>
+</html>
