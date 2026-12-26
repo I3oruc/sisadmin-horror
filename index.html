@@ -538,6 +538,14 @@
     #continue-btn:hover { border-color: #aaa; color: #fff; background: rgba(255,255,255,0.05); }
 
 
+    /* ===== Relock hint ===== */
+    #relock-hint {
+      position: absolute; bottom: 64px; left: 50%; transform: translateX(-50%);
+      background: rgba(8,10,16,0.82); border: 1px solid #3a4358; color: #b9c2d8;
+      padding: 8px 20px; border-radius: 20px; font-size: 13px; z-index: 255;
+      display: none; pointer-events: none; letter-spacing: 0.4px;
+    }
+
     /* ===== Choice (branching) overlay ===== */
     #choice-overlay {
       position: absolute; inset: 0; z-index: 360; display: none;
@@ -977,6 +985,7 @@
         <div class="ch-opts" id="ch-opts"></div>
       </div>
     </div>
+    <div id="relock-hint">Кликните по экрану, чтобы продолжить</div>
     <div id="office-note"></div>
     <div id="dialogue"></div>
     <div id="fade"></div>
@@ -1034,6 +1043,11 @@
       lookingAtOfficeFridge: false,
       lookingAtOfficeTable: false,
       lookingAtExit: false,
+      lookingAtBus: false,
+      lookingAtGate: false,
+      lookingAtHomeDoor: false,
+      lookingAtTunnel: false,
+      rideT: 0,
       switchPos: new THREE.Vector3(-3.3, 1.4, 0.35),
       bedPos: new THREE.Vector3(-2.7, 0, -1.88),
       fridgePos: new THREE.Vector3(2.6, 0, 2.4),
@@ -1104,7 +1118,13 @@
     scene.background = new THREE.Color(0x0b0c10);
     scene.fog = new THREE.FogExp2(0x0b0c10, 0.045);
     let officeScene = null; // строится лениво в createOffice()
-    function activeScene() { return (state.sceneId === 'office' && officeScene) ? officeScene : scene; }
+    function activeScene() {
+      if (state.sceneId === 'office' && officeScene) return officeScene;
+      if (state.sceneId === 'street' && streetScene) return streetScene;
+      if (state.sceneId === 'metro' && metroScene) return metroScene;
+      if (state.sceneId === 'marshrutka' && busScene) return busScene;
+      return scene;
+    }
 
     const camera = new THREE.PerspectiveCamera(68, window.innerWidth / window.innerHeight, 0.05, 40);
     camera.position.set(0.3, 1.55, 2.4);
@@ -1118,7 +1138,6 @@
     container.appendChild(renderer.domElement);
 
     const controls = new PointerLockControls(camera, document.body);
-    scene.add(controls.object);
 
     const move = { forward: false, back: false, left: false, right: false };
     const velocity = new THREE.Vector3();
@@ -1875,8 +1894,368 @@
       ]);
     }
 
+
+    // ===================== COMMUTE SCENES =====================
+    let streetScene = null, metroScene = null, busScene = null;
+    let snowPoints = null;
+    const commute = { mode: null, dir: 'morning' };
+
+    function makeSpeckleTex(base, flecks, size = 256, repeat = [1, 1]) {
+      const c = document.createElement('canvas'); c.width = c.height = size;
+      const g = c.getContext('2d');
+      g.fillStyle = base; g.fillRect(0, 0, size, size);
+      for (const [color, count, w] of flecks) {
+        g.fillStyle = color;
+        for (let i = 0; i < count; i++) g.fillRect(Math.random() * size, Math.random() * size, w, w);
+      }
+      const t = new THREE.CanvasTexture(c);
+      t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(repeat[0], repeat[1]);
+      t.anisotropy = 4;
+      return t;
+    }
+    function makeSignTex(lines, accent = '#d8c47a', w = 512, h = 256) {
+      const c = document.createElement('canvas'); c.width = w; c.height = h;
+      const g = c.getContext('2d');
+      g.fillStyle = '#101319'; g.fillRect(0, 0, w, h);
+      g.strokeStyle = '#2a3142'; g.lineWidth = 8; g.strokeRect(8, 8, w - 16, h - 16);
+      lines.forEach((ln, i) => {
+        g.fillStyle = i === 0 ? accent : '#8a93ab';
+        g.font = i === 0 ? 'bold 42px -apple-system, Arial' : '24px -apple-system, Arial';
+        g.textAlign = 'center';
+        g.fillText(ln, w / 2, 78 + i * 52);
+      });
+      return new THREE.CanvasTexture(c);
+    }
+    function makeAdTex() {
+      const c = document.createElement('canvas'); c.width = 512; c.height = 256;
+      const g = c.getContext('2d');
+      g.fillStyle = '#0e1420'; g.fillRect(0, 0, 512, 256);
+      g.fillStyle = '#d8c47a'; g.font = 'bold 60px Georgia, serif'; g.textAlign = 'center';
+      g.fillText('NORTHBRIDGE', 256, 108);
+      g.fillStyle = '#e8ecf8'; g.font = 'bold 30px Georgia, serif';
+      g.fillText('SYSTEMS', 256, 152);
+      g.fillStyle = '#5b6a8f'; g.font = '18px -apple-system, Arial';
+      g.fillText('ЛУЧШИЕ НЕ ЖДУТ', 256, 210);
+      return new THREE.CanvasTexture(c);
+    }
+    function makeStreakTex() {
+      const c = document.createElement('canvas'); c.width = 512; c.height = 128;
+      const g = c.getContext('2d');
+      g.fillStyle = '#070a12'; g.fillRect(0, 0, 512, 128);
+      for (let i = 0; i < 30; i++) {
+        const y = Math.random() * 110 + 10;
+        g.fillStyle = ['#f4e6c0', '#c3d3ee', '#ffffff', '#d8c47a'][i % 4];
+        g.globalAlpha = 0.75 + Math.random() * 0.25;
+        g.fillRect(Math.random() * 512, y, 30 + Math.random() * 90, 3 + Math.random() * 4);
+      }
+      g.globalAlpha = 1;
+      const t = new THREE.CanvasTexture(c);
+      t.wrapS = THREE.RepeatWrapping;
+      return t;
+    }
+    function makeTileTex() {
+      const c = document.createElement('canvas'); c.width = c.height = 256;
+      const g = c.getContext('2d');
+      g.fillStyle = '#3e444e'; g.fillRect(0, 0, 256, 256);
+      g.fillStyle = '#4a515c';
+      for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) if ((x + y) % 2 === 0) g.fillRect(x * 32 + 1, y * 32 + 1, 30, 30);
+      g.strokeStyle = '#22262e'; g.lineWidth = 2;
+      for (let i = 0; i <= 8; i++) { g.beginPath(); g.moveTo(i * 32, 0); g.lineTo(i * 32, 256); g.stroke(); g.beginPath(); g.moveTo(0, i * 32); g.lineTo(256, i * 32); g.stroke(); }
+      const t = new THREE.CanvasTexture(c);
+      t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(6, 6);
+      return t;
+    }
+    function makeSkinnyWindowsTex() {
+      // тёмный фасад с редкими жёлтыми окнами
+      const c = document.createElement('canvas'); c.width = 512; c.height = 256;
+      const g = c.getContext('2d');
+      g.fillStyle = '#171a21'; g.fillRect(0, 0, 512, 256);
+      for (let y = 0; y < 4; y++) for (let x = 0; x < 8; x++) {
+        const on = Math.random() < 0.18;
+        g.fillStyle = on ? '#d8b96a' : '#0a0c12';
+        g.fillRect(14 + x * 62, 16 + y * 58, 38, 34);
+      }
+      return new THREE.CanvasTexture(c);
+    }
+
+    function addSnow(scene, count = 260) {
+      const geo = new THREE.BufferGeometry();
+      const pos = new Float32Array(count * 3);
+      for (let i = 0; i < count; i++) {
+        pos[i * 3] = (Math.random() - 0.5) * 15;
+        pos[i * 3 + 1] = Math.random() * 3.2;
+        pos[i * 3 + 2] = (Math.random() - 0.5) * 64;
+      }
+      geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+      const c = document.createElement('canvas'); c.width = c.height = 32;
+      const g = c.getContext('2d');
+      g.fillStyle = '#ffffff'; g.beginPath(); g.arc(16, 16, 13, 0, 7); g.fill();
+      const mat = new THREE.PointsMaterial({
+        map: new THREE.CanvasTexture(c), size: 0.09, transparent: true,
+        opacity: 0.9, depthWrite: false, sizeAttenuation: true
+      });
+      snowPoints = new THREE.Points(geo, mat);
+      scene.add(snowPoints);
+    }
+    function updateSnow(delta) {
+      if (!snowPoints) return;
+      const pos = snowPoints.geometry.attributes.position;
+      for (let i = 0; i < pos.count; i++) {
+        let y = pos.getY(i) - delta * (0.55 + (i % 5) * 0.09);
+        if (y < 0) y = 3.2;
+        pos.setY(i, y);
+      }
+      pos.needsUpdate = true;
+    }
+
+    function createStreet() {
+      streetScene = new THREE.Scene();
+      streetScene.background = new THREE.Color(0x0e1320);
+      streetScene.fog = new THREE.FogExp2(0x11151f, 0.05);
+
+      streetScene.add(new THREE.HemisphereLight(0x8ea4c4, 0x1a1d26, 1.25));
+      const moon = new THREE.DirectionalLight(0xbcd0ee, 0.6);
+      moon.position.set(-6, 9, 6);
+      streetScene.add(moon);
+
+      // Дорога (асфальт) и обочины (снег)
+      const road = new THREE.Mesh(
+        new THREE.PlaneGeometry(7.4, 72),
+        new THREE.MeshStandardMaterial({ map: makeSpeckleTex('#1b1f27', [['rgba(255,255,255,0.08)', 500, 2], ['#141820', 260, 3]], 256, [2, 18]), roughness: 0.97 })
+      );
+      road.rotation.x = -Math.PI / 2; road.position.y = 0.01; streetScene.add(road);
+      const ground = new THREE.Mesh(
+        new THREE.PlaneGeometry(90, 80),
+        new THREE.MeshStandardMaterial({ map: makeSpeckleTex('#b8bccf', [['rgba(255,255,255,0.5)', 420, 3], ['#8f94ab', 320, 2]], 256, [10, 9]), roughness: 1 })
+      );
+      ground.rotation.x = -Math.PI / 2; ground.position.y = -0.02; streetScene.add(ground);
+      // Разметка
+      const dashMat = new THREE.MeshStandardMaterial({ color: 0x8b8fa0, roughness: 0.8, emissive: 0x2a2c34, emissiveIntensity: 0.6 });
+      for (let z = -34; z < 36; z += 4) {
+        const dash = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.012, 1.7), dashMat);
+        dash.position.set(0, 0.02, z); streetScene.add(dash);
+      }
+      // Фонари
+      const poleMat = new THREE.MeshStandardMaterial({ color: 0x23262c, roughness: 0.6, metalness: 0.4 });
+      const lampMat = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xffd9a0, emissiveIntensity: 1.6 });
+      [-22, -10, 2, 14].forEach((z, i) => {
+        const side = i % 2 === 0 ? -1 : 1;
+        const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.11, 4.4, 10), poleMat);
+        pole.position.set(side * 4.6, 2.2, z); streetScene.add(pole);
+        const head = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.18, 0.34), poleMat);
+        head.position.set(side * 4.6, 4.45, z); streetScene.add(head);
+        const bulb = new THREE.Mesh(new THREE.PlaneGeometry(0.56, 0.24), lampMat);
+        bulb.rotation.x = Math.PI / 2; bulb.position.set(side * 4.6, 4.34, z); streetScene.add(bulb);
+        const glow = new THREE.PointLight(0xffc98a, 16, 10);
+        glow.position.set(side * 4.6, 4.1, z); streetScene.add(glow);
+      });
+
+      // Дом игрока (старт утром, финиш вечером)
+      const building = new THREE.Mesh(
+        new THREE.BoxGeometry(16, 12, 6),
+        new THREE.MeshStandardMaterial({ map: makeSkinnyWindowsTex(), roughness: 0.9 })
+      );
+      building.position.set(-2, 6, 36); streetScene.add(building);
+      const domoFon = new THREE.MeshStandardMaterial({ color: 0x11141b, roughness: 0.95 });
+      const pod = new THREE.Mesh(new THREE.BoxGeometry(2.4, 2.9, 1.2), domoFon);
+      pod.position.set(2.2, 1.45, 32.9); streetScene.add(pod);
+
+      // Ларёк «Шаверма и Доширак»
+      const larek = new THREE.Group();
+      const body = new THREE.Mesh(new THREE.BoxGeometry(3.6, 2.5, 2.4), new THREE.MeshStandardMaterial({ color: 0x6d3f2a, roughness: 0.8 }));
+      body.position.y = 1.25; larek.add(body);
+      const sign = new THREE.Mesh(
+        new THREE.PlaneGeometry(3.3, 0.62),
+        new THREE.MeshStandardMaterial({ map: makeSignTex(['ШАВЕРМА · ДОШИРАК', 'круглосуточно (почти)'], '#ffb35c'), emissive: 0xffffff, emissiveMap: makeSignTex(['ШАВЕРМА · ДОШИРАК', 'круглосуточно (почти)'], '#ffb35c'), emissiveIntensity: 0.7 })
+      );
+      sign.position.set(0, 2.15, 1.21); larek.add(sign);
+      larek.position.set(-6.4, 0, 10); larek.rotation.y = 0.5; streetScene.add(larek);
+
+      // Рекламный щит Northbridge
+      const billboardPole = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.2, 5.4, 10), poleMat);
+      billboardPole.position.set(6.2, 2.7, -4); streetScene.add(billboardPole);
+      const bbTex = makeAdTex();
+      const board = new THREE.Mesh(
+        new THREE.PlaneGeometry(4.6, 2.3),
+        new THREE.MeshStandardMaterial({ map: bbTex, emissive: 0xffffff, emissiveMap: bbTex, emissiveIntensity: 0.55, side: THREE.DoubleSide })
+      );
+      board.position.set(6.2, 5.1, -4); board.rotation.y = -0.55; streetScene.add(board);
+
+      // Будка охраны + проходная (финиш утром)
+      const booth = new THREE.Group();
+      const boothBody = new THREE.Mesh(new THREE.BoxGeometry(2.1, 2.6, 2.1), new THREE.MeshStandardMaterial({ color: 0x39404e, roughness: 0.6 }));
+      boothBody.position.y = 1.3; booth.add(boothBody);
+      const boothWin = new THREE.Mesh(new THREE.PlaneGeometry(1.3, 0.75), new THREE.MeshStandardMaterial({ color: 0x05070c, emissive: 0x87a0c8, emissiveIntensity: 0.7 }));
+      boothWin.position.set(0, 1.65, 1.06); booth.add(boothWin);
+      const boothRoof = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.16, 2.4), new THREE.MeshStandardMaterial({ color: 0x23262c, roughness: 0.7 }));
+      boothRoof.position.y = 2.68; booth.add(boothRoof);
+      booth.position.set(2.6, 0, -27); streetScene.add(booth);
+      // Забор вдоль проходной
+      const fenceMat = new THREE.MeshStandardMaterial({ color: 0x424a58, roughness: 0.65, metalness: 0.35 });
+      for (let x = -7; x <= 8; x += 1.35) {
+        if (x > 0.9 && x < 4.2) continue; // проход
+        const post = new THREE.Mesh(new THREE.BoxGeometry(0.09, 2.3, 0.09), fenceMat);
+        post.position.set(x, 1.15, -27.5); streetScene.add(post);
+      }
+      const rail1 = new THREE.Mesh(new THREE.BoxGeometry(15.2, 0.08, 0.05), fenceMat);
+      rail1.position.set(-4.35, 1.9, -27.5); streetScene.add(rail1);
+      const rail1b = new THREE.Mesh(new THREE.BoxGeometry(4.6, 0.08, 0.05), fenceMat);
+      rail1b.position.set(5.9, 1.9, -27.5); streetScene.add(rail1b);
+      const rail2 = rail1.clone(); rail2.position.y = 0.9; streetScene.add(rail2);
+      const rail2b = rail1b.clone(); rail2b.position.y = 0.9; streetScene.add(rail2b);
+      // Табличка на проходной
+      const gateTex = makeSignTex(['NORTHBRIDGE SYSTEMS', 'проходная · только для сотрудников'], '#d8c47a', 512, 256);
+      const gateSign = new THREE.Mesh(
+        new THREE.PlaneGeometry(2.2, 1.1),
+        new THREE.MeshStandardMaterial({ map: gateTex, emissive: 0xffffff, emissiveMap: gateTex, emissiveIntensity: 0.6 })
+      );
+      gateSign.position.set(0, 2.35, -27.4); streetScene.add(gateSign);
+      // Заводская труба вдалеке
+      const chimney = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.5, 11, 12), domoFon);
+      chimney.position.set(-13, 5.5, -34); streetScene.add(chimney);
+      const smoke = new THREE.PointLight(0x777788, 4, 14);
+      smoke.position.set(-13, 11.4, -34); streetScene.add(smoke);
+
+      // Остановка (для маршрутки)
+      const stopPole = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 2.6, 8), poleMat);
+      stopPole.position.set(2.9, 1.3, 4.2); streetScene.add(stopPole);
+      const stopSignTex = makeSignTex(['ОСТАНОВКА', 'маршрутка №61'], '#7fd0a0', 256, 128);
+      const stopSign = new THREE.Mesh(
+        new THREE.PlaneGeometry(0.62, 0.32),
+        new THREE.MeshStandardMaterial({ map: stopSignTex, emissive: 0xffffff, emissiveMap: stopSignTex, emissiveIntensity: 0.6 })
+      );
+      stopSign.position.set(2.9, 2.35, 4.2); stopSign.rotation.y = Math.PI / 4; streetScene.add(stopSign);
+      // Припаркованная маршрутка
+      const bus = new THREE.Group();
+      const busBody = new THREE.Mesh(new THREE.BoxGeometry(2.0, 2.15, 5.4), new THREE.MeshStandardMaterial({ color: 0xd8892a, roughness: 0.45 }));
+      busBody.position.y = 1.32; bus.add(busBody);
+      const busStripe = new THREE.Mesh(new THREE.BoxGeometry(2.02, 0.32, 5.42), new THREE.MeshStandardMaterial({ color: 0xf0e6d0, roughness: 0.5 }));
+      busStripe.position.y = 1.05; bus.add(busStripe);
+      const windshield = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 0.72), new THREE.MeshStandardMaterial({ color: 0x05070c, emissive: 0x36415c, emissiveIntensity: 0.9 }));
+      windshield.position.set(0, 1.72, 2.71); bus.add(windshield);
+      const busNumberTex = makeSignTex(['61'], '#ffffff', 128, 128);
+      const busNumber = new THREE.Mesh(new THREE.PlaneGeometry(0.34, 0.34), new THREE.MeshStandardMaterial({ map: busNumberTex, emissive: 0xffffff, emissiveMap: busNumberTex, emissiveIntensity: 0.9 }));
+      busNumber.position.set(-0.62, 1.95, 2.72); bus.add(busNumber);
+      bus.position.set(2.6, 0, 1.2); streetScene.add(bus);
+
+      addSnow(streetScene, 300);
+      console.log('Street built');
+    }
+
+    function createMetro() {
+      metroScene = new THREE.Scene();
+      metroScene.background = new THREE.Color(0x05070c);
+      metroScene.fog = new THREE.FogExp2(0x05070c, 0.045);
+
+      metroScene.add(new THREE.HemisphereLight(0x9fb2cc, 0x181b22, 1.35));
+      metroScene.add(new THREE.AmbientLight(0x8a94ac, 0.45));
+      const lamp = new THREE.PointLight(0xd8e2f5, 15, 18);
+      lamp.position.set(0, 2.6, 0); metroScene.add(lamp);
+      const lamp2 = new THREE.PointLight(0xd8e2f5, 11, 16);
+      lamp2.position.set(0, 2.6, -8); metroScene.add(lamp2);
+
+      const wallTex = makeTileTex();
+      wallTex.repeat.set(10, 2);
+      const wallMat = new THREE.MeshStandardMaterial({ map: wallTex, color: 0x8fa0a8, roughness: 0.85 });
+      const mkWall = (w, h, x, y, z, ry = 0) => {
+        const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), wallMat);
+        m.position.set(x, y, z); m.rotation.y = ry; metroScene.add(m);
+      };
+      mkWall(24, 3.2, 0, 1.6, -12, 0);
+      mkWall(24, 3.2, 0, 1.6, 12, Math.PI);
+      mkWall(24, 3.2, -2.6, 1.6, 0, Math.PI / 2);
+      mkWall(24, 3.2, 2.6, 1.6, 0, -Math.PI / 2);
+      // Пол и потолок
+      const floor = new THREE.Mesh(new THREE.PlaneGeometry(5.2, 24), new THREE.MeshStandardMaterial({ map: makeSpeckleTex('#1f232b', [['rgba(255,255,255,0.06)', 200, 2]], 256, [1, 6]), roughness: 0.6, metalness: 0.15 }));
+      floor.rotation.x = -Math.PI / 2; metroScene.add(floor);
+      const ceil = new THREE.Mesh(new THREE.PlaneGeometry(5.2, 24), new THREE.MeshBasicMaterial({ color: 0x101319 }));
+      ceil.rotation.x = Math.PI / 2; ceil.position.y = 3.2; metroScene.add(ceil);
+      // Колонны
+      const pillarMat = new THREE.MeshStandardMaterial({ color: 0x3a4048, roughness: 0.5, metalness: 0.35 });
+      for (const z of [-7.5, -2.5, 2.5, 7.5]) {
+        [-2.0, 2.0].forEach(x => {
+          const p = new THREE.Mesh(new THREE.BoxGeometry(0.42, 3.2, 0.42), pillarMat);
+          p.position.set(x, 1.6, z); metroScene.add(p);
+        });
+      }
+      // Скамейка
+      const bench = new THREE.Mesh(new THREE.BoxGeometry(2.0, 0.12, 0.45), new THREE.MeshStandardMaterial({ color: 0x51352a, roughness: 0.7 }));
+      bench.position.set(-1.9, 0.52, 0); metroScene.add(bench);
+      const benchLegs = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.45, 0.36), new THREE.MeshStandardMaterial({ color: 0x2a2d34, roughness: 0.6 }));
+      benchLegs.position.set(-1.9, 0.24, 0); metroScene.add(benchLegs);
+      // Плакаты
+      const adTex = makeAdTex();
+      [[-2.56, 1.5, -5, Math.PI / 2], [2.56, 1.5, 4.8, -Math.PI / 2], [-2.56, 1.5, 8.6, Math.PI / 2]].forEach(([x, y, z, ry]) => {
+        const ad = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 0.85), new THREE.MeshStandardMaterial({ map: adTex, emissive: 0xffffff, emissiveMap: adTex, emissiveIntensity: 0.4 }));
+        ad.position.set(x, y, z); ad.rotation.y = ry; metroScene.add(ad);
+      });
+      // Табличка станции
+      const stTex = makeSignTex(['СТАНЦИЯ', 'ТУПИКОВАЯ'], '#7fd0a0', 512, 256);
+      const stSign = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 0.85), new THREE.MeshStandardMaterial({ map: stTex, emissive: 0xffffff, emissiveMap: stTex, emissiveIntensity: 0.75 }));
+      stSign.position.set(0, 2.35, -11.9); metroScene.add(stSign);
+      // Лампы-трубки
+      const tubeMat = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xeef1ff, emissiveIntensity: 1.35 });
+      for (const z of [-8, -3, 2, 7]) {
+        const tube = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 0.24), tubeMat);
+        tube.rotation.x = Math.PI / 2; tube.position.set(0, 3.14, z); metroScene.add(tube);
+      }
+      console.log('Metro built');
+    }
+
+    function createBusInterior() {
+      busScene = new THREE.Scene();
+      busScene.background = new THREE.Color(0x05070c);
+      busScene.fog = new THREE.FogExp2(0x05070c, 0.09);
+
+      busScene.add(new THREE.HemisphereLight(0xcfd6ea, 0x14161e, 1.3));
+      busScene.add(new THREE.AmbientLight(0xb9c0d4, 0.4));
+      const interior = new THREE.PointLight(0xfff0d8, 9, 7);
+      interior.position.set(0, 2.3, 0); busScene.add(interior);
+
+      // Пол и потолок
+      const floorC = document.createElement('canvas'); floorC.width = floorC.height = 128;
+      const fg = floorC.getContext('2d');
+      fg.fillStyle = '#262a33'; fg.fillRect(0, 0, 128, 128);
+      fg.fillStyle = '#2f333d';
+      for (let i = 0; i < 100; i++) fg.fillRect(Math.random() * 128, Math.random() * 128, 8, 8);
+      const floor = new THREE.Mesh(new THREE.PlaneGeometry(2.3, 6.4), new THREE.MeshStandardMaterial({ map: new THREE.CanvasTexture(floorC), roughness: 0.9 }));
+      floor.rotation.x = -Math.PI / 2; floor.position.y = 0.32; busScene.add(floor);
+      const ceil = new THREE.Mesh(new THREE.PlaneGeometry(2.3, 6.4), new THREE.MeshBasicMaterial({ color: 0x141720 }));
+      ceil.rotation.x = Math.PI / 2; ceil.position.y = 2.42; busScene.add(ceil);
+      // Сиденья (сине-оранжевые ряда)
+      const seatA = new THREE.MeshStandardMaterial({ color: 0x24407a, roughness: 0.85 });
+      const seatB = new THREE.MeshStandardMaterial({ color: 0xb3641e, roughness: 0.85 });
+      const seatRows = [[0.72, -1.6, seatA], [0.72, -0.4, seatB], [0.72, 0.8, seatA]];
+      for (const [x, z, mat] of seatRows) {
+        [-0.62, 0.62].forEach(sx => {
+          const seat = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.42, 0.5), mat);
+          seat.position.set(sx, 0.72, z); busScene.add(seat);
+          const back = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.72, 0.14), mat);
+          back.position.set(sx, 1.06, z + 0.26); busScene.add(back);
+        });
+      }
+      // Поручень
+      const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 2.1, 10), new THREE.MeshStandardMaterial({ color: 0xd8c47a, metalness: 0.9, roughness: 0.2 }));
+      pole.position.set(0, 1.35, 0.2); busScene.add(pole);
+      // Переднее стекло (тёмный) и боковые — со стрик-текстурой огней
+      const front = new THREE.Mesh(new THREE.PlaneGeometry(2.1, 0.95), new THREE.MeshStandardMaterial({ color: 0x05070c, emissive: 0x1c2438, emissiveIntensity: 0.8 }));
+      front.position.set(0, 1.62, -3.15); busScene.add(front);
+      const streakTex = makeStreakTex();
+      streakTex.repeat.set(2, 1);
+      const winMat = new THREE.MeshStandardMaterial({ map: streakTex, emissive: 0xffffff, emissiveMap: streakTex, emissiveIntensity: 0.75 });
+      const mkSide = (x, ry) => {
+        const w = new THREE.Mesh(new THREE.PlaneGeometry(5.6, 0.95), winMat);
+        w.position.set(x, 1.62, 0); w.rotation.y = ry; busScene.add(w);
+      };
+      mkSide(-1.12, Math.PI / 2);
+      mkSide(1.12, -Math.PI / 2);
+      busScene.userData.streak = streakTex;
+      console.log('Bus interior built');
+    }
+
     // ===================== CHOICE OVERLAY =====================
     function showChoice(text, options) {
+      if (document.pointerLockElement) controls.unlock();
       const overlay = document.getElementById('choice-overlay');
       document.getElementById('ch-text').innerHTML = String(text).replace(/\n/g, '<br>');
       const box = document.getElementById('ch-opts');
@@ -1912,13 +2291,20 @@
     }
     function setScene(name) {
       state.sceneId = name;
-      state.colliders = (name === 'office' ? state.officeColliders : state.apartmentColliders).map(c => ({ ...c }));
+      state.colliders = (name === 'office'
+        ? state.officeColliders
+        : name === 'apartment' ? state.apartmentColliders : []).map(c => ({ ...c }));
       state.lookingAtPC = state.lookingAtSwitch = state.lookingAtBed = state.lookingAtFridge = state.lookingAtDoor = false;
       state.lookingAtDesk = state.lookingAtOleg = state.lookingAtMasha = state.lookingAtDenis = state.lookingAtMeeting = state.lookingAtServer = state.lookingAtOfficeFridge = state.lookingAtOfficeTable = state.lookingAtExit = false;
+      state.lookingAtBus = state.lookingAtGate = state.lookingAtHomeDoor = state.lookingAtTunnel = false;
       const hint = document.getElementById('bottom-hint');
-      if (hint) hint.textContent = name === 'office'
-        ? 'WASD — по офису · E — взаимодействие · тикеты — на своём рабочем месте'
-        : 'WASD — ходить · Мышь — смотреть · E — открыть MacBook · Esc — закрыть';
+      const HINTS = {
+        office: 'WASD — по офису · E — взаимодействие · тикеты — на своём рабочем месте',
+        street: 'WASD — идти · E — действие',
+        metro: 'WASD — идти по переходу · E — у цели пути',
+        marshrutka: 'E — выйти на своей остановке (раньше времени)'
+      };
+      if (hint) hint.textContent = HINTS[name] || 'WASD — ходить · Мышь — смотреть · E — открыть MacBook · Esc — закрыть';
       updateInteractPrompt();
     }
     function setTime(h, m) { state.hour = ((h % 24) + 24) % 24; state.minute = m; updateTimeDisplay(); }
@@ -1957,26 +2343,27 @@
       state.lookingAtDoor = distXZ(state.apartmentDoorPos.x, state.apartmentDoorPos.z) < 1.6;
     }
 
-    // ---------- Дорога на работу ----------
-    const MORNING_EVENTS = [
-      { flag: 'advertBoard', text: 'На стене у входа — новый плакат: «NORTHBRIDGE SYSTEMS ИЩЕТ ЛУЧШИХ. ОСТАЛЬНЫЕ — ЛИШНИЕ».\nРядом — стрелка вниз. Никто не комментирует.' },
-      { flag: 'smsMama', text: 'SMS от «Мамы»: «Сынок, как на новой работе? Ты там не перерабатывайся. И поешь нормально».\nТы пишешь «всё нормально». Удаляешь. Пишешь снова.' },
-      { flag: 'readerNewspaper', text: 'В вагоне напротив — мужчина в пальто читает газету.\nНа первой полосе — только логотип: звезда в круге.\nУвидев, что ты смотришь, он сворачивает газету и смотрит в окно.' },
-      { flag: 'stationOtchet', text: 'В вагоне объявляют: «Осторожно, двери открываются. Станция… Отдельная».\nТы не находил такой станции на схеме метро никогда.\nВпрочем, темнее стало только на минуту.' },
-      { flag: 'forgotBadge', text: 'На подходе к проходной ты понимаешь, что оставил пропуск дома.\nОхранник смотрит на тебя ровно три секунды — и молча кивает в сторону турникета.\nОн так смотрит всегда. Всем.' },
-      { flag: 'nightWorkerBus', text: 'Маршрутка почти пуста. Водитель не включает радио.\nНа лобовом стекле наклейка: «Работа — это всё. Остальное — сон».' }
-    ];
-    const EVENING_EVENTS = [
-      { flag: 'shopQueue', text: 'В ларьке у проходной — очередь из таких же, как ты.\nВсе берут одно и то же: доширак и сигареты.\nНикто не разговаривает.' },
-      { flag: 'liftBroken', text: 'В подъезде твой лифт, как обычно, не работает.\nВместо руки — чья-то записка: «починят в январе».\nСлово «январь» перечёркнуто.' },
-      { flag: 'strangeBox', text: 'На лестничной клетке — чужая коробка.\nВнутри — детские раскраски про звёзды и счёт за электричество на чужое имя.\nТы не трогаешь.' },
-      { flag: 'silentNeighbor', text: 'Сосед из квартиры 3 — мужчина в халате — стоит в тамбуре и смотрит в глазок чужой двери.\nТы проходишь мимо. Он не оборачивается.' },
-      { flag: 'smsMama2', text: 'SMS от «Мамы»: «Как дела? <3»\nТы отвечаешь сердечком и ставишь телефон на беззвучный.' }
-    ];
-    const TRANSPORT = {
-      metro:       { label: 'Метро', h: 9, m: 5 + Math.floor(Math.random() * 15), e: -3, t: 'Станция Тупиковая — так её называют все, кто ездит к проходной.' },
-      marshrutka:  { label: 'Маршрутка', h: 8, m: 50 + Math.floor(Math.random() * 10), e: -4, t: 'Маршрутка № 61 «до проходной». Водитель принимает только наличные и никогда не сдаёт.' },
-      walk:        { label: 'Пешком', h: 9, m: 40 + Math.floor(Math.random() * 15), e: -9, t: 'Пешком — сорок минут по обочине промзоны. Зато видишь, как дымит труба за забором Northbridge.' }
+    // ---------- Дорога: 3D-переход ----------
+    const COMMUTE_TIME = {
+      metro:       { morning: [8, 52], evening: [19, 8] },
+      marshrutka:  { morning: [8, 58], evening: [18, 56] },
+      walk:        { morning: [9, 40], evening: [19, 42] }
+    };
+    const COMMUTE_COST = { metro: [-4, -5], marshrutka: [-3, -4], walk: [-9, -10] };
+    const COMMUTE_HUNGER = { metro: [-2, -2], marshrutka: [-2, -2], walk: [-6, -5] };
+    const COMMUTE_SPAWNS = {
+      walk: {
+        morning: { pos: [2.0, 30.6], yaw: 0, label: 'Промзона · дорога на работу' },
+        evening: { pos: [2.0, -24.6], yaw: Math.PI, label: 'Промзона · дорога домой' }
+      },
+      marshrutka: {
+        morning: { pos: [2.5, 6.4], yaw: 0.25, label: 'Остановка · маршрутка №61' },
+        evening: { pos: [2.7, -3.1], yaw: Math.PI - 0.3, label: 'Остановка · маршрутка №61' }
+      },
+      metro: {
+        morning: { pos: [0, 10.4], yaw: 0, label: 'Метро · переход «Тупиковая»' },
+        evening: { pos: [0, -10.4], yaw: Math.PI, label: 'Метро · переход «Тупиковая»' }
+      }
     };
 
     function startMorningCommute() {
@@ -1987,54 +2374,117 @@
         const intros = [
           '07:30. Будильник. Ты не помнишь, во сколько поставил.',
           '07:30. Вторник… нет, уже не важно. Просто будильник и холодный чайник.',
-          '07:30. Пятница… или суббота? В календаре — 25-е. Кажется, сегодня обед перед праздниками. Только здесь праздников нет.',
+          '07:30. Пятница… или суббота? В календаре — 25-е. Только здесь праздников нет.',
           '07:30. Шестой день у них. Тело привыкло вставать само.',
           '07:30. Последний день недели. Что бы это ни значило здесь.'
         ];
         showChoice(`${intros[d] || intros[0]}\n\nКак добираться?`, [
-          { text: 'Метро', action: () => commuteVehicle('metro', 'утро') },
-          { text: 'Маршрутка', action: () => commuteVehicle('marshrutka', 'утро') },
-          { text: 'Пешком', action: () => commuteVehicle('walk', 'утро') }
+          { text: 'Метро', action: () => chooseCommuteMode('metro', 'morning') },
+          { text: 'Маршрутка №61', action: () => chooseCommuteMode('marshrutka', 'morning') },
+          { text: 'Пешком', action: () => chooseCommuteMode('walk', 'morning') }
         ]);
       });
-    }
-    function commuteVehicle(mode, dir) {
-      const t = TRANSPORT[mode];
-      const ev = pick(dir === 'утро' ? MORNING_EVENTS : EVENING_EVENTS);
-      if (ev.flag) state.office.flags[ev.flag] = true;
-      state.energy = Math.max(0, state.energy + t.e);
-      showChoice(`${t.t}\n\n${ev.text}`, [
-        { text: dir === 'утро' ? 'Дойти до офиса' : 'Дойти до дома', action: () => {
-          dir === 'утро' ? arriveOffice(t) : arriveHome(t);
-        }}
-      ]);
-    }
-    function arriveOffice(t) {
-      setTime(t.h, t.m);
-      localToOfficeDay();
-      enterOffice();
-    }
-    function arriveHome(t) {
-      setScene('apartment');
-      setTime(t.h + 10, t.m); // вечер: метро 19:05, маршрутка 18:50, пешком 19:40+
-      if (state.hour >= 24) state.hour -= 24;
-      teleport(0.3, 2.4, 0);
-      setLocation('Квартира');
-      showDialogue('Ты дома.\n\nМатрас. Коробки. Тишина, которая здесь честнее, чем там — там она тоже есть, просто с кондиционерами.\n\nНужно поспать.', [
-        { text: 'Лечь', action: () => { hideDialogue(); saveGame(); } }
-      ]);
-      saveGame();
     }
     function startEveningCommute() {
       clearMoveKeys();
       fadeTo(900, () => {
         setLocation('Дорога домой');
         showChoice('18:00. Пропуск пищит на выходе.\n\nКак добираться?', [
-          { text: 'Метро', action: () => commuteVehicle('metro', 'вечер') },
-          { text: 'Маршрутка', action: () => commuteVehicle('marshrutka', 'вечер') },
-          { text: 'Пешком (на свежую голову)', action: () => commuteVehicle('walk', 'вечер') }
+          { text: 'Метро', action: () => chooseCommuteMode('metro', 'evening') },
+          { text: 'Маршрутка №61', action: () => chooseCommuteMode('marshrutka', 'evening') },
+          { text: 'Пешком (на свежую голову)', action: () => chooseCommuteMode('walk', 'evening') }
         ]);
       });
+    }
+    function chooseCommuteMode(mode, dir) {
+      commute.mode = mode;
+      commute.dir = dir;
+      const i = dir === 'morning' ? 0 : 1;
+      state.energy = Math.max(0, state.energy + COMMUTE_COST[mode][i]);
+      state.hunger = Math.max(0, state.hunger + COMMUTE_HUNGER[mode][i]);
+      fadeTo(650, () => spawnCommute(mode, dir));
+    }
+    function spawnCommute(mode, dir) {
+      if (mode === 'walk' || mode === 'marshrutka') { if (!streetScene) createStreet(); }
+      else if (mode === 'metro') { if (!metroScene) createMetro(); }
+      const sceneId = mode === 'metro' ? 'metro' : 'street';
+      setScene(sceneId);
+      const cfg = COMMUTE_SPAWNS[mode][dir];
+      teleport(cfg.pos[0], cfg.pos[1], cfg.yaw);
+      setLocation(cfg.label);
+      updateInteractPrompt();
+      tryRelock();
+    }
+    function arriveFromCommute() {
+      const mode = commute.mode, dir = commute.dir;
+      if (!dir) return;
+      commute.dir = null; commute.mode = null;
+      const [h, m] = COMMUTE_TIME[mode][dir];
+      setTime(h, m);
+      if (dir === 'morning') {
+        localToOfficeDay();
+        state.office.lunchDone = false;
+        enterOffice();
+      } else {
+        arriveHome();
+      }
+    }
+    function computeCommuteLook(pos) {
+      const d = (ax, az) => Math.hypot(pos.x - ax, pos.z - az);
+      if (state.sceneId === 'street') {
+        state.lookingAtBus = commute.mode === 'marshrutka' && d(2.6, 1.2) < 2.5;
+        state.lookingAtGate = commute.dir === 'morning' && commute.mode === 'walk' && d(2.6, -27) < 2.6;
+        state.lookingAtHomeDoor = commute.dir === 'evening' && commute.mode === 'walk' && d(2.2, 32.6) < 2.4;
+      } else if (state.sceneId === 'metro') {
+        state.lookingAtTunnel = commute.dir === 'morning' ? pos.z < -10.9 : pos.z > 10.9;
+      }
+    }
+    function commuteInteract() {
+      computeCommuteLook(controls.object.position);
+      if (state.sceneId === 'street') {
+        if (state.lookingAtBus) { startRide(); return; }
+        if (state.lookingAtGate || state.lookingAtHomeDoor) { AudioSys.tick(); arriveFromCommute(); return; }
+      } else if (state.sceneId === 'metro') {
+        if (state.lookingAtTunnel) { startTunnel(); return; }
+      } else if (state.sceneId === 'marshrutka') {
+        finishRide(); return;
+      }
+    }
+    function startRide() {
+      if (commute.mode !== 'marshrutka') return;
+      if (!busScene) createBusInterior();
+      AudioSys.engineStart();
+      setScene('marshrutka');
+      teleport(0, 0.35, 0);
+      setLocation('Маршрутка №61 · в пути');
+      state.rideT = 0;
+      updateInteractPrompt();
+      tryRelock();
+    }
+    function finishRide() {
+      if (state.sceneId !== 'marshrutka') return;
+      AudioSys.engineStop();
+      fadeTo(650, () => arriveFromCommute());
+    }
+    function startTunnel() {
+      AudioSys.trainRumble();
+      const fade = document.getElementById('fade');
+      fade.classList.add('active');
+      setLocation('Метро · перегон');
+      setTimeout(() => {
+        arriveFromCommute();
+        setTimeout(() => fade.classList.remove('active'), 150);
+      }, 6100);
+    }
+    function arriveHome() {
+      setScene('apartment');
+      teleport(0.3, 2.4, 0);
+      setLocation('Квартира');
+      tryRelock();
+      showDialogue('Ты дома.\n\nМатрас. Коробки. Тишина, которая здесь честнее, чем там — там она тоже есть, просто с кондиционерами.\n\nНужно поспать.', [
+        { text: 'Лечь', action: () => { hideDialogue(); saveGame(); } }
+      ]);
+      saveGame();
     }
 
     // ---------- Выход из квартиры (дверь) ----------
@@ -2053,6 +2503,9 @@
     }
 
     // ---------- Офис: вход ----------
+    function tryRelock() {
+      try { if (!document.pointerLockElement && state.phase !== 'title') controls.lock(); } catch (e) {}
+    }
     function enterOffice() {
       if (!officeScene) createOffice();
       setScene('office');
@@ -2062,6 +2515,7 @@
       state.atComputer = false;
       officeArriveBeat();
       saveGame();
+      tryRelock();
     }
     function officeArriveBeat() {
       const d = state.office.dayIdx;
@@ -3143,6 +3597,7 @@
     // ===================== AUDIO (procedural Web Audio) =====================
     const AudioSys = (() => {
       let ctx = null, master = null, ambGain = null;
+      let engineOsc = null, engineGain = null, engineLfo = null;
       let volume = 0.35;
       function ensure() {
         if (ctx) return ctx;
@@ -3196,6 +3651,54 @@
       }
       const t0 = () => ctx.currentTime;
       const api = {
+        engineStart() {
+          const c = ensure(); if (!c) return;
+          if (engineOsc) return;
+          engineOsc = c.createOscillator(); engineOsc.type = 'sawtooth'; engineOsc.frequency.value = 54;
+          const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 215;
+          engineGain = c.createGain(); engineGain.gain.value = 0.0001;
+          engineGain.gain.setTargetAtTime(0.24, t0(), 0.7);
+          engineOsc.connect(lp); lp.connect(engineGain); engineGain.connect(master);
+          engineLfo = c.createOscillator(); engineLfo.type = 'sine'; engineLfo.frequency.value = 11;
+          const lfoGain = c.createGain(); lfoGain.gain.value = 0.06;
+          engineLfo.connect(lfoGain); lfoGain.connect(engineGain.gain);
+          engineOsc.start(); engineLfo.start();
+        },
+        engineStop() {
+          if (!engineOsc) return;
+          const o = engineOsc, l = engineLfo, g = engineGain;
+          engineOsc = engineLfo = engineGain = null;
+          g.gain.setTargetAtTime(0.0001, t0(), 0.3);
+          setTimeout(() => { try { o.stop(); l.stop(); } catch (e) {} }, 1400);
+        },
+        trainRumble() {
+          play((c, out) => {
+            const dur = 6.2;
+            const src = c.createBufferSource(); src.buffer = noiseBuffer(c, dur);
+            const bp = c.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 2.2;
+            bp.frequency.setValueAtTime(130, t0());
+            bp.frequency.linearRampToValueAtTime(330, t0() + dur * 0.35);
+            bp.frequency.exponentialRampToValueAtTime(85, t0() + dur);
+            const g = c.createGain();
+            g.gain.setValueAtTime(0.0001, t0());
+            g.gain.exponentialRampToValueAtTime(0.5, t0() + 0.5);
+            g.gain.exponentialRampToValueAtTime(0.0001, t0() + dur);
+            src.connect(bp); bp.connect(g); g.connect(out);
+            src.start(t0()); src.stop(t0() + dur);
+            const o = c.createOscillator(); o.type = 'sine'; o.frequency.setValueAtTime(43, t0());
+            const og = c.createGain(); og.gain.setValueAtTime(0.3, t0());
+            og.gain.exponentialRampToValueAtTime(0.0001, t0() + dur);
+            o.connect(og); og.connect(out); o.start(t0()); o.stop(t0() + dur);
+            [1.1, 2.5, 4.0].forEach(at => {
+              const w = c.createOscillator(); w.type = 'square'; w.frequency.value = 860;
+              const wg = c.createGain();
+              wg.gain.setValueAtTime(0.0001, t0() + at);
+              wg.gain.exponentialRampToValueAtTime(0.06, t0() + at + 0.02);
+              wg.gain.exponentialRampToValueAtTime(0.0001, t0() + at + 0.2);
+              w.connect(wg); wg.connect(out); w.start(t0() + at); w.stop(t0() + at + 0.22);
+            });
+          });
+        },
         unlock, setVolume,
         footstep(alt) {
           play((c, out) => {
@@ -3737,9 +4240,9 @@ Northbridge Systems.
     function doSleep() {
       AudioSys.snore();
       fadeAction(1200, () => {
-        // Sleep until ~8:00 next day if late, else +6h
-        if (state.hour >= 20 || state.hour < 6) {
-          if (state.hour >= 20) state.day += 1;
+        // Sleep until ~8:00 next day if evening/night, else +6h
+        if (state.hour >= 17 || state.hour < 6) {
+          if (state.hour >= 17) state.day += 1;
           state.hour = 8;
           state.minute = 10 + Math.floor(Math.random() * 20);
         } else {
@@ -3760,6 +4263,25 @@ Northbridge Systems.
     function updateInteractPrompt() {
       const prompt = document.getElementById('interact-prompt');
       if (state.atComputer) { prompt.style.display = 'none'; return; }
+      if (state.sceneId === 'street') {
+        if (state.lookingAtBus) prompt.textContent = 'E — сесть в маршрутку';
+        else if (state.lookingAtGate) prompt.textContent = 'E — пройти через проходную';
+        else if (state.lookingAtHomeDoor) prompt.textContent = 'E — войти в подъезд';
+        else { prompt.style.display = 'none'; return; }
+        prompt.style.display = 'block';
+        return;
+      }
+      if (state.sceneId === 'metro') {
+        if (state.lookingAtTunnel) prompt.textContent = 'E — сесть в поезд';
+        else { prompt.style.display = 'none'; return; }
+        prompt.style.display = 'block';
+        return;
+      }
+      if (state.sceneId === 'marshrutka') {
+        prompt.textContent = 'E — выйти пораньше';
+        prompt.style.display = 'block';
+        return;
+      }
       if (state.sceneId === 'office') {
         if (state.lookingAtDesk) prompt.textContent = 'E — рабочие тикеты';
         else if (state.lookingAtExit) prompt.textContent = 'E — уйти домой';
@@ -3808,6 +4330,8 @@ Northbridge Systems.
     function exitComputer() {
       AudioSys.macClose();
       state.atComputer = false;
+      const h = document.getElementById('relock-hint');
+      if (h && state.phase !== 'title') h.style.display = 'block';
       document.getElementById('computer-screen').classList.remove('active');
       document.getElementById('bottom-hint').style.opacity = '0.85';
       // Re-lock after short delay if still in apartment
@@ -3844,6 +4368,7 @@ Northbridge Systems.
         case 'KeyE':
           if (state.atComputer) break;
           if (state.sceneId === 'office') { officeInteract(); break; }
+          if (state.sceneId === 'street' || state.sceneId === 'metro' || state.sceneId === 'marshrutka') { commuteInteract(); break; }
           if (state.sceneId !== 'office') computeApartmentLook(controls.object.position);
           if (state.lookingAtDoor) { leaveApartment(); break; }
           if (state.lookingAtSwitch) toggleLights();
@@ -3871,6 +4396,17 @@ Northbridge Systems.
       if (state.phase !== 'title' && !state.atComputer) {
         controls.lock();
       }
+    });
+
+    // Relock hint: показать, когда игра ждёт клика для захвата мыши
+    const relockHint = document.getElementById('relock-hint');
+    function anyOverlayOpen() {
+      return document.getElementById('choice-overlay').classList.contains('open')
+        || document.getElementById('ticket-overlay').classList.contains('open');
+    }
+    controls.addEventListener('lock', () => { relockHint.style.display = 'none'; });
+    controls.addEventListener('unlock', () => {
+      if (state.phase !== 'title' && !state.atComputer && !anyOverlayOpen()) relockHint.style.display = 'block';
     });
 
     document.getElementById('exit-pc').addEventListener('click', exitComputer);
@@ -3931,7 +4467,15 @@ Northbridge Systems.
       requestAnimationFrame(animate);
       const delta = Math.min(clock.getDelta(), 0.1);
 
-      if (controls.isLocked && !state.atComputer) {
+      if (state.sceneId === 'marshrutka') {
+        state.rideT = (state.rideT || 0) + delta;
+        if (busScene && busScene.userData.streak) busScene.userData.streak.offset.x -= delta * 0.55;
+        if (state.rideT > 11.5) finishRide();
+      } else if (state.sceneId === 'street') {
+        updateSnow(delta);
+      }
+
+      if (controls.isLocked && !state.atComputer && state.sceneId !== 'marshrutka') {
         velocity.x -= velocity.x * 8.0 * delta;
         velocity.z -= velocity.z * 8.0 * delta;
 
@@ -3963,6 +4507,12 @@ Northbridge Systems.
         pos.y = 1.55;
         const B = state.sceneId === 'office'
           ? { xMin: -7.4, xMax: 7.4, zMin: -4.4, zMax: 4.4 }
+          : state.sceneId === 'street'
+          ? { xMin: -6.6, xMax: 6.6, zMin: -27.2, zMax: 32.2 }
+          : state.sceneId === 'metro'
+          ? { xMin: -2.25, xMax: 2.25, zMin: -11.3, zMax: 11.3 }
+          : state.sceneId === 'marshrutka'
+          ? { xMin: 0.39, xMax: 0.41, zMin: 0.35, zMax: 0.36 }
           : { xMin: -3.2, xMax: 3.2, zMin: -2.9, zMax: 2.9 };
         pos.x = Math.max(B.xMin, Math.min(B.xMax, pos.x));
         pos.z = Math.max(B.zMin, Math.min(B.zMax, pos.z));
@@ -4006,11 +4556,9 @@ Northbridge Systems.
           const dx = pos.x - ax, dz = pos.z - az;
           return Math.sqrt(dx * dx + dz * dz);
         };
-        if (state.sceneId === 'office') {
-          computeOfficeLook(pos);
-        } else {
-          computeApartmentLook(pos);
-        }
+        if (state.sceneId === 'office') computeOfficeLook(pos);
+        else if (state.sceneId === 'street' || state.sceneId === 'metro') computeCommuteLook(pos);
+        else computeApartmentLook(pos);
         updateInteractPrompt();
       }
 
@@ -4019,6 +4567,7 @@ Northbridge Systems.
         state.screenMesh.material.color.setHex(state.lookingAtPC ? 0x243050 : 0x1a2030);
       }
 
+      camera.updateMatrixWorld();
       renderer.render(activeScene(), camera);
     }
     animate();
