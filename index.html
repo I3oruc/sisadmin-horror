@@ -1596,6 +1596,7 @@
             e.stopPropagation();
             const app = win.dataset.app;
             const act = btn.dataset.tl;
+            AudioSys.tick();
             if (act === 'close') closeApp(app);
             else if (act === 'min') minimizeApp(app);
             else if (act === 'zoom') zoomApp(app);
@@ -1633,7 +1634,7 @@
         b.innerHTML = DOCK_ICONS[app] +
           (badge ? '<span class="dock-badge" id="dock-badge-mail" style="display:none">0</span>' : '') +
           '<span class="dock-dot"></span><span class="dock-tip">' + label + '</span>';
-        b.addEventListener('click', () => dockActivate(app));
+        b.addEventListener('click', () => { AudioSys.tick(); dockActivate(app); });
         dock.appendChild(b);
       });
       const sep = document.createElement('div');
@@ -1729,6 +1730,10 @@
       macState.dnd = !macState.dnd;
       document.getElementById('cc-dnd').classList.toggle('on', macState.dnd);
       document.getElementById('cc-dnd-state').textContent = macState.dnd ? 'Включён — тишина' : 'Выключен';
+    });
+    document.getElementById('cc-volume').addEventListener('input', (e) => {
+      const v = Number(e.target.value) / 100;
+      AudioSys.setVolume(Math.pow(v, 2) * 0.9);
     });
     document.getElementById('cc-brightness').addEventListener('input', (e) => {
       const v = Number(e.target.value);
@@ -1879,10 +1884,10 @@
     function setFinderStatus(text) { document.getElementById('finder-status').textContent = text; }
     function handleFinderOpen(row) {
       if (row.t === 'dir' && row.to) { renderFinder(row.to); return; }
-      if (row.t === 'locked') { setFinderStatus('Отказано в доступе — нужен пароль администратора'); return; }
+      if (row.t === 'locked') { AudioSys.denied(); setFinderStatus('Отказано в доступе — нужен пароль администратора'); return; }
       if (row.t === 'readme') { openReadme(); return; }
       if (row.t === 'html') { setFinderStatus('index.html — откроется сам. Двойной клик не нужен.'); return; }
-      if (row.t === 'suspicious') { setFinderStatus('Предпросмотр недоступен: файл повреждён… или так кажется'); return; }
+      if (row.t === 'suspicious') { AudioSys.denied(); setFinderStatus('Предпросмотр недоступен: файл повреждён… или так кажется'); return; }
       if (row.t === 'app') { setFinderStatus(row.n + ' — уже заботливо открыто в Dock’е'); return; }
       setFinderStatus(`«${row.n}» — предпросмотр недоступен`);
     }
@@ -2001,6 +2006,7 @@
     termInput.addEventListener('keydown', (e) => {
       e.stopPropagation();
       if (e.key === 'Enter') {
+        AudioSys.tick();
         const v = termInput.value;
         termInput.value = '';
         processCommand(v);
@@ -2046,6 +2052,7 @@
       grid.addEventListener('click', (e) => {
         const key = e.target.dataset.key;
         if (key === undefined) return;
+        AudioSys.tick();
         if (/[0-9]/.test(key)) {
           entry = fresh || entry === '0' ? key : (entry.length < 9 ? entry + key : entry);
           fresh = false;
@@ -2094,6 +2101,244 @@
       const side = document.getElementById('mail-side-count');
       if (side) side.textContent = String(unread);
     }
+
+    // ===================== AUDIO (procedural Web Audio) =====================
+    const AudioSys = (() => {
+      let ctx = null, master = null, ambGain = null;
+      let volume = 0.35;
+      function ensure() {
+        if (ctx) return ctx;
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        ctx = new AC();
+        master = ctx.createGain();
+        master.gain.value = volume;
+        master.connect(ctx.destination);
+        startRoomTone();
+        return ctx;
+      }
+      function unlock() { const c = ensure(); if (c && c.state === 'suspended') c.resume(); }
+      function setVolume(v) { volume = v; if (master) master.gain.setTargetAtTime(v, ctx.currentTime, 0.05); }
+      function noiseBuffer(c, seconds = 1) {
+        const len = Math.floor(c.sampleRate * seconds);
+        const buf = c.createBuffer(1, len, c.sampleRate);
+        const d = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+        return buf;
+      }
+      function startRoomTone() {
+        // Ultra-quiet room tone: brown-ish noise + 50Hz hum
+        const c = ctx;
+        const len = c.sampleRate * 2;
+        const buf = c.createBuffer(1, len, c.sampleRate);
+        const d = buf.getChannelData(0);
+        let last = 0;
+        for (let i = 0; i < len; i++) { const w = Math.random() * 2 - 1; last = (last + 0.02 * w) / 1.02; d[i] = last * 3.5; }
+        const src = c.createBufferSource(); src.buffer = buf; src.loop = true;
+        const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 220;
+        ambGain = c.createGain(); ambGain.gain.value = 0.045;
+        src.connect(lp); lp.connect(ambGain); ambGain.connect(master);
+        const hum = c.createOscillator(); hum.type = 'sine'; hum.frequency.value = 50;
+        const humGain = c.createGain(); humGain.gain.value = 0.012;
+        hum.connect(humGain); humGain.connect(master);
+        src.start(); hum.start();
+      }
+      function play(fn) {
+        const c = ensure(); if (!c) return;
+        if (c.state === 'suspended') c.resume();
+        fn(c, master);
+      }
+      function stereo(node, value, out) {
+        if (ctx.createStereoPanner) {
+          const p = ctx.createStereoPanner(); p.pan.value = value;
+          node.connect(p); p.connect(out);
+        } else {
+          node.connect(out);
+        }
+      }
+      const t0 = () => ctx.currentTime;
+      const api = {
+        unlock, setVolume,
+        footstep(alt) {
+          play((c, out) => {
+            const dur = 0.09;
+            const src = c.createBufferSource(); src.buffer = noiseBuffer(c, dur + 0.02);
+            const bp = c.createBiquadFilter(); bp.type = 'bandpass';
+            bp.frequency.value = alt ? 700 + Math.random() * 150 : 480 + Math.random() * 120; bp.Q.value = 1.1;
+            const g = c.createGain();
+            g.gain.setValueAtTime(0.0001, t0());
+            g.gain.exponentialRampToValueAtTime(0.5, t0() + 0.008);
+            g.gain.exponentialRampToValueAtTime(0.001, t0() + dur);
+            const low = c.createOscillator(); low.type = 'sine'; low.frequency.setValueAtTime(82, t0()); low.frequency.exponentialRampToValueAtTime(48, t0() + dur);
+            const lg = c.createGain(); lg.gain.setValueAtTime(0.35, t0()); lg.gain.exponentialRampToValueAtTime(0.001, t0() + dur);
+            src.connect(bp); bp.connect(g);
+            stereo(g, alt ? -0.35 : 0.35, out);
+            low.connect(lg); lg.connect(out);
+            src.start(t0()); src.stop(t0() + dur);
+            low.start(t0()); low.stop(t0() + dur);
+          });
+        },
+        eatCrunch() {
+          play((c, out) => {
+            for (let i = 0; i < 3; i++) {
+              const start = t0() + 0.05 + i * 0.24;
+              const src = c.createBufferSource(); src.buffer = noiseBuffer(c, 0.12);
+              const bp = c.createBiquadFilter(); bp.type = 'bandpass';
+              bp.frequency.setValueAtTime(1500 + Math.random() * 500, start); bp.Q.value = 6;
+              const g = c.createGain();
+              g.gain.setValueAtTime(0.0001, start);
+              g.gain.exponentialRampToValueAtTime(0.65, start + 0.012);
+              g.gain.exponentialRampToValueAtTime(0.001, start + 0.11);
+              src.connect(bp); bp.connect(g); g.connect(out);
+              src.start(start); src.stop(start + 0.12);
+            }
+          });
+        },
+        fridgeDoor() {
+          play((c, out) => {
+            const o = c.createOscillator(); o.type = 'sawtooth';
+            o.frequency.setValueAtTime(95, t0()); o.frequency.exponentialRampToValueAtTime(58, t0() + 0.22);
+            const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 420;
+            const g = c.createGain(); g.gain.setValueAtTime(0.0001, t0());
+            g.gain.exponentialRampToValueAtTime(0.28, t0() + 0.02);
+            g.gain.exponentialRampToValueAtTime(0.001, t0() + 0.3);
+            o.connect(lp); lp.connect(g); g.connect(out);
+            o.start(t0()); o.stop(t0() + 0.3);
+          });
+        },
+        snore() {
+          play((c, out) => {
+            for (let i = 0; i < 2; i++) {
+              const start = t0() + 0.15 + i * 1.35;
+              [0.42, 0.5].forEach((v, j) => {
+                const o = c.createOscillator(); o.type = 'sawtooth';
+                o.frequency.setValueAtTime(j === 0 ? 82 : 55, start);
+                o.frequency.linearRampToValueAtTime(j === 0 ? 95 : 62, start + 0.35);
+                const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 300;
+                const g = c.createGain();
+                g.gain.setValueAtTime(0.0001, start);
+                g.gain.exponentialRampToValueAtTime(v * 0.35, start + 0.12);
+                g.gain.exponentialRampToValueAtTime(0.001, start + (j === 0 ? 0.42 : 0.95));
+                o.connect(lp); lp.connect(g); g.connect(out);
+                o.start(start); o.stop(start + (j === 0 ? 0.42 : 0.95) + 0.05);
+              });
+            }
+          });
+        },
+        switchClick() {
+          play((c, out) => {
+            [[1250, 0], [720, 0.045]].forEach(([f, at]) => {
+              const o = c.createOscillator(); o.type = 'square'; o.frequency.value = f;
+              const g = c.createGain(); g.gain.setValueAtTime(0.0001, t0() + at);
+              g.gain.exponentialRampToValueAtTime(0.16, t0() + at + 0.005);
+              g.gain.exponentialRampToValueAtTime(0.001, t0() + at + 0.035);
+              o.connect(g); g.connect(out); o.start(t0() + at); o.stop(t0() + at + 0.04);
+            });
+          });
+        },
+        macOpen() {
+          play((c, out) => {
+            [523.25, 783.99].forEach((f, i) => {
+              const o = c.createOscillator(); o.type = 'sine'; o.frequency.value = f;
+              const g = c.createGain(); const at = t0() + i * 0.09;
+              g.gain.setValueAtTime(0.0001, at);
+              g.gain.exponentialRampToValueAtTime(0.22, at + 0.02);
+              g.gain.exponentialRampToValueAtTime(0.001, at + 0.8);
+              o.connect(g); g.connect(out); o.start(at); o.stop(at + 0.85);
+            });
+          });
+        },
+        macClose() {
+          play((c, out) => {
+            [783.99, 523.25].forEach((f, i) => {
+              const o = c.createOscillator(); o.type = 'sine'; o.frequency.value = f;
+              const g = c.createGain(); const at = t0() + i * 0.07;
+              g.gain.setValueAtTime(0.0001, at);
+              g.gain.exponentialRampToValueAtTime(0.16, at + 0.015);
+              g.gain.exponentialRampToValueAtTime(0.001, at + 0.35);
+              o.connect(g); g.connect(out); o.start(at); o.stop(at + 0.4);
+            });
+          });
+        },
+        mailSent() {
+          play((c, out) => {
+            const src = c.createBufferSource(); src.buffer = noiseBuffer(c, 0.5);
+            const bp = c.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 8;
+            bp.frequency.setValueAtTime(320, t0()); bp.frequency.exponentialRampToValueAtTime(2600, t0() + 0.4);
+            const g = c.createGain(); g.gain.setValueAtTime(0.0001, t0());
+            g.gain.exponentialRampToValueAtTime(0.4, t0() + 0.06);
+            g.gain.exponentialRampToValueAtTime(0.001, t0() + 0.48);
+            src.connect(bp); bp.connect(g); g.connect(out); src.start(t0()); src.stop(t0() + 0.5);
+            const o = c.createOscillator(); o.type = 'sine'; o.frequency.value = 1318;
+            const g2 = c.createGain(); g2.gain.setValueAtTime(0.0001, t0() + 0.32);
+            g2.gain.exponentialRampToValueAtTime(0.18, t0() + 0.35);
+            g2.gain.exponentialRampToValueAtTime(0.001, t0() + 0.75);
+            o.connect(g2); g2.connect(out); o.start(t0() + 0.3); o.stop(t0() + 0.8);
+          });
+        },
+        mailDing() {
+          play((c, out) => {
+            [880, 1174.66].forEach((f, i) => {
+              const o = c.createOscillator(); o.type = 'sine'; o.frequency.value = f;
+              const g = c.createGain(); const at = t0() + i * 0.14;
+              g.gain.setValueAtTime(0.0001, at);
+              g.gain.exponentialRampToValueAtTime(0.22, at + 0.012);
+              g.gain.exponentialRampToValueAtTime(0.001, at + 0.9);
+              o.connect(g); g.connect(out); o.start(at); o.stop(at + 0.95);
+            });
+          });
+        },
+        rejectionThud() {
+          play((c, out) => {
+            const o = c.createOscillator(); o.type = 'sawtooth';
+            o.frequency.setValueAtTime(220, t0()); o.frequency.exponentialRampToValueAtTime(196, t0() + 0.5);
+            const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 640;
+            const g = c.createGain(); g.gain.setValueAtTime(0.0001, t0());
+            g.gain.exponentialRampToValueAtTime(0.32, t0() + 0.02);
+            g.gain.exponentialRampToValueAtTime(0.001, t0() + 0.6);
+            o.connect(lp); lp.connect(g); g.connect(out); o.start(t0()); o.stop(t0() + 0.62);
+          });
+        },
+        offerChime() {
+          play((c, out) => {
+            [[1567.98, 0, 1.6], [2093.0, 0.35, 2.2], [1174.66, 0.8, 2.6]].forEach(([f, at, dur]) => {
+              [1, 1.008].forEach(det => {
+                const o = c.createOscillator(); o.type = 'sine'; o.frequency.value = f * det;
+                const g = c.createGain(); g.gain.setValueAtTime(0.0001, t0() + at);
+                g.gain.exponentialRampToValueAtTime(0.12, t0() + at + 0.02);
+                g.gain.exponentialRampToValueAtTime(0.001, t0() + at + dur);
+                o.connect(g); g.connect(out); o.start(t0() + at); o.stop(t0() + at + dur + 0.05);
+              });
+            });
+          });
+        },
+        tick() {
+          play((c, out) => {
+            const o = c.createOscillator(); o.type = 'square'; o.frequency.value = 1900;
+            const g = c.createGain(); g.gain.setValueAtTime(0.0001, t0());
+            g.gain.exponentialRampToValueAtTime(0.05, t0() + 0.004);
+            g.gain.exponentialRampToValueAtTime(0.001, t0() + 0.03);
+            o.connect(g); g.connect(out); o.start(t0()); o.stop(t0() + 0.035);
+          });
+        },
+        denied() {
+          play((c, out) => {
+            [140, 110].forEach((f, i) => {
+              const o = c.createOscillator(); o.type = 'square'; o.frequency.value = f;
+              const g = c.createGain(); const at = t0() + i * 0.09;
+              g.gain.setValueAtTime(0.0001, at);
+              g.gain.exponentialRampToValueAtTime(0.08, at + 0.008);
+              g.gain.exponentialRampToValueAtTime(0.001, at + 0.08);
+              o.connect(g); g.connect(out); o.start(at); o.stop(at + 0.085);
+            });
+          });
+        }
+      };
+      return api;
+    })();
+    ['keydown', 'pointerdown'].forEach(evt => {
+      document.addEventListener(evt, () => AudioSys.unlock(), { once: true, capture: true });
+    });
 
     // ===================== UI FUNCTIONS =====================
     function updateTimeDisplay() {
@@ -2171,6 +2416,7 @@
       note.className = 'jd-applied-note';
       note.textContent = 'Отклик отправлен · 18 декабря. Ожидайте ответ на почту.';
       btn.parentElement.appendChild(note);
+      AudioSys.mailSent();
       showDialogue(`Отклик на «${job.title}» в ${job.company} отправлен.\n\nСопроводительное письмо прикреплено.\nОжидание ответа...`, [
         { text: 'Продолжить', action: () => {
           hideDialogue();
@@ -2182,6 +2428,8 @@
 
 
     function addRejectionMail(job) {
+      AudioSys.mailDing();
+      setTimeout(() => AudioSys.rejectionThud(), 420);
       state.rejections++;
       const tpl = rejectionTemplates[Math.floor(Math.random() * rejectionTemplates.length)];
       const mail = {
@@ -2252,6 +2500,7 @@
 
     function triggerMysteriousOffer() {
       state.hasOffer = true;
+      AudioSys.offerChime();
       const mail = {
         id: state.mails.length,
         from: 'HR@northbridge-systems.ru',
@@ -2274,6 +2523,7 @@
     }
 
     function acceptOffer() {
+      AudioSys.offerChime();
       showDialogue('Ты принимаешь предложение.\n\nОтвет отправлен.\n\nЧерез несколько минут приходит короткое подтверждение: «Ждём вас 23 декабря в 10:00. Адрес и пропуск будут высланы отдельно.»\n\nТы пытаешься найти компанию в интернете.\n\nНичего.\nНи сайта, ни упоминаний, ни ИНН.\nТолько это письмо.', [
         { text: 'Закрыть компьютер', action: () => {
           hideDialogue();
@@ -2383,6 +2633,7 @@ Northbridge Systems.
     }
 
     function toggleLights() {
+      AudioSys.switchClick();
       state.lightsOn = !state.lightsOn;
       if (state.roomLight) {
         state.roomLight.intensity = state.lightsOn ? 2.2 : 0.0;
@@ -2423,9 +2674,12 @@ Northbridge Systems.
 
     function doEat() {
       if (state.foodLeft <= 0) {
+        AudioSys.denied();
         showDialogue('Холодильник пуст.\nТолько банка маринованных огурцов 2019 года.\nТы закрываешь дверцу.');
         return;
       }
+      AudioSys.fridgeDoor();
+      setTimeout(() => AudioSys.eatCrunch(), 260);
       state.foodLeft -= 1;
       state.hunger = Math.max(0, state.hunger - 35);
       state.energy = Math.min(100, state.energy + 5);
@@ -2437,6 +2691,7 @@ Northbridge Systems.
     }
 
     function doNap() {
+      AudioSys.snore();
       fadeAction(800, () => {
         advanceTime(1);
         state.energy = Math.min(100, state.energy + 15);
@@ -2460,6 +2715,7 @@ Northbridge Systems.
     }
 
     function doSleep() {
+      AudioSys.snore();
       fadeAction(1200, () => {
         // Sleep until ~8:00 next day if late, else +6h
         if (state.hour >= 20 || state.hour < 6) {
@@ -2498,6 +2754,7 @@ Northbridge Systems.
     // Computer enter/exit
     function enterComputer() {
       if (state.atComputer) return;
+      AudioSys.macOpen();
       state.atComputer = true;
       controls.unlock();
       document.getElementById('computer-screen').classList.add('active');
@@ -2506,6 +2763,7 @@ Northbridge Systems.
       openApp('job');
     }
     function exitComputer() {
+      AudioSys.macClose();
       state.atComputer = false;
       document.getElementById('computer-screen').classList.remove('active');
       document.getElementById('bottom-hint').style.opacity = '0.85';
@@ -2574,6 +2832,7 @@ Northbridge Systems.
 
     // ===================== START =====================
     document.getElementById('start-btn').addEventListener('click', () => {
+      AudioSys.unlock();
       const title = document.getElementById('title-screen');
       title.style.opacity = '0';
       setTimeout(() => {
@@ -2603,6 +2862,17 @@ Northbridge Systems.
 
         if (move.forward || move.back) velocity.z -= direction.z * 28.0 * delta;
         if (move.left || move.right) velocity.x -= direction.x * 28.0 * delta;
+
+        // Footsteps
+        const spd = Math.hypot(velocity.x, velocity.z);
+        if (spd > 0.6) {
+          state.stepTimer = (state.stepTimer || 0) + delta * spd;
+          if (state.stepTimer > 1.7) {
+            state.stepTimer = 0;
+            state.stepAlt = !state.stepAlt;
+            AudioSys.footstep(state.stepAlt);
+          }
+        }
 
         const pos = controls.object.position;
         const prevX = pos.x, prevZ = pos.z;
