@@ -34,7 +34,8 @@
     }
 
     /* ================= Windows 11 Desktop (in-game PC) ================= */
-    #computer-screen {
+    /* ================= Windows 11 Desktop (in-game PC) ================= */
+#computer-screen.pc-win {
       position: absolute; inset: 0; z-index: 100;
       display: none; flex-direction: column; overflow: hidden;
       font-family: 'Segoe UI', 'Segoe UI Variable', system-ui, sans-serif;
@@ -73,7 +74,7 @@
       --dim: 0;
       background: #000;
     }
-    #computer-screen.theme-light {
+#computer-screen.pc-win.theme-light {
       --tb-bg: rgba(243,243,243,0.82);
       --tb-text: #1b1b1b;
       --tb-hover: rgba(0,0,0,0.055);
@@ -105,10 +106,10 @@
       --start-bg: rgba(249,249,249,0.94);
       --icon-label: #ffffff;
     }
-    #computer-screen.active { display: flex; }
+#computer-screen.pc-win.active { display: flex; }
 
     /* ---------- Desktop ---------- */
-    #mdesk {
+#computer-screen.pc-win #mdesk {
       position: relative; flex: 1; overflow: hidden;
       background:
         radial-gradient(1200px 700px at 78% 22%, rgba(84, 60, 220, 0.55), transparent 60%),
@@ -116,221 +117,221 @@
         radial-gradient(700px 500px at 55% 95%, rgba(0, 188, 242, 0.30), transparent 60%),
         linear-gradient(160deg, #070b1a 0%, #101a3a 55%, #060a18 100%);
     }
-    #computer-screen.theme-light #mdesk {
+#computer-screen.pc-win.theme-light #mdesk {
       background:
         radial-gradient(1100px 700px at 75% 20%, rgba(132, 165, 255, 0.65), transparent 62%),
         radial-gradient(900px 640px at 20% 80%, rgba(90, 190, 255, 0.55), transparent 58%),
         linear-gradient(160deg, #c9d9ef 0%, #a8c3e4 55%, #8fb2dc 100%);
     }
-    .desk-icon {
+#computer-screen.pc-win .desk-icon {
       position: absolute; right: 20px; width: 96px; padding: 8px 4px;
       display: flex; flex-direction: column; align-items: center; gap: 5px;
       border-radius: 6px; cursor: pointer; border: 1px solid transparent; background: transparent;
     }
-    .desk-icon .di-label {
+#computer-screen.pc-win .desk-icon .di-label {
       font-size: 11px; line-height: 1.3; text-align: center; color: var(--icon-label);
       text-shadow: 0 1px 2px rgba(0,0,0,0.9), 0 0 6px rgba(0,0,0,0.6);
       max-width: 96px; overflow: hidden; text-overflow: ellipsis; display: -webkit-box;
       -webkit-line-clamp: 2; -webkit-box-orient: vertical; padding: 1px 4px; border-radius: 3px;
     }
-    .desk-icon:hover { background: rgba(255,255,255,0.14); border-color: rgba(255,255,255,0.18); }
-    .desk-icon.selected { background: rgba(0,103,192,0.32); border-color: rgba(76,194,255,0.5); }
+#computer-screen.pc-win .desk-icon:hover { background: rgba(255,255,255,0.14); border-color: rgba(255,255,255,0.18); }
+#computer-screen.pc-win .desk-icon.selected { background: rgba(0,103,192,0.32); border-color: rgba(76,194,255,0.5); }
 
     /* ---------- Windows (Win11) ---------- */
-    .mwin {
+#computer-screen.pc-win .mwin {
       position: absolute; display: none; flex-direction: column; overflow: hidden;
       background: var(--win-body); border-radius: 8px; border: 1px solid var(--win-border);
       backdrop-filter: blur(30px) saturate(1.15); -webkit-backdrop-filter: blur(30px) saturate(1.15);
       box-shadow: var(--win-shadow); min-width: 320px; min-height: 240px;
       transition: box-shadow 0.15s;
     }
-    .mwin.show { display: flex; }
-    .mwin.max { border-radius: 0; }
-    .mwin:not(.focused) { box-shadow: var(--win-idle-shadow); }
-    .mwin-bar {
+#computer-screen.pc-win .mwin.show { display: flex; }
+#computer-screen.pc-win .mwin.max { border-radius: 0; }
+#computer-screen.pc-win .mwin:not(.focused) { box-shadow: var(--win-idle-shadow); }
+#computer-screen.pc-win .mwin-bar {
       flex: 0 0 42px; display: flex; align-items: center; justify-content: space-between;
       padding-left: 10px; position: relative; cursor: grab; touch-action: none;
       border-bottom: 1px solid var(--win-border);
     }
-    .mwin-bar:active { cursor: grabbing; }
-    .win-app { display: flex; align-items: center; gap: 8px; min-width: 0; pointer-events: none; }
-    .win-app svg { flex: 0 0 16px; }
-    .win-caption {
+#computer-screen.pc-win .mwin-bar:active { cursor: grabbing; }
+#computer-screen.pc-win .win-app { display: flex; align-items: center; gap: 8px; min-width: 0; pointer-events: none; }
+#computer-screen.pc-win .win-app svg { flex: 0 0 16px; }
+#computer-screen.pc-win .win-caption {
       font-size: 12px; color: var(--win-text); opacity: 0.92;
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
-    .win-controls { display: flex; align-self: stretch; z-index: 2; }
-    .wc {
+#computer-screen.pc-win .win-controls { display: flex; align-self: stretch; z-index: 2; }
+#computer-screen.pc-win .wc {
       width: 46px; align-self: stretch; border: none; background: transparent; color: var(--win-text);
       display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0;
     }
-    .wc svg { width: 12px; height: 12px; }
-    .wc:hover { background: var(--tb-hover); }
-    .wc-close:hover { background: #e81123; color: #fff; }
-    .mwin-body { flex: 1; overflow: hidden; display: flex; flex-direction: column; color: var(--win-text); min-height: 0; }
+#computer-screen.pc-win .wc svg { width: 12px; height: 12px; }
+#computer-screen.pc-win .wc:hover { background: var(--tb-hover); }
+#computer-screen.pc-win .wc-close:hover { background: #e81123; color: #fff; }
+#computer-screen.pc-win .mwin-body { flex: 1; overflow: hidden; display: flex; flex-direction: column; color: var(--win-text); min-height: 0; }
 
     /* ---------- Проводник ---------- */
-    #win-finder { width: min(760px, 94%); height: min(480px, calc(100% - 60px)); left: 4%; top: 5%; }
-    .finder-wrap { flex: 1; display: flex; min-height: 0; }
-    .finder-side {
+#computer-screen.pc-win #win-finder { width: min(760px, 94%); height: min(480px, calc(100% - 60px)); left: 4%; top: 5%; }
+#computer-screen.pc-win .finder-wrap { flex: 1; display: flex; min-height: 0; }
+#computer-screen.pc-win .finder-side {
       width: 186px; flex: 0 0 186px; padding: 10px 8px; overflow-y: auto;
       background: var(--sidebar-bg); border-right: 1px solid var(--win-border);
       font-size: 12px;
     }
-    .fs-title { font-size: 11px; font-weight: 600; opacity: 0.55; margin: 10px 10px 5px; }
-    .fs-item {
+#computer-screen.pc-win .fs-title { font-size: 11px; font-weight: 600; opacity: 0.55; margin: 10px 10px 5px; }
+#computer-screen.pc-win .fs-item {
       display: flex; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 5px;
       cursor: default; color: var(--win-text);
     }
-    .fs-item:hover { background: var(--sidebar-item); }
-    .fs-item.active { background: var(--sel); }
-    .fs-item svg { flex: 0 0 16px; }
-    .finder-main { flex: 1; display: flex; flex-direction: column; min-width: 0; background: transparent; }
-    .finder-list { flex: 1; overflow-y: auto; padding: 6px 8px; }
-    .finder-head, .finder-row {
+#computer-screen.pc-win .fs-item:hover { background: var(--sidebar-item); }
+#computer-screen.pc-win .fs-item.active { background: var(--sel); }
+#computer-screen.pc-win .fs-item svg { flex: 0 0 16px; }
+#computer-screen.pc-win .finder-main { flex: 1; display: flex; flex-direction: column; min-width: 0; background: transparent; }
+#computer-screen.pc-win .finder-list { flex: 1; overflow-y: auto; padding: 6px 8px; }
+#computer-screen.pc-win .finder-head, #computer-screen.pc-win .finder-row {
       display: grid; grid-template-columns: 1fr 90px 130px; gap: 10px; align-items: center;
       padding: 4px 10px; font-size: 12px;
     }
-    .finder-head { opacity: 0.55; font-size: 11px; border-bottom: 1px solid var(--win-border); }
-    .finder-row { border-radius: 4px; cursor: default; }
-    .finder-row:hover { background: var(--row-hover); }
-    .finder-row.selected { background: var(--sel); }
-    .finder-row .fname { display: flex; align-items: center; gap: 8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .finder-status {
+#computer-screen.pc-win .finder-head { opacity: 0.55; font-size: 11px; border-bottom: 1px solid var(--win-border); }
+#computer-screen.pc-win .finder-row { border-radius: 4px; cursor: default; }
+#computer-screen.pc-win .finder-row:hover { background: var(--row-hover); }
+#computer-screen.pc-win .finder-row.selected { background: var(--sel); }
+#computer-screen.pc-win .finder-row .fname { display: flex; align-items: center; gap: 8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#computer-screen.pc-win .finder-status {
       flex: 0 0 26px; display: flex; align-items: center; padding: 0 14px; gap: 8px;
       font-size: 11px; opacity: 0.65; border-top: 1px solid var(--win-border);
     }
 
     /* ---------- hh.ru (Edge) ---------- */
-    #win-job { width: min(800px, 95%); height: min(560px, calc(100% - 60px)); left: 6%; top: 4%; }
-    .safari-toolbar {
+#computer-screen.pc-win #win-job { width: min(800px, 95%); height: min(560px, calc(100% - 60px)); left: 6%; top: 4%; }
+#computer-screen.pc-win .safari-toolbar {
       flex: 0 0 46px; display: flex; align-items: center; gap: 10px; padding: 0 12px;
       border-bottom: 1px solid var(--win-border); background: var(--sidebar-bg);
     }
-    .safari-nav { display: flex; gap: 6px; }
-    .safari-nav button {
+#computer-screen.pc-win .safari-nav { display: flex; gap: 6px; }
+#computer-screen.pc-win .safari-nav button {
       width: 28px; height: 28px; border-radius: 5px; border: none; background: transparent;
       color: var(--win-text); opacity: 0.8; cursor: default; font-size: 16px;
     }
-    .safari-nav button:hover { background: var(--row-hover); }
-    .safari-url {
+#computer-screen.pc-win .safari-nav button:hover { background: var(--row-hover); }
+#computer-screen.pc-win .safari-url {
       flex: 1; height: 30px; border-radius: 15px; background: var(--field-bg);
       border: 1px solid var(--field-border); display: flex; align-items: center; justify-content: center;
       gap: 7px; font-size: 12.5px; color: var(--win-text);
     }
-    .safari-url .lock { font-size: 10px; opacity: 0.6; }
-    .job-body { flex: 1; min-height: 0; display: flex; flex-direction: column; }
-    .job-toolbar {
+#computer-screen.pc-win .safari-url .lock { font-size: 10px; opacity: 0.6; }
+#computer-screen.pc-win .job-body { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+#computer-screen.pc-win .job-toolbar {
       padding: 10px 14px; border-bottom: 1px solid var(--win-border);
       display: flex; gap: 10px; align-items: center;
     }
-    .job-toolbar input {
+#computer-screen.pc-win .job-toolbar input {
       flex: 1; background: var(--field-bg); border: 1px solid var(--field-border);
       color: var(--win-text); padding: 8px 12px; border-radius: 5px; font-size: 13px; outline: none;
       font-family: inherit;
     }
-    .job-toolbar input:focus { border-color: var(--accent); border-bottom: 2px solid var(--accent); }
-    .job-toolbar button {
+#computer-screen.pc-win .job-toolbar input:focus { border-color: var(--accent); border-bottom: 2px solid var(--accent); }
+#computer-screen.pc-win .job-toolbar button {
       background: var(--accent-solid); color: #fff; border: none; padding: 9px 20px;
       border-radius: 5px; cursor: pointer; font-size: 13px; font-weight: 600; font-family: inherit;
     }
-    .job-list { flex: 1; overflow-y: auto; }
-    .job-item { padding: 12px 18px; border-bottom: 1px solid var(--win-border); cursor: pointer; }
-    .job-item:hover { background: var(--row-hover); }
-    .job-item .title { font-size: 14px; font-weight: 600; margin-bottom: 3px; color: var(--win-text); }
-    .job-item .meta { font-size: 11.5px; opacity: 0.6; }
-    .job-item .salary { color: #6ccb5f; font-size: 12.5px; margin-top: 4px; }
-    #computer-screen.theme-light .job-item .salary { color: #107c10; }
+#computer-screen.pc-win .job-list { flex: 1; overflow-y: auto; }
+#computer-screen.pc-win .job-item { padding: 12px 18px; border-bottom: 1px solid var(--win-border); cursor: pointer; }
+#computer-screen.pc-win .job-item:hover { background: var(--row-hover); }
+#computer-screen.pc-win .job-item .title { font-size: 14px; font-weight: 600; margin-bottom: 3px; color: var(--win-text); }
+#computer-screen.pc-win .job-item .meta { font-size: 11.5px; opacity: 0.6; }
+#computer-screen.pc-win .job-item .salary { color: #6ccb5f; font-size: 12.5px; margin-top: 4px; }
+#computer-screen.pc-win.theme-light .job-item .salary { color: #107c10; }
 
     /* ---------- Почта ---------- */
-    #win-mail { width: min(820px, 95%); height: min(560px, calc(100% - 60px)); left: 9%; top: 6%; }
-    .mail-wrap { flex: 1; display: flex; min-height: 0; }
-    .mail-side {
+#computer-screen.pc-win #win-mail { width: min(820px, 95%); height: min(560px, calc(100% - 60px)); left: 9%; top: 6%; }
+#computer-screen.pc-win .mail-wrap { flex: 1; display: flex; min-height: 0; }
+#computer-screen.pc-win .mail-side {
       width: 178px; flex: 0 0 178px; padding: 10px 8px; background: var(--sidebar-bg);
       border-right: 1px solid var(--win-border); font-size: 12px; overflow-y: auto;
     }
-    .mail-main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
-    .mail-list { flex: 1; overflow-y: auto; }
-    .mail-item {
+#computer-screen.pc-win .mail-main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+#computer-screen.pc-win .mail-list { flex: 1; overflow-y: auto; }
+#computer-screen.pc-win .mail-item {
       padding: 10px 16px; border-bottom: 1px solid var(--win-border);
       cursor: pointer; display: flex; gap: 12px; align-items: flex-start;
     }
-    .mail-item:hover { background: var(--row-hover); }
-    .mail-item.unread .subject { font-weight: 700; }
-    .mail-item .from { width: 128px; font-size: 12px; opacity: 0.85; flex-shrink: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .mail-item .subject { flex: 1; font-size: 12px; color: var(--win-text); }
-    .mail-item .date { font-size: 11px; opacity: 0.5; }
-    .mail-content { display: none; padding: 18px 22px; flex-direction: column; height: 100%; min-height: 0; }
-    .mail-content.active { display: flex; }
-    .mail-body { flex: 1; overflow-y: auto; white-space: pre-wrap; line-height: 1.6; font-size: 13px; opacity: 0.92; }
-    .mail-actions { margin-top: 14px; display: flex; gap: 10px; }
-    .mail-actions button { padding: 8px 20px; border-radius: 5px; border: 1px solid transparent; cursor: pointer; font-size: 13px; font-family: inherit; }
-    .btn-primary { background: var(--accent-solid); color: #fff; }
-    .btn-secondary { background: var(--field-bg); color: var(--win-text); border-color: var(--field-border); }
-    .unread-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent-solid); flex: 0 0 8px; margin-top: 5px; visibility: hidden; }
-    .mail-item.unread .unread-dot { visibility: visible; }
+#computer-screen.pc-win .mail-item:hover { background: var(--row-hover); }
+#computer-screen.pc-win .mail-item.unread .subject { font-weight: 700; }
+#computer-screen.pc-win .mail-item .from { width: 128px; font-size: 12px; opacity: 0.85; flex-shrink: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#computer-screen.pc-win .mail-item .subject { flex: 1; font-size: 12px; color: var(--win-text); }
+#computer-screen.pc-win .mail-item .date { font-size: 11px; opacity: 0.5; }
+#computer-screen.pc-win .mail-content { display: none; padding: 18px 22px; flex-direction: column; height: 100%; min-height: 0; }
+#computer-screen.pc-win .mail-content.active { display: flex; }
+#computer-screen.pc-win .mail-body { flex: 1; overflow-y: auto; white-space: pre-wrap; line-height: 1.6; font-size: 13px; opacity: 0.92; }
+#computer-screen.pc-win .mail-actions { margin-top: 14px; display: flex; gap: 10px; }
+#computer-screen.pc-win .mail-actions button { padding: 8px 20px; border-radius: 5px; border: 1px solid transparent; cursor: pointer; font-size: 13px; font-family: inherit; }
+#computer-screen.pc-win .btn-primary { background: var(--accent-solid); color: #fff; }
+#computer-screen.pc-win .btn-secondary { background: var(--field-bg); color: var(--win-text); border-color: var(--field-border); }
+#computer-screen.pc-win .unread-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent-solid); flex: 0 0 8px; margin-top: 5px; visibility: hidden; }
+#computer-screen.pc-win .mail-item.unread .unread-dot { visibility: visible; }
 
     /* ---------- Блокнот ---------- */
-    #win-notes { width: min(620px, 92%); height: min(470px, calc(100% - 60px)); left: 13%; top: 9%; }
-    #notes-text {
+#computer-screen.pc-win #win-notes { width: min(620px, 92%); height: min(470px, calc(100% - 60px)); left: 13%; top: 9%; }
+#computer-screen.pc-win #notes-text {
       flex: 1; background: var(--win-body); color: var(--win-text); border: none; outline: none;
       padding: 14px 16px; font-family: 'Consolas', 'Courier New', monospace; font-size: 13px; line-height: 1.65;
       resize: none; user-select: text;
     }
-    #computer-screen.theme-light #notes-text { background: #ffffff; }
+#computer-screen.pc-win.theme-light #notes-text { background: #ffffff; }
 
     /* ---------- Терминал ---------- */
-    #win-term { width: min(660px, 92%); height: min(430px, calc(100% - 60px)); left: 16%; top: 10%; }
-    .term-body {
+#computer-screen.pc-win #win-term { width: min(660px, 92%); height: min(430px, calc(100% - 60px)); left: 16%; top: 10%; }
+#computer-screen.pc-win .term-body {
       flex: 1; background: #0c0c0c; color: #cccccc; padding: 12px 14px; overflow-y: auto;
       font-family: 'Consolas', 'Cascadia Mono', 'Courier New', monospace; font-size: 12px; line-height: 1.55;
       user-select: text; cursor: text;
     }
-    .term-body .t-dim { color: #767676; }
-    .term-body .t-green { color: #6ccb5f; }
-    .term-body .t-amber { color: #f9f1a5; }
-    .term-ps { color: #cccccc; white-space: nowrap; }
-    .term-input-row { display: flex; gap: 8px; }
-    .term-input {
+#computer-screen.pc-win .term-body .t-dim { color: #767676; }
+#computer-screen.pc-win .term-body .t-green { color: #6ccb5f; }
+#computer-screen.pc-win .term-body .t-amber { color: #f9f1a5; }
+#computer-screen.pc-win .term-ps { color: #cccccc; white-space: nowrap; }
+#computer-screen.pc-win .term-input-row { display: flex; gap: 8px; }
+#computer-screen.pc-win .term-input {
       flex: 1; background: transparent; border: none; outline: none; color: #ffffff;
       font: inherit; user-select: text; caret-color: #ffffff;
     }
 
     /* ---------- Калькулятор ---------- */
-    #win-calc { width: 240px; height: 392px; left: 58%; top: 8%; min-width: 240px; min-height: 392px; }
-    .calc-display {
+#computer-screen.pc-win #win-calc { width: 240px; height: 392px; left: 58%; top: 8%; min-width: 240px; min-height: 392px; }
+#computer-screen.pc-win .calc-display {
       flex: 0 0 92px; display: flex; align-items: flex-end; justify-content: flex-end;
       padding: 12px 16px; font-size: 44px; font-weight: 400; color: var(--win-text);
       overflow: hidden; font-variant-numeric: tabular-nums; background: var(--win-body);
       font-family: 'Segoe UI Variable Display', 'Segoe UI', sans-serif;
     }
-    .calc-grid { flex: 1; display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; padding: 8px; background: var(--win-body); }
-    .calc-key {
+#computer-screen.pc-win .calc-grid { flex: 1; display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; padding: 8px; background: var(--win-body); }
+#computer-screen.pc-win .calc-key {
       border: 1px solid var(--win-border); font-size: 16px; cursor: pointer; color: var(--win-text);
       background: var(--field-bg); display: flex; align-items: center; justify-content: center;
       border-radius: 5px; font-family: inherit;
     }
-    .calc-key:active { filter: brightness(1.4); }
-    .calc-key.fn { background: var(--qs-tile); opacity: 0.85; }
-    .calc-key.op { background: var(--field-bg); font-size: 19px; }
-    .calc-key.zero { grid-column: span 2; }
-    .calc-key.eq { background: var(--accent-solid); border-color: transparent; color: #fff; }
+#computer-screen.pc-win .calc-key:active { filter: brightness(1.4); }
+#computer-screen.pc-win .calc-key.fn { background: var(--qs-tile); opacity: 0.85; }
+#computer-screen.pc-win .calc-key.op { background: var(--field-bg); font-size: 19px; }
+#computer-screen.pc-win .calc-key.zero { grid-column: span 2; }
+#computer-screen.pc-win .calc-key.eq { background: var(--accent-solid); border-color: transparent; color: #fff; }
 
     /* ---------- Система / Блокнот-README ---------- */
-    #win-about { width: 392px; height: auto; left: 30%; top: 10%; min-height: 0; }
-    .about-body { padding: 20px 24px 18px; text-align: center; color: var(--win-text); }
-    .about-body h2 { font-size: 18px; font-weight: 600; margin: 10px 0 2px; }
-    .about-body .sub { font-size: 12px; opacity: 0.65; margin-bottom: 12px; }
-    .about-specs { text-align: left; font-size: 12px; line-height: 1.9; border-top: 1px solid var(--win-border); padding-top: 12px; }
-    .about-specs b { opacity: 0.6; font-weight: 600; display: inline-block; min-width: 82px; }
-    #win-readme { width: min(560px, 92%); height: min(460px, calc(100% - 60px)); left: 22%; top: 7%; }
-    .readme-body {
+#computer-screen.pc-win #win-about { width: 392px; height: auto; left: 30%; top: 10%; min-height: 0; }
+#computer-screen.pc-win .about-body { padding: 20px 24px 18px; text-align: center; color: var(--win-text); }
+#computer-screen.pc-win .about-body h2 { font-size: 18px; font-weight: 600; margin: 10px 0 2px; }
+#computer-screen.pc-win .about-body .sub { font-size: 12px; opacity: 0.65; margin-bottom: 12px; }
+#computer-screen.pc-win .about-specs { text-align: left; font-size: 12px; line-height: 1.9; border-top: 1px solid var(--win-border); padding-top: 12px; }
+#computer-screen.pc-win .about-specs b { opacity: 0.6; font-weight: 600; display: inline-block; min-width: 82px; }
+#computer-screen.pc-win #win-readme { width: min(560px, 92%); height: min(460px, calc(100% - 60px)); left: 22%; top: 7%; }
+#computer-screen.pc-win .readme-body {
       flex: 1; overflow: auto; padding: 14px 16px; font-family: 'Consolas', 'Courier New', monospace;
       font-size: 11px; line-height: 1.6; white-space: pre-wrap; color: var(--win-text); user-select: text;
     }
 
     /* ---------- Пуск ---------- */
-    #start-menu {
+#computer-screen.pc-win #start-menu {
       position: absolute; bottom: 60px; left: 50%; transform: translate(-50%, 12px) scale(0.97);
       width: min(560px, 94%); z-index: 750; border-radius: 10px; padding: 22px 26px 0;
       background: var(--start-bg); backdrop-filter: blur(40px) saturate(1.2); -webkit-backdrop-filter: blur(40px) saturate(1.2);
@@ -338,176 +339,602 @@
       color: var(--win-text); opacity: 0; pointer-events: none;
       transition: opacity 0.16s ease, transform 0.16s ease;
     }
-    #start-menu.open { opacity: 1; pointer-events: auto; transform: translate(-50%, 0) scale(1); }
-    .start-search {
+#computer-screen.pc-win #start-menu.open { opacity: 1; pointer-events: auto; transform: translate(-50%, 0) scale(1); }
+#computer-screen.pc-win .start-search {
       display: flex; align-items: center; gap: 10px; height: 36px; padding: 0 14px;
       background: var(--field-bg); border: 1px solid var(--field-border); border-radius: 18px;
       color: var(--win-text);
     }
-    .start-search:focus-within { border-color: var(--accent); box-shadow: 0 1px 0 var(--accent); }
-    .start-search input { flex: 1; border: none; outline: none; background: transparent; color: var(--win-text); font: inherit; font-size: 13px; }
-    .start-section { margin-top: 18px; }
-    .start-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
-    .start-head > span { font-size: 13px; font-weight: 600; }
-    .start-all {
+#computer-screen.pc-win .start-search:focus-within { border-color: var(--accent); box-shadow: 0 1px 0 var(--accent); }
+#computer-screen.pc-win .start-search input { flex: 1; border: none; outline: none; background: transparent; color: var(--win-text); font: inherit; font-size: 13px; }
+#computer-screen.pc-win .start-section { margin-top: 18px; }
+#computer-screen.pc-win .start-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+#computer-screen.pc-win .start-head > span { font-size: 13px; font-weight: 600; }
+#computer-screen.pc-win .start-all {
       background: var(--qs-tile); border: 1px solid var(--win-border); color: var(--win-text);
       font-size: 11px; padding: 5px 10px; border-radius: 5px; cursor: pointer; font-family: inherit;
     }
-    .start-all:hover { background: var(--qs-tile-hover); }
-    .start-pins { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; }
-    .start-pin {
+#computer-screen.pc-win .start-all:hover { background: var(--qs-tile-hover); }
+#computer-screen.pc-win .start-pins { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; }
+#computer-screen.pc-win .start-pin {
       display: flex; flex-direction: column; align-items: center; gap: 6px;
       padding: 10px 4px; border-radius: 6px; border: none; background: transparent;
       color: var(--win-text); cursor: pointer; font-family: inherit;
     }
-    .start-pin:hover { background: var(--qs-tile-hover); }
-    .start-pin svg { width: 30px; height: 30px; }
-    .start-pin span { font-size: 11px; max-width: 88px; text-align: center; line-height: 1.25; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
-    .start-recs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 14px; }
-    .start-rec {
+#computer-screen.pc-win .start-pin:hover { background: var(--qs-tile-hover); }
+#computer-screen.pc-win .start-pin svg { width: 30px; height: 30px; }
+#computer-screen.pc-win .start-pin span { font-size: 11px; max-width: 88px; text-align: center; line-height: 1.25; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
+#computer-screen.pc-win .start-recs { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 4px 14px; }
+#computer-screen.pc-win .start-rec {
       display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 6px;
       border: none; background: transparent; color: var(--win-text); cursor: pointer; text-align: left; font-family: inherit;
+      min-width: 0; overflow: hidden;
     }
-    .start-rec:hover { background: var(--qs-tile-hover); }
-    .start-rec svg { flex: 0 0 30px; }
-    .start-rec .rec-name { font-size: 12px; line-height: 1.3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .start-rec .rec-sub { display: block; font-size: 10.5px; opacity: 0.55; }
-    .start-foot {
+#computer-screen.pc-win .start-rec:hover { background: var(--qs-tile-hover); }
+#computer-screen.pc-win .start-rec svg { flex: 0 0 30px; }
+#computer-screen.pc-win .start-rec .rec-name { display: block; min-width: 0; font-size: 12px; line-height: 1.3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#computer-screen.pc-win .start-rec .rec-sub { display: block; font-size: 10.5px; opacity: 0.55; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#computer-screen.pc-win .start-foot {
       display: flex; justify-content: space-between; align-items: center;
       margin: 18px -26px 0; padding: 12px 26px; border-top: 1px solid var(--win-border);
     }
-    .start-user { display: flex; align-items: center; gap: 10px; font-size: 12.5px; }
-    .start-avatar {
+#computer-screen.pc-win .start-user { display: flex; align-items: center; gap: 10px; font-size: 12.5px; }
+#computer-screen.pc-win .start-avatar {
       width: 30px; height: 30px; border-radius: 50%; background: #0067c0; color: #fff;
       display: inline-flex; align-items: center; justify-content: center;
       font-size: 11px; font-weight: 600;
     }
-    .start-power {
+#computer-screen.pc-win .start-power {
       width: 34px; height: 34px; border-radius: 6px; border: none; background: transparent;
       color: var(--win-text); display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
     }
-    .start-power:hover { background: var(--qs-tile-hover); }
+#computer-screen.pc-win .start-power:hover { background: var(--qs-tile-hover); }
 
     /* ---------- Панель задач ---------- */
-    #taskbar {
+#computer-screen.pc-win #taskbar {
       position: absolute; left: 0; right: 0; bottom: 0; height: 48px; z-index: 640;
       background: var(--tb-bg); backdrop-filter: blur(40px) saturate(1.3); -webkit-backdrop-filter: blur(40px) saturate(1.3);
       border-top: 1px solid var(--win-border); color: var(--tb-text);
     }
-    .tb-center {
+#computer-screen.pc-win .tb-center {
       position: absolute; left: 50%; top: 0; bottom: 0; transform: translateX(-50%);
       display: flex; align-items: center; gap: 4px;
     }
-    .tb-btn {
+#computer-screen.pc-win .tb-btn {
       width: 40px; height: 40px; border: none; border-radius: 5px; background: transparent;
       display: flex; align-items: center; justify-content: center; cursor: pointer; color: var(--tb-text);
       position: relative;
     }
-    .tb-btn:hover { background: var(--tb-hover); }
-    .tb-btn:active { background: var(--tb-active); }
-    .tb-start:hover { background: var(--tb-hover); }
-    .tb-btn.running::after {
+#computer-screen.pc-win .tb-btn:hover { background: var(--tb-hover); }
+#computer-screen.pc-win .tb-btn:active { background: var(--tb-active); }
+#computer-screen.pc-win .tb-start:hover { background: var(--tb-hover); }
+#computer-screen.pc-win .tb-btn.running::after {
       content: ''; position: absolute; bottom: 1px; left: 50%; transform: translateX(-50%);
       width: 16px; height: 3px; border-radius: 2px; background: var(--tb-pill);
     }
-    .tb-btn.focused-app::after { width: 22px; }
-    .tb-btn .tb-badge {
+#computer-screen.pc-win .tb-btn.focused-app::after { width: 22px; }
+#computer-screen.pc-win .tb-btn .tb-badge {
       position: absolute; top: 3px; right: 3px; min-width: 17px; height: 17px; padding: 0 4px;
       background: #e81123; border-radius: 9px; color: #fff; font-size: 10px; font-weight: 600;
       display: flex; align-items: center; justify-content: center; line-height: 1;
     }
-    #taskbar-pins { display: flex; align-items: center; gap: 4px; }
-    .tb-search {
+#computer-screen.pc-win #taskbar-pins { display: flex; align-items: center; gap: 4px; }
+#computer-screen.pc-win .tb-search {
       height: 40px; display: flex; align-items: center; gap: 8px; padding: 0 16px 0 12px;
       border: 1px solid var(--win-border); border-radius: 20px; background: var(--field-bg);
       color: var(--tb-text); font-size: 13px; cursor: pointer; font-family: inherit;
     }
-    .tb-search:hover { background: var(--tb-hover); }
-    .tb-tray {
+#computer-screen.pc-win .tb-search:hover { background: var(--tb-hover); }
+#computer-screen.pc-win .tb-tray {
       position: absolute; right: 0; top: 0; bottom: 0; display: flex; align-items: stretch;
       padding: 0 4px 0 0;
     }
-    .tb-tray-btn, .tb-clock {
+#computer-screen.pc-win .tb-tray-btn, #computer-screen.pc-win .tb-clock {
       border: none; background: transparent; color: var(--tb-text); cursor: pointer;
       display: flex; align-items: center; border-radius: 4px; padding: 0 7px; font-family: inherit;
     }
-    .tb-tray-btn { font-size: 12px; }
-    .tb-tray-btn:hover, .tb-clock:hover { background: var(--tb-hover); }
-    .tb-hidden { font-size: 10px; }
-    .tb-clock { flex-direction: column; justify-content: center; gap: 1px; padding: 0 12px; }
-    .tb-clock span { font-size: 12px; line-height: 1.25; font-variant-numeric: tabular-nums; }
-    #tb-showdesk {
+#computer-screen.pc-win .tb-tray-btn { font-size: 12px; }
+#computer-screen.pc-win .tb-tray-btn:hover, #computer-screen.pc-win .tb-clock:hover { background: var(--tb-hover); }
+#computer-screen.pc-win .tb-hidden { font-size: 10px; }
+#computer-screen.pc-win .tb-clock { flex-direction: column; justify-content: center; gap: 1px; padding: 0 12px; }
+#computer-screen.pc-win .tb-clock span { font-size: 12px; line-height: 1.25; font-variant-numeric: tabular-nums; }
+#computer-screen.pc-win #tb-showdesk {
       width: 7px; border: none; border-left: 1px solid var(--win-border);
       background: transparent; cursor: pointer;
     }
-    #tb-showdesk:hover { background: var(--tb-hover); }
+#computer-screen.pc-win #tb-showdesk:hover { background: var(--tb-hover); }
 
     /* ---------- Центр уведомлений (быстрые настройки) ---------- */
-    #cc-panel {
+#computer-screen.pc-win #cc-panel {
       position: absolute; right: 8px; bottom: 56px; width: 348px; z-index: 720;
       background: var(--qs-bg); backdrop-filter: blur(40px) saturate(1.2); -webkit-backdrop-filter: blur(40px) saturate(1.2);
       border-radius: 10px; padding: 12px; display: none; flex-direction: column; gap: 12px;
       border: 1px solid var(--win-border); box-shadow: 0 24px 48px rgba(0,0,0,0.4); color: var(--win-text);
     }
-    #cc-panel.open { display: flex; }
-    .qs-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-    .qs-tile {
+#computer-screen.pc-win #cc-panel.open { display: flex; }
+#computer-screen.pc-win .qs-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+#computer-screen.pc-win .qs-tile {
       display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 6px;
       background: var(--qs-tile); border: 1px solid transparent; color: var(--win-text);
       cursor: pointer; font-size: 12px; text-align: left; font-family: inherit;
     }
-    .qs-tile:hover { background: var(--qs-tile-hover); }
-    .qs-tile.on { background: var(--qs-on); color: var(--qs-on-text); }
-    .qs-tile .qs-tile-sub { font-size: 10.5px; opacity: 0.7; }
-    .qs-tile-label { font-weight: 600; white-space: nowrap; }
-    .qs-toggle-dot {
+#computer-screen.pc-win .qs-tile:hover { background: var(--qs-tile-hover); }
+#computer-screen.pc-win .qs-tile.on { background: var(--qs-on); color: var(--qs-on-text); }
+#computer-screen.pc-win .qs-tile .qs-tile-sub { font-size: 10.5px; opacity: 0.7; }
+#computer-screen.pc-win .qs-toggle-dot {
       display: inline-flex; width: 34px; height: 18px; border-radius: 9px; background: rgba(120,120,120,0.4);
       position: relative; margin-left: auto; flex: 0 0 34px;
     }
-    .qs-tile.on .qs-toggle-dot { background: rgba(0,0,0,0.35); }
-    .qs-toggle-dot::after {
+#computer-screen.pc-win .qs-tile.on .qs-toggle-dot { background: rgba(0,0,0,0.35); }
+#computer-screen.pc-win .qs-toggle-dot::after {
       content: ''; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%;
       background: #fff; transition: transform 0.15s;
     }
-    .qs-tile.on .qs-toggle-dot::after { transform: translateX(16px); }
-    .qs-sliders { display: flex; flex-direction: column; gap: 8px; padding: 2px 2px 0; }
-    .qs-slider-row { display: flex; align-items: center; gap: 12px; }
-    .qs-slider-row svg { color: var(--win-text); opacity: 0.85; flex: 0 0 18px; }
-    .cc-slider { flex: 1; min-width: 0; appearance: none; -webkit-appearance: none; height: 24px; background: transparent; }
-    .cc-slider::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: rgba(120,120,120,0.45); }
-    .cc-slider::-webkit-slider-thumb { appearance: none; width: 16px; height: 16px; border-radius: 50%; background: var(--accent); margin-top: -6px; }
-    .qs-notes { border-top: 1px solid var(--win-border); padding-top: 10px; }
-    .qs-notes-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
-    .qs-notes-head span { font-size: 12px; font-weight: 600; }
-    .qs-clear {
+#computer-screen.pc-win .qs-tile.on .qs-toggle-dot::after { transform: translateX(16px); }
+#computer-screen.pc-win .qs-sliders { display: flex; flex-direction: column; gap: 8px; padding: 2px 2px 0; }
+#computer-screen.pc-win .qs-slider-row { display: flex; align-items: center; gap: 12px; }
+#computer-screen.pc-win .qs-slider-row svg { color: var(--win-text); opacity: 0.85; flex: 0 0 18px; }
+#computer-screen.pc-win .cc-slider { flex: 1; min-width: 0; appearance: none; -webkit-appearance: none; height: 24px; background: transparent; }
+#computer-screen.pc-win .cc-slider::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: rgba(120,120,120,0.45); }
+#computer-screen.pc-win .cc-slider::-webkit-slider-thumb { appearance: none; width: 16px; height: 16px; border-radius: 50%; background: var(--accent); margin-top: -6px; }
+#computer-screen.pc-win .qs-notes { border-top: 1px solid var(--win-border); padding-top: 10px; }
+#computer-screen.pc-win .qs-notes-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+#computer-screen.pc-win .qs-notes-head span { font-size: 12px; font-weight: 600; }
+#computer-screen.pc-win .qs-clear {
       background: transparent; border: none; color: var(--accent); font-size: 11.5px;
       cursor: pointer; font-family: inherit; padding: 4px 6px; border-radius: 4px;
     }
-    .qs-clear:hover { background: var(--qs-tile-hover); }
-    .qs-notes-list { display: flex; flex-direction: column; gap: 6px; max-height: 190px; overflow-y: auto; }
-    .qs-note {
+#computer-screen.pc-win .qs-clear:hover { background: var(--qs-tile-hover); }
+#computer-screen.pc-win .qs-notes-list { display: flex; flex-direction: column; gap: 6px; max-height: 190px; overflow-y: auto; }
+#computer-screen.pc-win .qs-note {
       background: var(--qs-tile); border-radius: 6px; padding: 9px 11px; font-size: 12px;
       display: flex; gap: 9px; align-items: flex-start;
     }
-    .qs-note-body { min-width: 0; }
-    .qs-note-app { font-size: 10.5px; opacity: 0.55; display: flex; justify-content: space-between; gap: 8px; }
-    .qs-note-text { font-size: 12px; margin-top: 2px; line-height: 1.4; }
-    .qs-empty { font-size: 12px; opacity: 0.55; text-align: center; padding: 14px 0 6px; }
+#computer-screen.pc-win .qs-note-body { min-width: 0; }
+#computer-screen.pc-win .qs-note-app { font-size: 10.5px; opacity: 0.55; display: flex; justify-content: space-between; gap: 8px; }
+#computer-screen.pc-win .qs-note-text { font-size: 12px; margin-top: 2px; line-height: 1.4; }
+#computer-screen.pc-win .qs-empty { font-size: 12px; opacity: 0.55; text-align: center; padding: 14px 0 6px; }
 
     /* ---------- Dim overlay ---------- */
-    #dim-overlay {
+#computer-screen.pc-win #dim-overlay {
       position: absolute; inset: 0; background: #000; opacity: var(--dim);
       pointer-events: none; z-index: 900; transition: opacity 0.15s;
     }
 
     /* ---------- Exit button ---------- */
-    #exit-pc {
+#computer-screen.pc-win #exit-pc {
       position: absolute; bottom: 60px; right: 14px; z-index: 650;
       background: rgba(0,0,0,0.5); color: rgba(255,255,255,0.85);
       border: 1px solid rgba(255,255,255,0.18); padding: 6px 14px; border-radius: 6px;
       cursor: pointer; font-size: 12px; backdrop-filter: blur(8px); font-family: inherit;
     }
-    #exit-pc:hover { background: rgba(0,0,0,0.65); color: #fff; }
+#computer-screen.pc-win #exit-pc:hover { background: rgba(0,0,0,0.65); color: #fff; }
+    /* ================= macOS Desktop (in-game MacBook) ================= */
+#computer-screen.pc-mac {
+      position: absolute; inset: 0; z-index: 100;
+      display: none; flex-direction: column; overflow: hidden;
+      font-family: -apple-system, 'SF Pro Text', 'Segoe UI', system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased; user-select: none;
+
+      --mb-bg: rgba(26,26,30,0.72);
+      --mb-text: #f5f5f7;
+      --mb-hover: rgba(255,255,255,0.14);
+      --win-titlebar: rgba(46,46,50,0.92);
+      --win-titlebar-idle: rgba(40,40,44,0.92);
+      --win-body: #232326;
+      --win-text: #e9e9ee;
+      --win-border: rgba(255,255,255,0.10);
+      --win-shadow: 0 30px 90px rgba(0,0,0,0.6), 0 0 0 0.5px rgba(0,0,0,0.55);
+      --sidebar-bg: rgba(43,43,48,0.72);
+      --sidebar-item: rgba(255,255,255,0.06);
+      --field-bg: rgba(255,255,255,0.07);
+      --field-border: rgba(255,255,255,0.12);
+      --accent: #0a84ff;
+      --sel: rgba(10,132,255,0.38);
+      --row-hover: rgba(255,255,255,0.05);
+      --dock-bg: rgba(34,34,40,0.52);
+      --dock-border: rgba(255,255,255,0.16);
+      --menu-bg: rgba(44,44,48,0.88);
+      --menu-text: #f2f2f7;
+      --menu-sep: rgba(255,255,255,0.14);
+      --menu-disabled: rgba(255,255,255,0.32);
+      --cc-bg: rgba(52,52,58,0.82);
+      --cc-tile: rgba(255,255,255,0.10);
+      --icon-label: #ffffff;
+      --dim: 0;
+      background: #000;
+    }
+#computer-screen.pc-mac.theme-light {
+      --mb-bg: rgba(248,248,250,0.78);
+      --mb-text: #1d1d1f;
+      --mb-hover: rgba(0,0,0,0.08);
+      --win-titlebar: rgba(246,246,248,0.94);
+      --win-titlebar-idle: rgba(240,240,243,0.94);
+      --win-body: #ececf0;
+      --win-text: #1d1d1f;
+      --win-border: rgba(0,0,0,0.10);
+      --win-shadow: 0 28px 80px rgba(0,0,0,0.35), 0 0 0 0.5px rgba(0,0,0,0.18);
+      --sidebar-bg: rgba(238,238,243,0.78);
+      --sidebar-item: rgba(0,0,0,0.05);
+      --field-bg: #ffffff;
+      --field-border: rgba(0,0,0,0.10);
+      --accent: #007aff;
+      --sel: rgba(0,122,255,0.28);
+      --row-hover: rgba(0,0,0,0.04);
+      --dock-bg: rgba(248,248,250,0.55);
+      --dock-border: rgba(0,0,0,0.10);
+      --menu-bg: rgba(250,250,252,0.9);
+      --menu-text: #1d1d1f;
+      --menu-sep: rgba(0,0,0,0.12);
+      --menu-disabled: rgba(0,0,0,0.30);
+      --cc-bg: rgba(250,250,252,0.88);
+      --cc-tile: rgba(0,0,0,0.06);
+      --icon-label: #ffffff;
+    }
+#computer-screen.pc-mac.active { display: flex; }
+
+    /* ---------- Menu bar ---------- */
+#computer-screen.pc-mac #mb {
+      height: 28px; flex: 0 0 28px; z-index: 500;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 12px; font-size: 13px; color: var(--mb-text);
+      background: var(--mb-bg);
+      backdrop-filter: blur(28px) saturate(1.8); -webkit-backdrop-filter: blur(28px) saturate(1.8);
+      box-shadow: 0 0.5px 0 rgba(0,0,0,0.25);
+      position: relative;
+    }
+#computer-screen.pc-mac .mb-left, #computer-screen.pc-mac .mb-right { display: flex; align-items: center; gap: 2px; height: 100%; }
+#computer-screen.pc-mac .mb-btn {
+      height: 22px; padding: 0 9px; display: flex; align-items: center; gap: 5px;
+      background: transparent; border: none; border-radius: 4px;
+      color: var(--mb-text); font-size: 13px; cursor: pointer; line-height: 1;
+    }
+#computer-screen.pc-mac .mb-btn:hover, #computer-screen.pc-mac .mb-btn.open { background: var(--mb-hover); }
+#computer-screen.pc-mac .mb-apple svg { width: 15px; height: 15px; fill: var(--mb-text); display: block; }
+#computer-screen.pc-mac .mb-appname { font-weight: 700; padding: 0 9px; font-size: 13px; }
+#computer-screen.pc-mac .mb-menu { position: relative; height: 100%; display: flex; align-items: center; }
+#computer-screen.pc-mac .mb-datetime { padding: 0 6px; font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+#computer-screen.pc-mac .mb-icobtn { width: 28px; justify-content: center; padding: 0; }
+#computer-screen.pc-mac .mb-icobtn svg { display: block; }
+#computer-screen.pc-mac .mb-battery { display: flex; align-items: center; gap: 4px; }
+#computer-screen.pc-mac .mb-battery span { font-size: 12px; opacity: 0.9; font-variant-numeric: tabular-nums; }
+
+    /* Dropdown menus */
+#computer-screen.pc-mac .mb-dropdown {
+      display: none; position: absolute; top: 26px; min-width: 250px; z-index: 700;
+      background: var(--menu-bg); backdrop-filter: blur(30px) saturate(1.6); -webkit-backdrop-filter: blur(30px) saturate(1.6);
+      border-radius: 8px; padding: 5px; color: var(--menu-text);
+      box-shadow: 0 12px 40px rgba(0,0,0,0.35), 0 0 0 0.5px var(--menu-sep);
+      font-size: 13px;
+    }
+#computer-screen.pc-mac .mb-dropdown.open { display: block; }
+#computer-screen.pc-mac .mb-dropdown.apple-dd { left: 8px; }
+#computer-screen.pc-mac .mb-dropdown.menu-dd { left: 0; }
+#computer-screen.pc-mac .menu-item {
+      display: flex; align-items: center; gap: 8px;
+      padding: 4px 12px; border-radius: 5px; cursor: default; white-space: nowrap;
+    }
+#computer-screen.pc-mac .menu-item:not(.disabled):hover { background: var(--accent); color: #fff; }
+#computer-screen.pc-mac .menu-item.disabled { color: var(--menu-disabled); }
+#computer-screen.pc-mac .menu-item .check { width: 14px; opacity: 0; }
+#computer-screen.pc-mac .menu-item.checked .check { opacity: 1; }
+#computer-screen.pc-mac .menu-item .shortcut { margin-left: auto; opacity: 0.55; font-size: 12px; padding-left: 24px; }
+#computer-screen.pc-mac .menu-sep { height: 1px; background: var(--menu-sep); margin: 5px 10px; }
+
+    /* ---------- Desktop ---------- */
+#computer-screen.pc-mac #mdesk {
+      position: relative; flex: 1; overflow: hidden;
+      background: #1a1030 url('textures/wallpaper-macos.jpg') center / cover no-repeat;
+    }
+#computer-screen.pc-mac .desk-icon {
+      position: absolute; right: 18px; width: 92px; padding: 6px 4px;
+      display: flex; flex-direction: column; align-items: center; gap: 5px;
+      border-radius: 8px; cursor: pointer; border: none; background: transparent;
+    }
+#computer-screen.pc-mac .desk-icon .di-label {
+      font-size: 11px; line-height: 1.3; text-align: center; color: var(--icon-label);
+      text-shadow: 0 1px 3px rgba(0,0,0,0.8), 0 0 8px rgba(0,0,0,0.5);
+      max-width: 92px; overflow: hidden; text-overflow: ellipsis; display: -webkit-box;
+      -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+    }
+#computer-screen.pc-mac .desk-icon:hover { background: rgba(255,255,255,0.14); }
+#computer-screen.pc-mac .desk-icon.selected { background: rgba(10,132,255,0.35); }
+
+    /* ---------- Windows ---------- */
+#computer-screen.pc-mac .mwin {
+      position: absolute; display: none; flex-direction: column; overflow: hidden;
+      background: var(--win-body); border-radius: 12px; border: 0.5px solid var(--win-border);
+      box-shadow: var(--win-shadow); min-width: 300px; min-height: 240px;
+      transition: box-shadow 0.2s;
+    }
+#computer-screen.pc-mac .mwin.show { display: flex; }
+#computer-screen.pc-mac .mwin.max { border-radius: 10px; }
+#computer-screen.pc-mac .mwin:not(.focused) .mwin-bar { background: var(--win-titlebar-idle); }
+#computer-screen.pc-mac .mwin:not(.focused) { box-shadow: 0 18px 60px rgba(0,0,0,0.45), 0 0 0 0.5px rgba(0,0,0,0.4); }
+#computer-screen.pc-mac .mwin-bar {
+      flex: 0 0 40px; display: flex; align-items: center; position: relative;
+      background: var(--win-titlebar); border-bottom: 0.5px solid var(--win-border);
+      padding: 0 12px; cursor: grab; touch-action: none;
+    }
+#computer-screen.pc-mac .mwin-bar:active { cursor: grabbing; }
+#computer-screen.pc-mac .traffic { display: flex; gap: 8px; z-index: 2; }
+#computer-screen.pc-mac .tl {
+      width: 12px; height: 12px; border-radius: 50%; border: 0.5px solid rgba(0,0,0,0.22);
+      cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 0;
+    }
+#computer-screen.pc-mac .tl.close { background: #ff5f57; } .tl.min { background: #febc2e; } .tl.zoom { background: #28c840; }
+#computer-screen.pc-mac .tl svg { opacity: 0; width: 8px; height: 8px; }
+#computer-screen.pc-mac .mwin-bar:hover .tl svg { opacity: 0.75; }
+#computer-screen.pc-mac .mwin-title {
+      position: absolute; left: 70px; right: 70px; text-align: center;
+      font-size: 13px; font-weight: 600; color: var(--win-text); opacity: 0.85;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none;
+    }
+#computer-screen.pc-mac .mwin-body { flex: 1; overflow: hidden; display: flex; flex-direction: column; color: var(--win-text); min-height: 0; }
+
+    /* ---------- Finder ---------- */
+#computer-screen.pc-mac #win-finder { width: min(760px, 94%); height: min(480px, calc(100% - 30px)); left: 4%; top: 5%; }
+#computer-screen.pc-mac .finder-wrap { flex: 1; display: flex; min-height: 0; }
+#computer-screen.pc-mac .finder-side {
+      width: 172px; flex: 0 0 172px; padding: 12px 8px; overflow-y: auto;
+      background: var(--sidebar-bg); border-right: 0.5px solid var(--win-border);
+      font-size: 12px;
+    }
+#computer-screen.pc-mac .fs-title { font-size: 11px; font-weight: 700; opacity: 0.55; margin: 8px 8px 4px; }
+#computer-screen.pc-mac .fs-item {
+      display: flex; align-items: center; gap: 7px; padding: 4px 8px; border-radius: 6px;
+      cursor: default; color: var(--win-text);
+    }
+#computer-screen.pc-mac .fs-item:hover { background: var(--sidebar-item); }
+#computer-screen.pc-mac .fs-item.active { background: var(--sel); }
+#computer-screen.pc-mac .fs-item svg { flex: 0 0 16px; }
+#computer-screen.pc-mac .finder-main { flex: 1; display: flex; flex-direction: column; min-width: 0; background: var(--win-body); }
+#computer-screen.pc-mac .finder-list { flex: 1; overflow-y: auto; padding: 6px 8px; }
+#computer-screen.pc-mac .finder-head, #computer-screen.pc-mac .finder-row {
+      display: grid; grid-template-columns: 1fr 90px 130px; gap: 10px; align-items: center;
+      padding: 4px 10px; font-size: 12px;
+    }
+#computer-screen.pc-mac .finder-head { opacity: 0.55; font-size: 11px; border-bottom: 0.5px solid var(--win-border); }
+#computer-screen.pc-mac .finder-row { border-radius: 6px; cursor: default; }
+#computer-screen.pc-mac .finder-row:hover { background: var(--row-hover); }
+#computer-screen.pc-mac .finder-row.selected { background: var(--sel); }
+#computer-screen.pc-mac .finder-row .fname { display: flex; align-items: center; gap: 8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#computer-screen.pc-mac .finder-status {
+      flex: 0 0 26px; display: flex; align-items: center; justify-content: center;
+      font-size: 11px; opacity: 0.6; border-top: 0.5px solid var(--win-border);
+    }
+
+    /* ---------- hh.ru (Safari-style) ---------- */
+#computer-screen.pc-mac #win-job { width: min(800px, 95%); height: min(560px, calc(100% - 30px)); left: 6%; top: 4%; }
+#computer-screen.pc-mac .safari-toolbar {
+      flex: 0 0 46px; display: flex; align-items: center; gap: 10px; padding: 0 12px;
+      background: var(--win-titlebar); border-bottom: 0.5px solid var(--win-border);
+    }
+#computer-screen.pc-mac .safari-nav { display: flex; gap: 6px; }
+#computer-screen.pc-mac .safari-nav button {
+      width: 28px; height: 26px; border-radius: 6px; border: none; background: transparent;
+      color: var(--win-text); opacity: 0.75; cursor: default; font-size: 15px;
+    }
+#computer-screen.pc-mac .safari-nav button:hover { background: var(--row-hover); }
+#computer-screen.pc-mac .safari-url {
+      flex: 1; height: 28px; border-radius: 8px; background: var(--field-bg);
+      border: 0.5px solid var(--field-border); display: flex; align-items: center; justify-content: center;
+      gap: 7px; font-size: 12.5px; color: var(--win-text);
+    }
+#computer-screen.pc-mac .safari-url .lock { font-size: 10px; opacity: 0.6; }
+#computer-screen.pc-mac .job-body { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+#computer-screen.pc-mac .job-toolbar {
+      padding: 10px 14px; border-bottom: 0.5px solid var(--win-border);
+      display: flex; gap: 10px; align-items: center;
+    }
+#computer-screen.pc-mac .job-toolbar input {
+      flex: 1; background: var(--field-bg); border: 0.5px solid var(--field-border);
+      color: var(--win-text); padding: 8px 12px; border-radius: 8px; font-size: 13px; outline: none;
+    }
+#computer-screen.pc-mac .job-toolbar input:focus { border-color: var(--accent); }
+#computer-screen.pc-mac .job-toolbar button {
+      background: var(--accent); color: #fff; border: none; padding: 8px 18px;
+      border-radius: 8px; cursor: pointer; font-size: 13px;
+    }
+#computer-screen.pc-mac .job-list { flex: 1; overflow-y: auto; }
+#computer-screen.pc-mac .job-item { padding: 12px 18px; border-bottom: 0.5px solid var(--win-border); cursor: pointer; }
+#computer-screen.pc-mac .job-item:hover { background: var(--row-hover); }
+#computer-screen.pc-mac .job-item .title { font-size: 14px; font-weight: 600; margin-bottom: 3px; color: var(--win-text); }
+#computer-screen.pc-mac .job-item .meta { font-size: 11.5px; opacity: 0.6; }
+#computer-screen.pc-mac .job-item .salary { color: #30d158; font-size: 12.5px; margin-top: 4px; }
+
+    /* ---------- Mail ---------- */
+#computer-screen.pc-mac #win-mail { width: min(820px, 95%); height: min(560px, calc(100% - 30px)); left: 9%; top: 6%; }
+#computer-screen.pc-mac .mail-wrap { flex: 1; display: flex; min-height: 0; }
+#computer-screen.pc-mac .mail-side {
+      width: 168px; flex: 0 0 168px; padding: 12px 8px; background: var(--sidebar-bg);
+      border-right: 0.5px solid var(--win-border); font-size: 12px; overflow-y: auto;
+    }
+#computer-screen.pc-mac .mail-main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+#computer-screen.pc-mac .mail-list { flex: 1; overflow-y: auto; }
+#computer-screen.pc-mac .mail-item {
+      padding: 10px 16px; border-bottom: 0.5px solid var(--win-border);
+      cursor: pointer; display: flex; gap: 12px; align-items: flex-start;
+    }
+#computer-screen.pc-mac .mail-item:hover { background: var(--row-hover); }
+#computer-screen.pc-mac .mail-item.unread .subject { font-weight: 700; }
+#computer-screen.pc-mac .mail-item .from { width: 128px; font-size: 12px; opacity: 0.85; flex-shrink: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#computer-screen.pc-mac .mail-item .subject { flex: 1; font-size: 12px; color: var(--win-text); }
+#computer-screen.pc-mac .mail-item .date { font-size: 11px; opacity: 0.5; }
+#computer-screen.pc-mac .mail-content { display: none; padding: 18px 22px; flex-direction: column; height: 100%; min-height: 0; }
+#computer-screen.pc-mac .mail-content.active { display: flex; }
+#computer-screen.pc-mac .mail-body { flex: 1; overflow-y: auto; white-space: pre-wrap; line-height: 1.6; font-size: 13px; opacity: 0.92; }
+#computer-screen.pc-mac .mail-actions { margin-top: 14px; display: flex; gap: 10px; }
+#computer-screen.pc-mac .mail-actions button { padding: 7px 18px; border-radius: 8px; border: none; cursor: pointer; font-size: 13px; }
+#computer-screen.pc-mac .btn-primary { background: var(--accent); color: #fff; }
+#computer-screen.pc-mac .btn-secondary { background: var(--field-bg); color: var(--win-text); border: 0.5px solid var(--field-border); }
+#computer-screen.pc-mac .unread-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--accent); flex: 0 0 9px; margin-top: 4px; visibility: hidden; }
+#computer-screen.pc-mac .mail-item.unread .unread-dot { visibility: visible; }
+
+    /* ---------- Notes ---------- */
+#computer-screen.pc-mac #win-notes { width: min(620px, 92%); height: min(470px, calc(100% - 30px)); left: 13%; top: 9%; }
+#computer-screen.pc-mac #notes-text {
+      flex: 1; background: var(--win-body); color: var(--win-text); border: none; outline: none;
+      padding: 16px 18px; font-family: inherit; font-size: 13.5px; line-height: 1.65;
+      resize: none; user-select: text;
+    }
+#computer-screen.pc-mac.theme-light #notes-text { background: #fffdf2; }
+
+    /* ---------- Terminal ---------- */
+#computer-screen.pc-mac #win-term { width: min(640px, 92%); height: min(430px, calc(100% - 30px)); left: 16%; top: 10%; }
+#computer-screen.pc-mac .term-body {
+      flex: 1; background: #101014; color: #e8e8ec; padding: 12px 14px; overflow-y: auto;
+      font-family: 'SF Mono', 'Consolas', 'Menlo', monospace; font-size: 12px; line-height: 1.55;
+      user-select: text; cursor: text;
+    }
+#computer-screen.pc-mac .term-body .t-dim { color: #8e8e96; }
+#computer-screen.pc-mac .term-body .t-green { color: #30d158; }
+#computer-screen.pc-mac .term-body .t-amber { color: #ffd60a; }
+#computer-screen.pc-mac .term-prompt { color: #30d158; }
+#computer-screen.pc-mac .term-host { color: #64d2ff; }
+#computer-screen.pc-mac .term-input-row { display: flex; gap: 6px; }
+#computer-screen.pc-mac .term-input {
+      flex: 1; background: transparent; border: none; outline: none; color: #e8e8ec;
+      font: inherit; user-select: text;
+    }
+
+    /* ---------- Calculator ---------- */
+#computer-screen.pc-mac #win-calc { width: 236px; height: 366px; left: 55%; top: 8%; min-width: 236px; min-height: 366px; }
+#computer-screen.pc-mac .calc-display {
+      flex: 0 0 88px; display: flex; align-items: flex-end; justify-content: flex-end;
+      padding: 10px 16px; font-size: 44px; font-weight: 300; color: var(--win-text);
+      overflow: hidden; font-variant-numeric: tabular-nums; background: var(--win-body);
+    }
+#computer-screen.pc-mac .calc-grid { flex: 1; display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: var(--win-border); }
+#computer-screen.pc-mac .calc-key {
+      border: none; font-size: 17px; cursor: pointer; color: var(--win-text);
+      background: var(--cc-tile); display: flex; align-items: center; justify-content: center;
+      font-family: inherit;
+    }
+#computer-screen.pc-mac .calc-key:active { filter: brightness(1.35); }
+#computer-screen.pc-mac .calc-key.fn { background: color-mix(in srgb, var(--cc-tile) 60%, #888); }
+#computer-screen.pc-mac .calc-key.op { background: #ff9f0a; color: #fff; font-size: 20px; }
+#computer-screen.pc-mac .calc-key.zero { grid-column: span 2; }
+
+    /* ---------- About / README windows ---------- */
+#computer-screen.pc-mac #win-about { width: 380px; height: auto; left: 32%; top: 10%; min-height: 0; }
+#computer-screen.pc-mac .about-body { padding: 22px 24px 18px; text-align: center; color: var(--win-text); }
+#computer-screen.pc-mac .about-body h2 { font-size: 19px; font-weight: 700; margin: 10px 0 2px; }
+#computer-screen.pc-mac .about-body .sub { font-size: 12px; opacity: 0.6; margin-bottom: 14px; }
+#computer-screen.pc-mac .about-specs { text-align: left; font-size: 12px; line-height: 1.9; border-top: 0.5px solid var(--win-border); padding-top: 12px; }
+#computer-screen.pc-mac .about-specs b { opacity: 0.55; font-weight: 600; display: inline-block; min-width: 78px; }
+#computer-screen.pc-mac #win-readme { width: min(560px, 92%); height: min(460px, calc(100% - 30px)); left: 22%; top: 7%; }
+#computer-screen.pc-mac .readme-body {
+      flex: 1; overflow: auto; padding: 16px 18px; font-family: 'SF Mono', Consolas, monospace;
+      font-size: 11px; line-height: 1.6; white-space: pre-wrap; color: var(--win-text); user-select: text;
+    }
+
+    /* ---------- Dock ---------- */
+#computer-screen.pc-mac #dock {
+      position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%);
+      z-index: 600; display: flex; align-items: flex-end; gap: 5px;
+      padding: 6px 10px; border-radius: 22px;
+      background: var(--dock-bg); border: 0.5px solid var(--dock-border);
+      backdrop-filter: blur(24px) saturate(1.6); -webkit-backdrop-filter: blur(24px) saturate(1.6);
+      box-shadow: 0 14px 44px rgba(0,0,0,0.4);
+    }
+#computer-screen.pc-mac .dock-item {
+      position: relative; width: 48px; display: flex; flex-direction: column; align-items: center;
+      background: transparent; border: none; cursor: pointer; transform-origin: 50% 100%;
+      transition: transform 0.12s ease-out; padding: 0 0 10px;
+    }
+#computer-screen.pc-mac .dock-item svg { width: 46px; height: 46px; display: block; filter: drop-shadow(0 3px 6px rgba(0,0,0,0.35)); }
+#computer-screen.pc-mac .dock-tip {
+      position: absolute; bottom: 66px; left: 50%; transform: translateX(-50%);
+      background: var(--menu-bg); color: var(--menu-text); font-size: 12px;
+      padding: 4px 10px; border-radius: 6px; white-space: nowrap; pointer-events: none;
+      opacity: 0; transition: opacity 0.15s; box-shadow: 0 6px 18px rgba(0,0,0,0.35); z-index: 10;
+    }
+#computer-screen.pc-mac .dock-item:hover .dock-tip { opacity: 1; }
+#computer-screen.pc-mac .dock-dot {
+      position: absolute; bottom: 2px; left: 50%; transform: translateX(-50%);
+      width: 5px; height: 5px; border-radius: 50%; background: var(--mb-text); opacity: 0;
+    }
+#computer-screen.pc-mac .dock-item.running .dock-dot { opacity: 0.9; }
+#computer-screen.pc-mac .dock-badge {
+      position: absolute; top: -4px; right: 0; min-width: 20px; height: 20px; padding: 0 5px;
+      background: #ff453a; border-radius: 10px; color: #fff; font-size: 11px; font-weight: 700;
+      display: flex; align-items: center; justify-content: center; box-shadow: 0 1px 4px rgba(0,0,0,0.4);
+    }
+#computer-screen.pc-mac .dock-sep { width: 1px; align-self: stretch; margin: 4px 3px 12px; background: var(--dock-border); }
+
+    /* ---------- Control Center ---------- */
+#computer-screen.pc-mac #cc-panel {
+      position: absolute; top: 32px; right: 10px; width: 320px; z-index: 700;
+      background: var(--cc-bg); backdrop-filter: blur(30px) saturate(1.7); -webkit-backdrop-filter: blur(30px) saturate(1.7);
+      border-radius: 14px; padding: 10px; display: none; grid-template-columns: 1fr; gap: 8px;
+      box-shadow: 0 18px 55px rgba(0,0,0,0.4), 0 0 0 0.5px var(--win-border); color: var(--win-text);
+      overflow: hidden;
+    }
+#computer-screen.pc-mac #cc-panel.open { display: grid; }
+#computer-screen.pc-mac .cc-tile { background: var(--cc-tile); border-radius: 12px; padding: 10px 12px; font-size: 12px; min-width: 0; overflow: hidden; }
+#computer-screen.pc-mac .cc-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-width: 0; }
+#computer-screen.pc-mac .cc-left { justify-content: flex-start; }
+#computer-screen.pc-mac .cc-row > div { min-width: 0; }
+#computer-screen.pc-mac .cc-label { font-weight: 600; font-size: 12px; }
+#computer-screen.pc-mac .cc-sub { opacity: 0.6; font-size: 11px; }
+#computer-screen.pc-mac .cc-icon { width: 26px; height: 26px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: rgba(0,0,0,0.25); margin-right: 8px; flex: 0 0 26px; }
+#computer-screen.pc-mac .switch {
+      width: 38px; height: 22px; border-radius: 11px; border: none; cursor: pointer;
+      background: rgba(120,120,128,0.32); position: relative; transition: background 0.2s; flex: 0 0 38px;
+    }
+#computer-screen.pc-mac .switch::after {
+      content: ''; position: absolute; top: 2px; left: 2px; width: 18px; height: 18px;
+      border-radius: 50%; background: #fff; transition: transform 0.2s; box-shadow: 0 1px 3px rgba(0,0,0,0.35);
+    }
+#computer-screen.pc-mac .switch.on { background: #30d158; }
+#computer-screen.pc-mac .switch.on::after { transform: translateX(16px); }
+#computer-screen.pc-mac .cc-slider { width: 100%; min-width: 0; appearance: none; -webkit-appearance: none; height: 26px; background: transparent; margin-top: 2px; }
+#computer-screen.pc-mac .cc-slider::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: rgba(120,120,128,0.4); }
+#computer-screen.pc-mac .cc-slider::-webkit-slider-thumb { appearance: none; width: 20px; height: 20px; border-radius: 50%; background: #fff; margin-top: -7px; box-shadow: 0 1px 4px rgba(0,0,0,0.4); }
+#computer-screen.pc-mac .cc-batt { display: flex; align-items: center; gap: 8px; font-size: 22px; font-weight: 600; }
+
+    /* ---------- Dim overlay (brightness) ---------- */
+#computer-screen.pc-mac #dim-overlay {
+      position: absolute; inset: 0; background: #000; opacity: var(--dim);
+      pointer-events: none; z-index: 900; transition: opacity 0.15s;
+    }
+
+    /* Exit button — subtle hint, not a Windows-style bar */
+#computer-screen.pc-mac #exit-pc {
+      position: absolute; bottom: 16px; right: 18px; z-index: 650;
+      background: rgba(0,0,0,0.45); color: rgba(255,255,255,0.85);
+      border: 0.5px solid rgba(255,255,255,0.25); padding: 6px 14px; border-radius: 999px;
+      cursor: pointer; font-size: 12px; backdrop-filter: blur(8px);
+    }
+#computer-screen.pc-mac #exit-pc:hover { background: rgba(0,0,0,0.6); color: #fff; }
+#computer-screen.pc-win #exit-pc { left: 14px; right: auto; bottom: 58px; border-radius: 8px; }
+
+
+    /* ---------- Режимы ПК (дом = mac, офис = Windows 11) ---------- */
+    #computer-screen:not(.pc-mac) #mb, #computer-screen:not(.pc-mac) #dock { display: none; }
+    #computer-screen:not(.pc-win) #taskbar, #computer-screen:not(.pc-win) #start-menu { display: none; }
+    #computer-screen:not(.pc-mac) .cc-mac { display: none; }
+    #computer-screen:not(.pc-win) .cc-win { display: none; }
+    #computer-screen .traffic, #computer-screen .win-controls { display: none; }
+    #computer-screen.pc-mac .traffic { display: flex; }
+    #computer-screen.pc-win .win-controls { display: flex; }
+    #computer-screen.pc-mac .win-app { display: flex; align-items: center; position: absolute; left: 0; right: 0; justify-content: center; pointer-events: none; }
+    #computer-screen.pc-mac .win-app svg { display: none; }
+    #computer-screen.pc-mac .win-caption { font-size: 13px; font-weight: 600; opacity: 0.88; }
+    #computer-screen.pc-mac #win-helpdesk, #computer-screen.pc-win #win-helpdesk { width: min(880px, 96%); height: min(540px, calc(100% - 60px)); left: 5%; top: 4%; }
+    #computer-screen .about-body.mac-only { display: none; }
+    #computer-screen.pc-mac .about-body.mac-only { display: block; }
+    #computer-screen.pc-mac .about-body.win-only { display: none; }
+    #computer-screen .desk-helpdesk { display: none; }
+    #computer-screen.pc-win .desk-helpdesk { display: flex; }
+    #computer-screen:not(.pc-win) #win-helpdesk { display: none !important; }
+    #computer-screen:not(.pc-mac) .i-mac { display: none; }
+    #computer-screen:not(.pc-win) .i-win { display: none; }
+
+
+    #computer-screen:not(.pc-win) .desk-helpdesk { display: none !important; }
+
     /* ---------- Job detail view (hh.ru vacancy page) ---------- */
     /* ---------- Job detail view (hh.ru vacancy page) ---------- */
     .job-detail { display: none; flex: 1; min-height: 0; flex-direction: column; }
@@ -645,29 +1072,6 @@
     .ch-opt:hover { border-color: #55678c; background: #202a3e; color: #fff; }
 
     /* ===== Office week ===== */
-    #ticket-overlay {
-      position: absolute; inset: 0; z-index: 350; display: none;
-      align-items: center; justify-content: center;
-      background: rgba(4,6,10,0.82); backdrop-filter: blur(2px);
-    }
-    #ticket-overlay.open { display: flex; }
-    .tk-window {
-      width: min(760px, 94vw); height: min(560px, 88vh);
-      background: #141821; border: 1px solid #2a3142; border-radius: 12px;
-      display: flex; flex-direction: column; overflow: hidden;
-      box-shadow: 0 30px 80px rgba(0,0,0,0.6); font-family: inherit;
-    }
-    .tk-header {
-      display: flex; align-items: center; gap: 10px; padding: 10px 14px;
-      background: #1a1f2b; border-bottom: 1px solid #242b3a;
-    }
-    .tk-dots { display: flex; gap: 6px; }
-    .tk-dots .dot { width: 11px; height: 11px; border-radius: 50%; }
-    .dot.r { background: #ff5f57; } .dot.y { background: #febc2e; } .dot.g { background: #28c840; }
-    .tk-title { flex: 1; text-align: center; color: #9aa4bd; font-size: 12px; letter-spacing: 1px; }
-    .tk-close { background: transparent; border: 1px solid #333d52; color: #8a93ab; border-radius: 6px;
-      padding: 4px 10px; font-size: 11px; cursor: pointer; }
-    .tk-close:hover { color: #fff; border-color: #55607a; }
     .tk-body { flex: 1; display: flex; min-height: 0; }
     .tk-list {
       width: 250px; border-right: 1px solid #242b3a; overflow-y: auto; padding: 8px;
@@ -731,24 +1135,101 @@
     <div id="interact-prompt">E — открыть MacBook</div>
 
     <div id="computer-screen">
+      <!-- ======= Menu bar ======= -->
+      <div id="mb">
+        <div class="mb-left">
+          <div class="mb-menu" id="apple-menu-wrap">
+            <button class="mb-btn mb-apple" id="apple-btn" aria-label="Apple menu">
+              <svg viewBox="0 0 384 512"><path d="M215 60c28-24 74-27 88-22-2 38-40 67-79 58-4-12-8-24-9-36z"/><path d="M192 152c-38-38-118-26-137 60-19 96 68 252 108 252 14 0 17-9 29-9s15 9 29 9c40 0 127-156 108-252-19-86-99-98-137-60z"/></svg>
+            </button>
+            <div class="mb-dropdown apple-dd" id="apple-dd">
+              <div class="menu-item" id="mi-about"><span class="check"></span>Об этом Mac</div>
+              <div class="menu-sep"></div>
+              <div class="menu-item checked" id="mi-theme"><span class="check">✓</span>Тёмная тема</div>
+              <div class="menu-sep"></div>
+              <div class="menu-item disabled"><span class="check"></span>Завершить сеанс Алексея…</div>
+            </div>
+          </div>
+          <span class="mb-appname" id="mb-appname">Finder</span>
+          <div class="mb-menu">
+            <button class="mb-btn mb-menu-btn" data-dd="dd-file">Файл</button>
+            <div class="mb-dropdown menu-dd" id="dd-file">
+              <div class="menu-item" data-act="close-win"><span class="check"></span>Закрыть окно<span class="shortcut">⌘W</span></div>
+              <div class="menu-item" data-act="min-win"><span class="check"></span>Свернуть<span class="shortcut">⌘M</span></div>
+            </div>
+          </div>
+          <div class="mb-menu">
+            <button class="mb-btn mb-menu-btn" data-dd="dd-edit">Правка</button>
+            <div class="mb-dropdown menu-dd" id="dd-edit">
+              <div class="menu-item disabled"><span class="check"></span>Отменить<span class="shortcut">⌘Z</span></div>
+              <div class="menu-sep"></div>
+              <div class="menu-item disabled"><span class="check"></span>Вырезать<span class="shortcut">⌘X</span></div>
+              <div class="menu-item disabled"><span class="check"></span>Копировать<span class="shortcut">⌘C</span></div>
+              <div class="menu-item disabled"><span class="check"></span>Вставить<span class="shortcut">⌘V</span></div>
+              <div class="menu-item disabled"><span class="check"></span>Выделить всё<span class="shortcut">⌘A</span></div>
+            </div>
+          </div>
+          <div class="mb-menu">
+            <button class="mb-btn mb-menu-btn" data-dd="dd-view">Вид</button>
+            <div class="mb-dropdown menu-dd" id="dd-view">
+              <div class="menu-item disabled"><span class="check"></span>В виде значков</div>
+              <div class="menu-item disabled"><span class="check"></span>В виде списка</div>
+            </div>
+          </div>
+          <div class="mb-menu">
+            <button class="mb-btn mb-menu-btn" data-dd="dd-window">Окно</button>
+            <div class="mb-dropdown menu-dd" id="dd-window">
+              <div class="menu-item" data-act="min-win"><span class="check"></span>Свернуть<span class="shortcut">⌘M</span></div>
+              <div class="menu-item" data-act="zoom-win"><span class="check"></span>Развернуть</div>
+              <div class="menu-item" data-act="close-win"><span class="check"></span>Закрыть<span class="shortcut">⌘W</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="mb-right">
+          <button class="mb-btn mb-icobtn" id="mb-wifi" title="Wi-Fi: HomeNet_5G">
+            <svg width="17" height="13" viewBox="0 0 17 13"><path fill="var(--mb-text)" d="M8.5 12.2 5.6 9a4.1 4.1 0 0 1 5.8 0L8.5 12.2zM3.4 7a7.3 7.3 0 0 1 10.2 0L12.2 8.5a5.2 5.2 0 0 0-7.4 0L3.4 7zM0.6 4a10.9 10.9 0 0 1 15.8 0l-1.5 1.5a8.8 8.8 0 0 0-12.8 0L0.6 4z"/></svg>
+          </button>
+          <button class="mb-btn mb-battery" id="mb-batt" title="Питание: 87%">
+            <svg width="25" height="12" viewBox="0 0 25 12"><rect x="0.5" y="0.5" width="21" height="11" rx="3.2" fill="none" stroke="var(--mb-text)" opacity="0.5"/><rect x="2.5" y="2.5" width="14.5" height="7" rx="1.6" fill="var(--mb-text)"/><path d="M23.5 4v4a2.2 2.2 0 0 0 0-4z" fill="var(--mb-text)" opacity="0.5"/></svg>
+            <span>87%</span>
+          </button>
+          <button class="mb-btn mb-icobtn" id="mb-cc-btn" title="Пункт управления">
+            <svg width="18" height="12" viewBox="0 0 18 12"><g fill="var(--mb-text)"><rect x="0" y="0" width="18" height="4.6" rx="2.3" opacity="0.35"/><circle cx="4.6" cy="2.3" r="2.3"/><rect x="0" y="7.4" width="18" height="4.6" rx="2.3" opacity="0.35"/><circle cx="13.4" cy="9.7" r="2.3"/></g></svg>
+          </button>
+          <span class="mb-datetime" id="mb-datetime">18 дек · 14:27</span>
+        </div>
+      </div>
+
       <!-- ======= Рабочий стол ======= -->
       <div id="mdesk">
-        <button class="desk-icon" id="desk-hd" style="top: 16px;">
-          <svg width="46" height="46" viewBox="0 0 48 48"><rect x="3" y="7" width="42" height="28" rx="3" fill="#1d4e70" stroke="#58b7e8"/><rect x="6" y="10" width="36" height="19" rx="1.5" fill="#0e2c42"/><rect x="6" y="10" width="36" height="19" rx="1.5" fill="url(#pcgrad)"/><defs><linearGradient id="pcgrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2f89c5"/><stop offset="1" stop-color="#12344e"/></linearGradient></defs><rect x="14" y="35.5" width="20" height="2.6" rx="1.3" fill="#3a3f47"/><rect x="9" y="38.5" width="30" height="2.2" rx="1.1" fill="#2a2e35"/></svg>
-          <span class="di-label">Этот компьютер</span>
+        <button class="desk-icon" id="desk-hd" style="top: 12px;">
+          <svg class="i-win" width="46" height="46" viewBox="0 0 48 48"><rect x="3" y="7" width="42" height="28" rx="3" fill="#1d4e70" stroke="#58b7e8"/><rect x="6" y="10" width="36" height="19" rx="1.5" fill="#0e2c42"/><rect x="6" y="10" width="36" height="19" rx="1.5" fill="url(#pcgrad)"/><defs><linearGradient id="pcgrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2f89c5"/><stop offset="1" stop-color="#12344e"/></linearGradient></defs><rect x="14" y="35.5" width="20" height="2.6" rx="1.3" fill="#3a3f47"/><rect x="9" y="38.5" width="30" height="2.2" rx="1.1" fill="#2a2e35"/></svg>
+          <svg class="i-mac" width="52" height="52" viewBox="0 0 52 52"><rect x="4" y="12" width="44" height="28" rx="6" fill="#d9d9de" stroke="#a7a7ae"/><rect x="8" y="33" width="36" height="2.6" rx="1.3" fill="#b9b9c0"/><circle cx="41" cy="37" r="1.6" fill="#30d158"/></svg>
+          <span class="di-label" id="desk-hd-label">Этот компьютер</span>
         </button>
-        <button class="desk-icon" id="desk-project" style="top: 118px;">
-          <svg width="46" height="46" viewBox="0 0 48 48"><path d="M3 12a3 3 0 0 1 3-3h12l4.6 5.4H42a3 3 0 0 1 3 3V37a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V12z" fill="#d7a944" stroke="#a87e2b"/><path d="M3 18h42v19a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V18z" fill="#eccb6d"/><path d="M3 18h42v4H3z" fill="#f5e08a" opacity="0.7"/></svg>
+        <button class="desk-icon" id="desk-project" style="top: 104px;">
+          <svg class="i-win" width="46" height="46" viewBox="0 0 48 48"><path d="M3 12a3 3 0 0 1 3-3h12l4.6 5.4H42a3 3 0 0 1 3 3V37a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V12z" fill="#d7a944" stroke="#a87e2b"/><path d="M3 18h42v19a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V18z" fill="#eccb6d"/><path d="M3 18h42v4H3z" fill="#f5e08a" opacity="0.7"/></svg>
+          <svg class="i-mac" width="52" height="52" viewBox="0 0 52 52"><path d="M4 13a4 4 0 0 1 4-4h11l5 6h20a4 4 0 0 1 4 4v22a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4V13z" fill="#4aa8ff" stroke="#2f7fd6"/><path d="M4 19h44v22a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4V19z" fill="#66baff"/></svg>
           <span class="di-label">sysadmin-horror</span>
         </button>
-        <button class="desk-icon" id="desk-bin" style="top: 220px;">
-          <svg width="46" height="46" viewBox="0 0 48 48"><path d="M13 14h22l-2.6 27a4 4 0 0 1-4 3.7H19.6a4 4 0 0 1-4-3.7L13 14z" fill="#7d828c" stroke="#575c66"/><path d="M9 14h30M18 14V9.5A2.5 2.5 0 0 1 20.5 7h7A2.5 2.5 0 0 1 30 9.5V14" fill="none" stroke="#575c66" stroke-width="2.4" stroke-linecap="round"/><path d="M20 21v15M24 21v15M28 21v15" stroke="#575c66" stroke-width="1.8" stroke-linecap="round"/></svg>
+        <button class="desk-icon desk-helpdesk" id="desk-helpdesk" style="top: 196px;">
+          <svg width="46" height="46" viewBox="0 0 48 48"><circle cx="24" cy="24" r="20" fill="#0f6cbd" stroke="#4cc2ff" stroke-width="2"/><path d="M17.5 19.5a6.5 6.5 0 1 1 9.6 5.7c-1.9 1.1-3.1 2-3.1 4.3" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/><circle cx="24" cy="36" r="2.2" fill="#fff"/></svg>
+          <span class="di-label">Helpdesk</span>
+        </button>
+        <button class="desk-icon" id="desk-bin" style="top: 288px;">
+          <svg class="i-win" width="46" height="46" viewBox="0 0 48 48"><path d="M13 14h22l-2.6 27a4 4 0 0 1-4 3.7H19.6a4 4 0 0 1-4-3.7L13 14z" fill="#7d828c" stroke="#575c66"/><path d="M9 14h30M18 14V9.5A2.5 2.5 0 0 1 20.5 7h7A2.5 2.5 0 0 1 30 9.5V14" fill="none" stroke="#575c66" stroke-width="2.4" stroke-linecap="round"/><path d="M20 21v15M24 21v15M28 21v15" stroke="#575c66" stroke-width="1.8" stroke-linecap="round"/></svg>
+          <svg class="i-mac" width="52" height="52" viewBox="0 0 52 52"><path d="M15 16h22l-2.2 25a4 4 0 0 1-4 3.6H21.2a4 4 0 0 1-4-3.6L15 16z" fill="#c9c9cf" stroke="#9a9aa2"/><path d="M12 16h28" stroke="#9a9aa2" stroke-width="2.2" stroke-linecap="round"/><path d="M21 16v-3.5A2.5 2.5 0 0 1 23.5 10h5A2.5 2.5 0 0 1 31 12.5V16" fill="none" stroke="#9a9aa2" stroke-width="2"/><path d="M23.5 23v13M28.5 23v13" stroke="#8e8e96" stroke-width="1.8" stroke-linecap="round"/></svg>
           <span class="di-label">Корзина</span>
         </button>
 
         <!-- ===== Проводник ===== -->
         <div class="mwin" id="win-finder" data-app="finder">
           <div class="mwin-bar">
+          <div class="traffic">
+              <button class="tl close" data-tl="close"><svg viewBox="0 0 10 10"><path d="M2 2l6 6M8 2L2 8" stroke="#5c0000" stroke-width="1.3" stroke-linecap="round"/></svg></button>
+              <button class="tl min" data-tl="min"><svg viewBox="0 0 10 10"><path d="M2 5h6" stroke="#5c3c00" stroke-width="1.3" stroke-linecap="round"/></svg></button>
+              <button class="tl zoom" data-tl="zoom"><svg viewBox="0 0 10 10"><path d="M2 8V4.5M2 8h3.5M8 2v3.5M8 2H4.5" stroke="#004d00" stroke-width="1.2" stroke-linecap="round" fill="none"/></svg></button>
+            </div>
             <div class="win-app">
               <svg width="16" height="16" viewBox="0 0 48 48"><path d="M3 12a3 3 0 0 1 3-3h12l4.6 5.4H42a3 3 0 0 1 3 3V37a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V12z" fill="#d7a944"/><path d="M3 18h42v19a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V18z" fill="#eccb6d"/></svg>
               <span class="win-caption" id="finder-title">sysadmin-horror</span>
@@ -783,6 +1264,11 @@
         <!-- ===== hh.ru в Edge ===== -->
         <div class="mwin" id="win-job" data-app="job">
           <div class="mwin-bar">
+          <div class="traffic">
+              <button class="tl close" data-tl="close"><svg viewBox="0 0 10 10"><path d="M2 2l6 6M8 2L2 8" stroke="#5c0000" stroke-width="1.3" stroke-linecap="round"/></svg></button>
+              <button class="tl min" data-tl="min"><svg viewBox="0 0 10 10"><path d="M2 5h6" stroke="#5c3c00" stroke-width="1.3" stroke-linecap="round"/></svg></button>
+              <button class="tl zoom" data-tl="zoom"><svg viewBox="0 0 10 10"><path d="M2 8V4.5M2 8h3.5M8 2v3.5M8 2H4.5" stroke="#004d00" stroke-width="1.2" stroke-linecap="round" fill="none"/></svg></button>
+            </div>
             <div class="win-app">
               <svg width="16" height="16" viewBox="0 0 32 32"><circle cx="16" cy="16" r="13" fill="#0c84c6"/><path d="M29 17c-1-6.5-6.4-11-13-11-5.5 0-9.3 3.2-11 8.2.8 3.6 4 6 8 6 3.4 0 5.8-1.8 7-5 .4-1.3-.4-2.6-2-2.6-1.3 0-2.1.8-2.9 2.3" fill="none" stroke="#3ee0c0" stroke-width="2.6" stroke-linecap="round"/></svg>
               <span class="win-caption">hh.ru — Microsoft Edge</span>
@@ -816,6 +1302,11 @@
         <!-- ===== Почта ===== -->
         <div class="mwin" id="win-mail" data-app="mail">
           <div class="mwin-bar">
+          <div class="traffic">
+              <button class="tl close" data-tl="close"><svg viewBox="0 0 10 10"><path d="M2 2l6 6M8 2L2 8" stroke="#5c0000" stroke-width="1.3" stroke-linecap="round"/></svg></button>
+              <button class="tl min" data-tl="min"><svg viewBox="0 0 10 10"><path d="M2 5h6" stroke="#5c3c00" stroke-width="1.3" stroke-linecap="round"/></svg></button>
+              <button class="tl zoom" data-tl="zoom"><svg viewBox="0 0 10 10"><path d="M2 8V4.5M2 8h3.5M8 2v3.5M8 2H4.5" stroke="#004d00" stroke-width="1.2" stroke-linecap="round" fill="none"/></svg></button>
+            </div>
             <div class="win-app">
               <svg width="16" height="16" viewBox="0 0 48 48"><rect x="3" y="10" width="42" height="28" rx="3.5" fill="#0f6cbd"/><path d="M5 13 24 27 43 13" fill="none" stroke="#bfe4ff" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/></svg>
               <span class="win-caption">Входящие — Почта</span>
@@ -852,6 +1343,11 @@
         <!-- ===== Блокнот (заметка) ===== -->
         <div class="mwin" id="win-notes" data-app="notes">
           <div class="mwin-bar">
+          <div class="traffic">
+              <button class="tl close" data-tl="close"><svg viewBox="0 0 10 10"><path d="M2 2l6 6M8 2L2 8" stroke="#5c0000" stroke-width="1.3" stroke-linecap="round"/></svg></button>
+              <button class="tl min" data-tl="min"><svg viewBox="0 0 10 10"><path d="M2 5h6" stroke="#5c3c00" stroke-width="1.3" stroke-linecap="round"/></svg></button>
+              <button class="tl zoom" data-tl="zoom"><svg viewBox="0 0 10 10"><path d="M2 8V4.5M2 8h3.5M8 2v3.5M8 2H4.5" stroke="#004d00" stroke-width="1.2" stroke-linecap="round" fill="none"/></svg></button>
+            </div>
             <div class="win-app">
               <svg width="16" height="16" viewBox="0 0 48 48"><path d="M12 3h16l9 9v33a3 3 0 0 1-3 3H12a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3z" fill="#3a77d6" stroke="#1d4e96"/><path d="M28 3v9h9" fill="#6ea8ff"/><path d="M16 22h16M16 29h16M16 36h10" stroke="#eaf3ff" stroke-width="2.4" stroke-linecap="round"/></svg>
               <span class="win-caption">Заметки.txt — Блокнот</span>
@@ -876,6 +1372,11 @@
         <!-- ===== Терминал ===== -->
         <div class="mwin" id="win-term" data-app="term">
           <div class="mwin-bar">
+          <div class="traffic">
+              <button class="tl close" data-tl="close"><svg viewBox="0 0 10 10"><path d="M2 2l6 6M8 2L2 8" stroke="#5c0000" stroke-width="1.3" stroke-linecap="round"/></svg></button>
+              <button class="tl min" data-tl="min"><svg viewBox="0 0 10 10"><path d="M2 5h6" stroke="#5c3c00" stroke-width="1.3" stroke-linecap="round"/></svg></button>
+              <button class="tl zoom" data-tl="zoom"><svg viewBox="0 0 10 10"><path d="M2 8V4.5M2 8h3.5M8 2v3.5M8 2H4.5" stroke="#004d00" stroke-width="1.2" stroke-linecap="round" fill="none"/></svg></button>
+            </div>
             <div class="win-app">
               <svg width="16" height="16" viewBox="0 0 48 48"><rect x="3" y="6" width="42" height="36" rx="4" fill="#0c0c0c" stroke="#3a3f47"/><path d="M11 17l8.5 7L11 31" stroke="#4cc2ff" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M22 31h13" stroke="#4cc2ff" stroke-width="2.6" stroke-linecap="round"/></svg>
               <span class="win-caption">Windows PowerShell</span>
@@ -900,6 +1401,11 @@
         <!-- ===== Калькулятор ===== -->
         <div class="mwin" id="win-calc" data-app="calc">
           <div class="mwin-bar">
+          <div class="traffic">
+              <button class="tl close" data-tl="close"><svg viewBox="0 0 10 10"><path d="M2 2l6 6M8 2L2 8" stroke="#5c0000" stroke-width="1.3" stroke-linecap="round"/></svg></button>
+              <button class="tl min" data-tl="min"><svg viewBox="0 0 10 10"><path d="M2 5h6" stroke="#5c3c00" stroke-width="1.3" stroke-linecap="round"/></svg></button>
+              <button class="tl zoom" data-tl="zoom"><svg viewBox="0 0 10 10"><path d="M2 8V4.5M2 8h3.5M8 2v3.5M8 2H4.5" stroke="#004d00" stroke-width="1.2" stroke-linecap="round" fill="none"/></svg></button>
+            </div>
             <div class="win-app">
               <svg width="16" height="16" viewBox="0 0 48 48"><rect x="8" y="3" width="32" height="42" rx="4" fill="#1f1f1f" stroke="#3a3f47"/><rect x="14" y="9" width="20" height="9" rx="1.5" fill="#0c0c0c"/><g fill="#6b7078"><rect x="14" y="23" width="4.6" height="4.6" rx="1"/><rect x="21.7" y="23" width="4.6" height="4.6" rx="1"/><rect x="29.4" y="23" width="4.6" height="4.6" rx="1"/><rect x="14" y="31" width="4.6" height="4.6" rx="1"/><rect x="21.7" y="31" width="4.6" height="4.6" rx="1"/><rect x="29.4" y="31" width="4.6" height="4.6" rx="1"/><rect x="14" y="39" width="11.3" height="4.6" rx="1"/></g><rect x="29.4" y="39" width="4.6" height="4.6" rx="1" fill="#4cc2ff"/></svg>
               <span class="win-caption">Калькулятор</span>
@@ -919,6 +1425,11 @@
         <!-- ===== Система (О программе) ===== -->
         <div class="mwin" id="win-about" data-app="about">
           <div class="mwin-bar">
+          <div class="traffic">
+              <button class="tl close" data-tl="close"><svg viewBox="0 0 10 10"><path d="M2 2l6 6M8 2L2 8" stroke="#5c0000" stroke-width="1.3" stroke-linecap="round"/></svg></button>
+              <button class="tl min" data-tl="min"><svg viewBox="0 0 10 10"><path d="M2 5h6" stroke="#5c3c00" stroke-width="1.3" stroke-linecap="round"/></svg></button>
+              <button class="tl zoom" data-tl="zoom"><svg viewBox="0 0 10 10"><path d="M2 8V4.5M2 8h3.5M8 2v3.5M8 2H4.5" stroke="#004d00" stroke-width="1.2" stroke-linecap="round" fill="none"/></svg></button>
+            </div>
             <div class="win-app">
               <svg width="16" height="16" viewBox="0 0 48 48"><rect x="4" y="6" width="40" height="27" rx="3" fill="#1d4e70" stroke="#58b7e8"/><rect x="7" y="9" width="34" height="18" rx="1.5" fill="#0e2c42"/><rect x="15" y="33.5" width="18" height="2.2" rx="1.1" fill="#3a3f47"/></svg>
               <span class="win-caption">Система</span>
@@ -930,7 +1441,19 @@
             </div>
           </div>
           <div class="mwin-body">
-            <div class="about-body">
+            <div class="about-body mac-only">
+              <svg width="72" height="72" viewBox="0 0 384 512"><path fill="var(--win-text)" d="M215 60c28-24 74-27 88-22-2 38-40 67-79 58-4-12-8-24-9-36z"/><path fill="var(--win-text)" d="M192 152c-38-38-118-26-137 60-19 96 68 252 108 252 14 0 17-9 29-9s15 9 29 9c40 0 127-156 108-252-19-86-99-98-137-60z"/></svg>
+              <h2>MacBook Pro</h2>
+              <div class="sub">14 дюймов · ноябрь 2024</div>
+              <div class="about-specs">
+                <div><b>Чип</b> Apple M4 Pro</div>
+                <div><b>Память</b> 36 ГБ</div>
+                <div><b>Серийный</b> C02XL0AAJHD3</div>
+                <div><b>macOS</b> Sequoia 15.2 (24C101)</div>
+                <div><b>Дисплей</b> Liquid Retina XDR, 3024×1964</div>
+              </div>
+            </div>
+            <div class="about-body win-only">
               <svg width="88" height="88" viewBox="0 0 96 96"><rect x="4" y="10" width="88" height="56" rx="5" fill="#12344e" stroke="#58b7e8" stroke-width="2"/><rect x="10" y="16" width="76" height="44" rx="2" fill="#0e2c42"/><rect x="26" y="70" width="44" height="5" rx="2" fill="#2a2e35"/><path d="M34 45l8-8 8 8M42 37v16" stroke="#4cc2ff" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
               <h2>DESKTOP-NBR7X2</h2>
               <div class="sub">Windows 11 Pro · 64-разрядная</div>
@@ -949,6 +1472,11 @@
         <!-- ===== README в Блокноте ===== -->
         <div class="mwin" id="win-readme" data-app="readme">
           <div class="mwin-bar">
+          <div class="traffic">
+              <button class="tl close" data-tl="close"><svg viewBox="0 0 10 10"><path d="M2 2l6 6M8 2L2 8" stroke="#5c0000" stroke-width="1.3" stroke-linecap="round"/></svg></button>
+              <button class="tl min" data-tl="min"><svg viewBox="0 0 10 10"><path d="M2 5h6" stroke="#5c3c00" stroke-width="1.3" stroke-linecap="round"/></svg></button>
+              <button class="tl zoom" data-tl="zoom"><svg viewBox="0 0 10 10"><path d="M2 8V4.5M2 8h3.5M8 2v3.5M8 2H4.5" stroke="#004d00" stroke-width="1.2" stroke-linecap="round" fill="none"/></svg></button>
+            </div>
             <div class="win-app">
               <svg width="16" height="16" viewBox="0 0 48 48"><path d="M12 3h16l9 9v33a3 3 0 0 1-3 3H12a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3z" fill="#3a77d6" stroke="#1d4e96"/><path d="M28 3v9h9" fill="#6ea8ff"/></svg>
               <span class="win-caption">README.md — Блокнот</span>
@@ -961,7 +1489,32 @@
           </div>
           <div class="mwin-body"><div class="readme-body" id="readme-body"></div></div>
         </div>
+        <!-- ===== Helpdesk ===== -->
+        <div class="mwin" id="win-helpdesk" data-app="helpdesk">
+          <div class="mwin-bar">
+            <div class="win-app">
+              <svg width="16" height="16" viewBox="0 0 48 48"><circle cx="24" cy="24" r="19" fill="#0f6cbd" stroke="#4cc2ff" stroke-width="2.4"/><path d="M18.2 20a6.3 6.3 0 1 1 9.3 5.5c-1.8 1.1-3 1.9-3 4.1" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round"/><circle cx="24.5" cy="36" r="2" fill="#fff"/></svg>
+              <span class="win-caption">Helpdesk — Northbridge Systems</span>
+            </div>
+            <div class="win-controls">
+              <button class="wc wc-min" data-tl="min" title="Свернуть"><svg viewBox="0 0 12 12"><path d="M2.5 6h7" stroke="currentColor" stroke-width="1.1"/></svg></button>
+              <button class="wc wc-max" data-tl="zoom" title="Развернуть"><svg viewBox="0 0 12 12"><rect x="3" y="3" width="6" height="6" fill="none" stroke="currentColor" stroke-width="1.1"/></svg></button>
+              <button class="wc wc-close" data-tl="close" title="Закрыть"><svg viewBox="0 0 12 12"><path d="M3 3l6 6M9 3l-6 6" stroke="currentColor" stroke-width="1.1"/></svg></button>
+            </div>
+          </div>
+          <div class="mwin-body">
+            <div class="tk-body">
+              <div class="tk-list" id="tk-list"></div>
+              <div class="tk-detail" id="tk-detail"><div class="tk-empty">Выберите тикет слева…</div></div>
+            </div>
+            <div class="tk-footer"><span id="tk-day-label">День 1 · 23 декабря</span><span id="tk-progress">0/4</span></div>
+          </div>
+        </div>
+
       </div><!-- /mdesk -->
+
+      <!-- ======= Dock ======= -->
+      <div id="dock" aria-label="Dock"></div>
 
       <!-- ======= Пуск ======= -->
       <div id="start-menu" aria-label="Пуск">
@@ -990,7 +1543,45 @@
 
       <!-- ======= Центр уведомлений ======= -->
       <div id="cc-panel">
-        <div class="qs-grid" id="qs-grid"></div>
+        <div class="cc-mac">
+          <div class="cc-tile">
+            <div class="cc-row">
+              <div class="cc-row cc-left">
+                <span class="cc-icon"><svg width="15" height="15" viewBox="0 0 15 15"><path fill="#ffd60a" d="M7.5.5a7 7 0 0 0 0 14 5.6 5.6 0 0 1 0-14z"/></svg></span>
+                <div><div class="cc-label">Фокус</div><div class="cc-sub" id="cc-dnd-state">Выключен</div></div>
+              </div>
+              <button class="switch" id="cc-mac-dnd" aria-label="Фокус"></button>
+            </div>
+          </div>
+          <div class="cc-tile">
+            <div class="cc-row">
+              <div class="cc-row cc-left">
+                <span class="cc-icon"><svg width="14" height="14" viewBox="0 0 14 14"><circle cx="7" cy="7" r="3.4" fill="#f5f5f7"/><g stroke="#f5f5f7" stroke-width="1.3" stroke-linecap="round"><path d="M7 0.5v2M7 11.5v2M0.5 7h2M11.5 7h2M2.4 2.4l1.4 1.4M10.2 10.2l1.4 1.4M2.4 11.6l1.4-1.4M10.2 3.8l1.4-1.4"/></g></svg></span>
+                <div><div class="cc-label">Тёмная тема</div><div class="cc-sub">или светлая</div></div>
+              </div>
+              <button class="switch on" id="cc-mac-theme" aria-label="Тёмная тема"></button>
+            </div>
+          </div>
+          <div class="cc-tile">
+            <div class="cc-row">
+              <div class="cc-row cc-left">
+                <span class="cc-icon"><svg width="14" height="11" viewBox="0 0 14 11"><path fill="#f5f5f7" d="M7 10.2 4.6 7.6a3.4 3.4 0 0 1 4.8 0L7 10.2zM2.7 5.7a6.1 6.1 0 0 1 8.6 0L9.9 7.1a4.3 4.3 0 0 0-5.8 0L2.7 5.7zM.2 3.1a9.3 9.3 0 0 1 13.6 0l-1.4 1.4a7.4 7.4 0 0 0-10.8 0L.2 3.1z"/></svg></span>
+                <div class="cc-label">Wi-Fi</div>
+              </div>
+              <div class="cc-sub">HomeNet_5G</div>
+            </div>
+          </div>
+          <div class="cc-tile">
+            <div class="cc-label" style="margin-bottom:2px;">Яркость</div>
+            <input class="cc-slider" type="range" id="cc-mac-brightness" min="20" max="100" value="100" />
+          </div>
+          <div class="cc-tile">
+            <div class="cc-label" style="margin-bottom:2px;">Звук</div>
+            <input class="cc-slider" type="range" id="cc-mac-volume" min="0" max="100" value="55" />
+          </div>
+        </div>
+        <div class="cc-win">
+          <div class="qs-grid" id="qs-grid"></div>
         <div class="qs-sliders">
           <div class="qs-slider-row">
             <svg width="18" height="18" viewBox="0 0 18 18"><circle cx="9" cy="9" r="3.6" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M9 .8v2.4M9 14.8v2.4M.8 9h2.4M14.8 9h2.4M3 3l1.7 1.7M13.3 13.3 15 15M3 15l1.7-1.7M13.3 4.7 15 3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
@@ -1004,6 +1595,7 @@
         <div class="qs-notes">
           <div class="qs-notes-head"><span>Уведомления</span><button class="qs-clear" id="qs-clear">Очистить все</button></div>
           <div class="qs-notes-list" id="qs-notes-list"></div>
+        </div>
         </div>
       </div>
 
@@ -1020,12 +1612,7 @@
           <div id="taskbar-pins"></div>
         </div>
         <div class="tb-tray">
-          <button class="tb-tray-btn" id="tb-hidden" title="Скрытые значки">^</button>
-          <button class="tb-tray-btn" id="tb-wifi" title="HomeNet_5G · Подключено, защищено">
-            <svg width="17" height="13" viewBox="0 0 17 13"><path fill="currentColor" d="M8.5 12.2 5.6 9a4.1 4.1 0 0 1 5.8 0L8.5 12.2zM3.4 7a7.3 7.3 0 0 1 10.2 0L12.2 8.5a5.2 5.2 0 0 0-7.4 0L3.4 7zM0.6 4a10.9 10.9 0 0 1 15.8 0l-1.5 1.5a8.8 8.8 0 0 0-12.8 0L0.6 4z"/></svg>
-          </button>
-          <button class="tb-tray-btn" id="tb-sound" title="Динамики (Realtek(R) Audio) · 55%">
-            <svg width="17" height="13" viewBox="0 0 18 18"><path fill="currentColor" d="M2 6.8v4.4h3.2L9.5 14.4V3.6L5.2 6.8H2z"/><path d="M12.6 6.4a2.7 2.7 0 0 1 0 5.2M14.6 4.2a5.6 5.6 0 0 1 0 9.6" stroke="currentColor" stroke-width="1.3" fill="none" stroke-linecap="round"/></svg>
+          <button class="tb-tray-btn" id="tb-hidden" title="Скрытые значки">^</buttone-width="1.3" fill="none" stroke-linecap="round"/></svg>
           </button>
           <button class="tb-tray-btn" id="tb-batt" title="Питание: 87% · Осталось 3:12">
             <svg width="24" height="12" viewBox="0 0 25 12"><rect x="0.5" y="0.5" width="21" height="11" rx="3" fill="none" stroke="currentColor" opacity="0.55"/><rect x="2.5" y="2.5" width="14.5" height="7" rx="1.4" fill="currentColor"/><path d="M23.5 4v4a2.2 2.2 0 0 0 0-4z" fill="currentColor" opacity="0.55"/></svg>
@@ -1042,20 +1629,6 @@
       <button id="exit-pc">Esc — закрыть ПК</button>
     </div>
 
-    <div id="ticket-overlay">
-      <div class="tk-window">
-        <div class="tk-header">
-          <div class="tk-dots"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span></div>
-          <div class="tk-title">HELPDESK · NORTHBRIDGE SYSTEMS</div>
-          <button class="tk-close" id="ticket-close">Закрыть</button>
-        </div>
-        <div class="tk-body">
-          <div class="tk-list" id="tk-list"></div>
-          <div class="tk-detail" id="tk-detail"><div class="tk-empty">Выберите тикет слева…</div></div>
-        </div>
-        <div class="tk-footer"><span id="tk-day-label">День 1 · 23 декабря</span><span id="tk-progress">0/4</span></div>
-      </div>
-    </div>
     <div id="choice-overlay">
       <div class="ch-window">
         <div class="ch-text" id="ch-text"></div>
@@ -1112,6 +1685,10 @@
       lookingAtBed: false,
       lookingAtFridge: false,
       lookingAtDoor: false,
+      lookingAtMetro: false,
+      lookingAtPathEnd: false,
+      lookingAtBusStop: false,
+      busArrived: false,
       lookingAtDesk: false,
       lookingAtOleg: false,
       lookingAtMasha: false,
@@ -1197,7 +1774,8 @@
     let officeScene = null; // строится лениво в createOffice()
     function activeScene() {
       if (state.sceneId === 'office' && officeScene) return officeScene;
-      if (state.sceneId === 'street' && streetScene) return streetScene;
+      if (state.sceneId === 'street' && homeStreetScene) return homeStreetScene;
+      if (state.sceneId === 'street-office' && streetScene) return streetScene;
       if (state.sceneId === 'metro' && metroScene) return metroScene;
       if (state.sceneId === 'marshrutka' && busScene) return busScene;
       return scene;
@@ -2249,7 +2827,9 @@
 
     // ===================== COMMUTE SCENES =====================
     let streetScene = null, metroScene = null, busScene = null;
+    let homeStreetScene = null, bus1 = null, bus1X = -46, bus1OffsetX = 0, bus1BaseY = 0;
     let snowPoints = null;
+    let homeStreetSnow = null, streetSnow = null;
     // Маршрутка №61: ПАЗ ездит по одному и тому же куску улицы
     const BUS_HOME_Z = 1.2, BUS_OFFICE_Z = -16.2;
     let busObj = null, busBaseY = 0, busOffsetZ = 0, busZ = BUS_HOME_Z, busPendingZ = null;
@@ -2343,13 +2923,63 @@
       return new THREE.CanvasTexture(c);
     }
 
-    function addSnow(scene, count = 260) {
+    function makeRadialTex(color) {
+      const c = document.createElement('canvas'); c.width = c.height = 128;
+      const g = c.getContext('2d');
+      const grad = g.createRadialGradient(64, 64, 2, 64, 64, 64);
+      grad.addColorStop(0, color);
+      grad.addColorStop(0.45, 'rgba(255,180,106,0.35)');
+      grad.addColorStop(1, 'rgba(255,180,106,0)');
+      g.fillStyle = grad; g.fillRect(0, 0, 128, 128);
+      return new THREE.CanvasTexture(c);
+    }
+    function makeRoadTex() {
+      const c = document.createElement('canvas'); c.width = 512; c.height = 256;
+      const g = c.getContext('2d');
+      g.fillStyle = '#242428'; g.fillRect(0, 0, 512, 256);
+      for (let i = 0; i < 2600; i++) {
+        g.fillStyle = 'rgba(255,255,255,' + (Math.random() * 0.05 + 0.02) + ')';
+        g.fillRect(Math.random() * 512, Math.random() * 256, 1.6, 1.6);
+      }
+      g.fillStyle = '#3f3f45';
+      g.fillRect(0, 0, 512, 3); g.fillRect(0, 253, 512, 3);
+      g.fillStyle = '#c9c7bb';
+      g.fillRect(0, 10, 512, 4); g.fillRect(0, 242, 512, 4);
+      g.fillStyle = '#ddd9cb';
+      for (let x = 0; x < 512; x += 96) g.fillRect(x + 8, 125, 52, 6);
+      const t = new THREE.CanvasTexture(c);
+      t.wrapS = t.wrapT = THREE.RepeatWrapping;
+      t.repeat.set(9, 1); t.anisotropy = 8;
+      return t;
+    }
+    function makeWindowsTex(litRatio) {
+      const c = document.createElement('canvas'); c.width = 128; c.height = 256;
+      const g = c.getContext('2d');
+      g.fillStyle = '#000000'; g.fillRect(0, 0, 128, 256);
+      for (let y = 14; y < 246; y += 26) {
+        for (let x = 10; x < 122; x += 22) {
+          if (Math.random() < (litRatio || 0.24)) {
+            g.fillStyle = Math.random() < 0.75 ? '#ffd9a0' : '#bcd4ff';
+            g.globalAlpha = 0.55 + Math.random() * 0.45;
+            g.fillRect(x, y, 11, 15);
+          } else {
+            g.fillStyle = '#05070d';
+            g.globalAlpha = 1;
+            g.fillRect(x, y, 11, 15);
+          }
+        }
+      }
+      g.globalAlpha = 1;
+      return new THREE.CanvasTexture(c);
+    }
+
+    function addSnow(scene, count = 260, spreadX = 15, spreadZ = 64, offsetX = 0, offsetZ = 0) {
       const geo = new THREE.BufferGeometry();
       const pos = new Float32Array(count * 3);
       for (let i = 0; i < count; i++) {
-        pos[i * 3] = (Math.random() - 0.5) * 15;
+        pos[i * 3] = (Math.random() - 0.5) * spreadX + offsetX;
         pos[i * 3 + 1] = Math.random() * 3.2;
-        pos[i * 3 + 2] = (Math.random() - 0.5) * 64;
+        pos[i * 3 + 2] = (Math.random() - 0.5) * spreadZ + offsetZ;
       }
       geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
       const c = document.createElement('canvas'); c.width = c.height = 32;
@@ -2359,12 +2989,14 @@
         map: new THREE.CanvasTexture(c), size: 0.09, transparent: true,
         opacity: 0.9, depthWrite: false, sizeAttenuation: true
       });
-      snowPoints = new THREE.Points(geo, mat);
-      scene.add(snowPoints);
+      const pts = new THREE.Points(geo, mat);
+      scene.add(pts);
+      return pts;
     }
-    function updateSnow(delta) {
-      if (!snowPoints) return;
-      const pos = snowPoints.geometry.attributes.position;
+    function updateSnow(delta, pts) {
+      pts = pts || snowPoints;
+      if (!pts) return;
+      const pos = pts.geometry.attributes.position;
       for (let i = 0; i < pos.count; i++) {
         let y = pos.getY(i) - delta * (0.55 + (i % 5) * 0.09);
         if (y < 0) y = 3.2;
@@ -2573,7 +3205,7 @@
       homeFlood.position.set(2.2, 4.6, 27.0);
       streetScene.add(homeFlood);
 
-      addSnow(streetScene, 300);
+      streetSnow = addSnow(streetScene, 300);
       // Коллизии улицы (круги на XZ; ПАЗ добавляется динамически в setScene)
       state.streetStatic = [
         { x: -6.5, z: 36.6, r: 4.1 },                    // дом игрока (GLB)
@@ -2599,6 +3231,277 @@
       ];
       console.log('Street built');
     }
+
+    function createHomeStreet() {
+      homeStreetScene = new THREE.Scene();
+      homeStreetScene.background = new THREE.Color(0x4a3a46);
+      homeStreetScene.fog = new THREE.FogExp2(0x4a3a46, 0.02);
+
+      // Свет: низкое зимнее солнце (сумерки-рассвет) + холодный отскок
+      homeStreetScene.add(new THREE.HemisphereLight(0xe8cfda, 0x50424c, 1.35));
+      const sun = new THREE.DirectionalLight(0xffc288, 1.7);
+      sun.position.set(24, 7, -7);
+      homeStreetScene.add(sun);
+      const cool = new THREE.DirectionalLight(0x8fa4cf, 0.5);
+      cool.position.set(-12, 12, 16);
+      homeStreetScene.add(cool);
+
+      // Снежная земля
+      const ground = new THREE.Mesh(
+        new THREE.PlaneGeometry(130, 72),
+        new THREE.MeshStandardMaterial({ map: makeSpeckleTex('#bcc0d2', [['rgba(255,255,255,0.55)', 480, 3], ['#878da4', 320, 2]], 256, [12, 7]), roughness: 1 })
+      );
+      ground.rotation.x = -Math.PI / 2; ground.position.set(2, -0.02, 0); homeStreetScene.add(ground);
+
+      // Восходящее солнце над горизонтом
+      const sunDisc = new THREE.Mesh(new THREE.CircleGeometry(2.7, 32), new THREE.MeshBasicMaterial({ color: 0xffe3b3, fog: false }));
+      sunDisc.position.set(36.5, 2.3, -8); sunDisc.rotation.y = -Math.PI / 2; homeStreetScene.add(sunDisc);
+      const sunGlow = new THREE.Mesh(new THREE.PlaneGeometry(40, 17), new THREE.MeshBasicMaterial({ map: makeRadialTex('#ffcf96'), transparent: true, depthWrite: false, fog: false, blending: THREE.AdditiveBlending }));
+      sunGlow.position.set(36.2, 2.7, -8); sunGlow.rotation.y = -Math.PI / 2; homeStreetScene.add(sunGlow);
+
+      // Дальняя многоэтажная застройка (силуэты с окнами)
+      const winTex = makeWindowsTex(0.16);
+      const blockMat = new THREE.MeshStandardMaterial({ color: 0x171824, roughness: 0.95, emissive: 0xffffff, emissiveMap: winTex, emissiveIntensity: 0.5 });
+      const skyline = [
+        [-28, -17, 6.5, 11, 5], [-19, -19, 8, 15, 6], [-9, -17.5, 7, 9, 5], [1, -20, 10, 17, 6.5],
+        [12, -18, 7.5, 12.5, 5.5], [22, -20, 9, 14, 6], [31, -17, 6, 10, 5], [40, -19, 8, 13, 5.5],
+        [-24, 15, 8, 12, 6], [-11, 16.5, 9, 14, 6.5], [3, 15.5, 7, 10, 5], [18, 16, 8.5, 13, 6]
+      ];
+      skyline.forEach(([x, z, w, h, d]) => {
+        const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), blockMat);
+        b.position.set(x, h / 2, z);
+        homeStreetScene.add(b);
+      });
+
+      // Дорога: процедурный асфальт с разметкой
+      const road = new THREE.Mesh(
+        new THREE.PlaneGeometry(98, 7.4),
+        new THREE.MeshStandardMaterial({ map: makeRoadTex(), roughness: 0.94 })
+      );
+      road.rotation.x = -Math.PI / 2; road.position.set(1, 0.012, 0); homeStreetScene.add(road);
+      // Тротуары (тёмный спрессованный снег)
+      const paveMat = new THREE.MeshStandardMaterial({ color: 0x2f2f36, roughness: 0.98 });
+      const paveN = new THREE.Mesh(new THREE.PlaneGeometry(98, 2.1), paveMat);
+      paveN.rotation.x = -Math.PI / 2; paveN.position.set(1, 0.006, -4.75); homeStreetScene.add(paveN);
+      const paveS = paveN.clone(); paveS.position.z = 4.75; homeStreetScene.add(paveS);
+
+      // Пешеходные дорожки (тёмный гравий)
+      const pathMat = new THREE.MeshStandardMaterial({ color: 0x232329, roughness: 1 });
+      const mkPath = (w, d, x, z) => {
+        const p = new THREE.Mesh(new THREE.PlaneGeometry(w, d), pathMat);
+        p.rotation.x = -Math.PI / 2; p.position.set(x, 0.004, z); homeStreetScene.add(p);
+      };
+      mkPath(30.5, 1.7, -1.8, -6.3);   // тропинка метро → дом (север)
+      mkPath(1.7, 3.1, 0, -4.95);      // соединитель зебра → север
+      mkPath(1.7, 2.3, 0, 4.6);        // соединитель зебра → остановка
+      mkPath(33.5, 1.8, 18.4, 6.3);    // тропинка остановка → промзона (восток)
+      mkPath(1.7, 4.4, 11.5, -8.4);    // отрог к подъезду дома
+
+      // Зебра (белый параллельно движению)
+      const zebraMat = new THREE.MeshBasicMaterial({ color: 0xe6e4d8 });
+      for (let i = 0; i < 8; i++) {
+        const bar = new THREE.Mesh(new THREE.PlaneGeometry(2.9, 0.5), zebraMat);
+        bar.rotation.x = -Math.PI / 2;
+        bar.position.set(0, 0.016, -3.2 + i * 0.92);
+        homeStreetScene.add(bar);
+      }
+
+      // Живая изгородь: две линии вдоль дороги с разрывами
+      const hedgeBush = (x, z, s) => {
+        const g = new THREE.Group();
+        const body = new THREE.Mesh(new THREE.IcosahedronGeometry(0.82, 0), new THREE.MeshStandardMaterial({ color: 0x1f2f24, roughness: 1, flatShading: true }));
+        body.scale.y = 0.78; body.position.y = 0.52; g.add(body);
+        const cap = new THREE.Mesh(new THREE.IcosahedronGeometry(0.66, 0), new THREE.MeshStandardMaterial({ color: 0xcdd2e2, roughness: 1, flatShading: true }));
+        cap.scale.set(1, 0.42, 1); cap.position.y = 0.88; g.add(cap);
+        g.position.set(x, 0, z);
+        g.scale.setScalar(s);
+        g.rotation.y = Math.random() * Math.PI;
+        homeStreetScene.add(g);
+      };
+      const hedgeLine = (z, gaps) => {
+        for (let x = -31; x <= 34; x += 1.55) {
+          if (gaps.some(([a, b]) => x > a && x < b)) continue;
+          hedgeBush(x + (Math.random() - 0.5) * 0.5, z + (Math.random() - 0.5) * 0.3, 0.72 + Math.random() * 0.3);
+        }
+      };
+      hedgeLine(-4.85, [[-2.6, 2.6], [-17.0, -10.4], [10.6, 16.4]]);
+      hedgeLine(4.85, [[-2.6, 2.6], [29.5, 36]]);
+
+      // Фонари (тёплая сумеречная подсветка, ещё включены)
+      const poleMat = new THREE.MeshStandardMaterial({ color: 0x23262c, roughness: 0.6, metalness: 0.4 });
+      const lampMat = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xffd9a0, emissiveIntensity: 1.7 });
+      const lampAt = (x, z) => {
+        const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.11, 4.5, 10), poleMat);
+        pole.position.set(x, 2.25, z); homeStreetScene.add(pole);
+        const head = new THREE.Mesh(new THREE.BoxGeometry(0.66, 0.16, 0.32), poleMat);
+        head.position.set(x, 4.52, z); homeStreetScene.add(head);
+        const bulb = new THREE.Mesh(new THREE.PlaneGeometry(0.52, 0.22), lampMat);
+        bulb.rotation.x = Math.PI / 2; bulb.position.set(x, 4.42, z); homeStreetScene.add(bulb);
+        const glow = new THREE.PointLight(0xffc98a, 22, 11);
+        glow.position.set(x, 4.15, z); homeStreetScene.add(glow);
+      };
+      lampAt(-19, -4.6); lampAt(-9.5, 4.6); lampAt(9, -4.6); lampAt(22, 4.6);
+
+      // Дом игрока — GLB (панельная многоэтажка), подъездом к дороге
+      const domoFon = new THREE.MeshStandardMaterial({ color: 0x11141b, roughness: 0.95 });
+      const addGlb = (path, place) => {
+        gltfLoader.load(path, (gltf) => {
+          const obj = gltf.scene;
+          obj.updateMatrixWorld(true);
+          const box = new THREE.Box3().setFromObject(obj);
+          const size = box.getSize(new THREE.Vector3());
+          const root = place(obj, size, box) || obj;
+          homeStreetScene.add(root);
+          console.log('GLB loaded', path);
+        }, undefined, (e) => console.warn('GLB FAIL', path, e));
+      };
+      addGlb('models/home.glb', (obj, size, box) => {
+        obj.rotation.y = Math.PI;
+        const k = 0.62;
+        obj.scale.setScalar(k);
+        obj.updateMatrixWorld(true);
+        const merged = softenMetal(mergeStaticModel(obj));
+        const b = new THREE.Box3().setFromObject(merged);
+        const c = b.getCenter(new THREE.Vector3());
+        merged.position.set(15.5 - c.x, 0.02 - b.min.y, -13.8 - c.z);
+        merged.traverse((m) => { if (m.isMesh) { m.castShadow = false; m.receiveShadow = true; } });
+        return merged;
+      });
+      // Прожектор на подъезд
+      const homeFlood = new THREE.PointLight(0xffd9a8, 34, 24);
+      homeFlood.position.set(11.5, 4.2, -8.2); homeStreetScene.add(homeFlood);
+
+      // ===== Вход в метро (временный, до модели с «М»-знаками) =====
+      const metro = new THREE.Group();
+      const concMat = new THREE.MeshStandardMaterial({ color: 0x53565e, roughness: 0.85 });
+      const darkMat = new THREE.MeshStandardMaterial({ color: 0x07080c, roughness: 1 });
+      // ступени вниз (9 шт)
+      for (let i = 0; i < 9; i++) {
+        const step = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.18, 0.42), concMat);
+        step.position.set(0, -0.09 - i * 0.17, -0.4 - i * 0.4);
+        metro.add(step);
+      }
+      // боковые парапеты
+      [-1.45, 1.45].forEach(x => {
+        const parapet = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.85, 4.6), concMat);
+        parapet.position.set(x, 0.42, -2.15); metro.add(parapet);
+      });
+      // входной портал
+      const portal = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.5, 0.6), concMat);
+      portal.position.set(0, 2.15, -4.1); metro.add(portal);
+      [-1.55, 1.55].forEach(x => {
+        const col = new THREE.Mesh(new THREE.BoxGeometry(0.42, 2.2, 0.42), concMat);
+        col.position.set(x, 1.1, -4.1); metro.add(col);
+      });
+      // тёмный проём + свечение из-под земли
+      const opening = new THREE.Mesh(new THREE.PlaneGeometry(2.5, 1.9), darkMat);
+      opening.position.set(0, 0.9, -4.05); metro.add(opening);
+      const pitGlow = new THREE.PointLight(0xa8c4e8, 9, 8);
+      pitGlow.position.set(0, -0.4, -2.6); metro.add(pitGlow);
+      // пилон со знаком «М»
+      const pylon = new THREE.Mesh(new THREE.BoxGeometry(0.55, 2.9, 0.55), new THREE.MeshStandardMaterial({ color: 0x7a1f1f, roughness: 0.6 }));
+      pylon.position.set(2.15, 1.45, -0.9); metro.add(pylon);
+      const mSignTex = makeSignTex(['М'], '#e23c3c', 128, 128);
+      const mSign = new THREE.Mesh(
+        new THREE.PlaneGeometry(0.72, 0.72),
+        new THREE.MeshStandardMaterial({ map: mSignTex, emissive: 0xffffff, emissiveMap: mSignTex, emissiveIntensity: 1.0, side: THREE.DoubleSide })
+      );
+      mSign.position.set(2.15, 2.35, -0.61); metro.add(mSign);
+      metro.position.set(-13.5, 0, -5.6);
+      metro.rotation.y = 0.35;
+      homeStreetScene.add(metro);
+
+      // ===== Остановка (у дома) =====
+      const stopPole = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 2.6, 8), poleMat);
+      stopPole.position.set(2.2, 1.3, 5.55); homeStreetScene.add(stopPole);
+      const stopTex = makeSignTex(['ОСТАНОВКА', 'маршрутка №61'], '#7fd0a0', 256, 128);
+      const stopSign = new THREE.Mesh(
+        new THREE.PlaneGeometry(0.66, 0.33),
+        new THREE.MeshStandardMaterial({ map: stopTex, emissive: 0xffffff, emissiveMap: stopTex, emissiveIntensity: 0.65, side: THREE.DoubleSide })
+      );
+      stopSign.position.set(2.2, 2.36, 5.55); stopSign.rotation.y = Math.PI / 5; homeStreetScene.add(stopSign);
+      // навес
+      const shelterMat = new THREE.MeshStandardMaterial({ color: 0x39404e, roughness: 0.55, metalness: 0.35 });
+      [1.1, 3.3].forEach(x => {
+        const post = new THREE.Mesh(new THREE.BoxGeometry(0.16, 2.35, 0.16), shelterMat);
+        post.position.set(x, 1.17, 7.15); homeStreetScene.add(post);
+      });
+      const roof = new THREE.Mesh(new THREE.BoxGeometry(3.0, 0.12, 1.35), shelterMat);
+      roof.position.set(2.2, 2.42, 6.8); homeStreetScene.add(roof);
+      const glassBack = new THREE.Mesh(new THREE.PlaneGeometry(2.9, 1.25), new THREE.MeshStandardMaterial({ color: 0x9db8d8, transparent: true, opacity: 0.18, roughness: 0.15, metalness: 0.4, side: THREE.DoubleSide }));
+      glassBack.position.set(2.2, 1.35, 7.42); homeStreetScene.add(glassBack);
+      const bench = new THREE.Mesh(new THREE.BoxGeometry(2.5, 0.09, 0.45), new THREE.MeshStandardMaterial({ color: 0x4a4238, roughness: 0.8 }));
+      bench.position.set(2.2, 0.52, 7.05); homeStreetScene.add(bench);
+      [1.15, 3.25].forEach(x => {
+        const leg = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.5, 0.4), shelterMat);
+        leg.position.set(x, 0.25, 7.05); homeStreetScene.add(leg);
+      });
+      // урна
+      const bin = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.16, 0.72, 12), new THREE.MeshStandardMaterial({ color: 0x2e4a3a, roughness: 0.7, metalness: 0.3 }));
+      bin.position.set(3.9, 0.36, 6.9); homeStreetScene.add(bin);
+
+      // ===== Столб-указатель «Промзона →» у конца восточной тропинки =====
+      const signPole = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 2.4, 8), poleMat);
+      signPole.position.set(30.5, 1.2, 6.2); homeStreetScene.add(signPole);
+      const signTex = makeSignTex(['ПРОМЗОНА', 'Northbridge →'], '#d8c47a', 256, 128);
+      const pathSign = new THREE.Mesh(
+        new THREE.PlaneGeometry(1.05, 0.52),
+        new THREE.MeshStandardMaterial({ map: signTex, emissive: 0xffffff, emissiveMap: signTex, emissiveIntensity: 0.65, side: THREE.DoubleSide })
+      );
+      pathSign.position.set(30.5, 2.05, 6.2); pathSign.rotation.y = -Math.PI / 5.5; homeStreetScene.add(pathSign);
+
+      // Маршрутка (ПАЗ) — появляется по выбору игрока (катсцена приезда)
+      const addBus = () => {
+        gltfLoader.load('models/bus.glb', (gltf) => {
+          const obj = gltf.scene;
+          obj.rotation.y = 0; // ПАЗ, смотрит на восток (+x)
+          obj.updateMatrixWorld(true);
+          const box = new THREE.Box3().setFromObject(obj);
+          const size = box.getSize(new THREE.Vector3());
+          const k = 2.35 / size.y;
+          obj.scale.setScalar(k);
+          obj.updateMatrixWorld(true);
+          const b2 = new THREE.Box3().setFromObject(obj);
+          const c = b2.getCenter(new THREE.Vector3());
+          bus1 = obj; bus1BaseY = -b2.min.y; bus1OffsetX = c.x;
+          bus1.position.set(bus1X - bus1OffsetX, bus1BaseY, 2.0);
+          bus1.visible = false;
+          homeStreetScene.add(bus1);
+          console.log('GLB loaded models/bus.glb (scene 1)');
+        }, undefined, (e) => console.warn('GLB FAIL', 'models/bus.glb', e));
+      };
+      addBus();
+
+      homeStreetSnow = addSnow(homeStreetScene, 340, 74, 46, 2, 0);
+
+      // Коллизии сцены 1 (круги на XZ)
+      state.homeStreetStatic = [
+        { x: 2.0, z: -12.5, r: 3.3 }, { x: 7.0, z: -12.5, r: 3.3 }, { x: 12.0, z: -12.5, r: 3.3 }, { x: 17.0, z: -12.5, r: 3.3 }, { x: 22.0, z: -12.5, r: 3.3 }, { x: 27.5, z: -12.8, r: 3.2 }, // дом (GLB, scaled 0.62)
+        { x: -13.5, z: -5.4, r: 0.95 },                  // пилон метро
+        { x: -13.5, z: -7.2, r: 0.95 },
+        { x: 2.2, z: 5.55, r: 0.17 },                    // столб остановки
+        { x: 2.2, z: 7.1, r: 1.6 },                      // скамья/навес (грубо)
+        { x: 3.9, z: 6.9, r: 0.25 },                     // урна
+        { x: 30.5, z: 6.2, r: 0.25 },                    // указатель
+        { x: -19, z: -4.6, r: 0.3 }, { x: -9.5, z: 4.6, r: 0.3 }, { x: 9, z: -4.6, r: 0.3 }, { x: 22, z: 4.6, r: 0.3 }
+      ];
+      for (let x = -30; x <= 34; x += 1.6) {
+        const gapsN = [[-2.6, 2.6], [-17.0, -10.4], [10.6, 16.4]];
+        const gapsS = [[-2.6, 2.6], [29.5, 36]];
+        if (!gapsN.some(([a, b]) => x > a && x < b)) state.homeStreetStatic.push({ x, z: -4.85, r: 0.66 });
+        if (!gapsS.some(([a, b]) => x > a && x < b)) state.homeStreetStatic.push({ x, z: 4.85, r: 0.66 });
+      }
+      console.log('Home street built (scene 1)');
+    }
+
+    function bus1Circles() {
+      return [-4.4, -3.0, -1.6, -0.2, 1.2, 2.6, 4.0].map(off => ({ x: bus1X + off, z: 2.0, r: 1.35 }));
+    }
+    function placeBusX(x) {
+      bus1X = x;
+      if (bus1) { bus1.position.set(x - bus1OffsetX, bus1BaseY, 2.0); bus1.visible = true; }
+    }
+
 
     function createMetro() {
       metroScene = new THREE.Scene();
@@ -2760,15 +3663,18 @@
         ? state.officeColliders
         : name === 'apartment' ? state.apartmentColliders
         : name === 'metro' ? (state.metroColliders || [])
-        : name === 'street' ? (state.streetStatic || []).concat(busCircles())
+        : name === 'street' ? (state.homeStreetStatic || []).concat(bus1Circles())
+        : name === 'street-office' ? (state.streetStatic || []).concat(busCircles())
         : []).map(c => ({ ...c }));
       state.lookingAtPC = state.lookingAtSwitch = state.lookingAtBed = state.lookingAtFridge = state.lookingAtDoor = false;
       state.lookingAtDesk = state.lookingAtOleg = state.lookingAtMasha = state.lookingAtDenis = state.lookingAtMeeting = state.lookingAtServer = state.lookingAtExit = false;
       state.lookingAtBus = state.lookingAtGate = state.lookingAtHomeDoor = state.lookingAtTunnel = false;
+      state.lookingAtBusStop = state.lookingAtMetro = state.lookingAtPathEnd = false;
       const hint = document.getElementById('bottom-hint');
       const HINTS = {
         office: 'WASD — по офису · E — взаимодействие · тикеты — на своём рабочем месте',
-        street: 'WASD — идти · E — действие',
+        street: 'WASD — по улице · E — действие · маршрутка — остановка · метро — вход слева · пешком — тропинка вправо',
+        'street-office': 'WASD — идти · E — действие',
         metro: 'WASD — идти по переходу · E — у цели пути',
         marshrutka: 'E — выйти на своей остановке (раньше времени)'
       };
@@ -2836,21 +3742,19 @@
 
     function startMorningCommute() {
       clearMoveKeys();
+      commute.mode = null; commute.dir = 'morning';
+      state.busArrived = false;
       fadeTo(900, () => {
-        setLocation('Дорога на работу');
-        const d = state.office.dayIdx;
-        const intros = [
-          '07:30. Будильник. Ты не помнишь, во сколько поставил.',
-          '07:30. Вторник… нет, уже не важно. Просто будильник и холодный чайник.',
-          '07:30. Пятница… или суббота? В календаре — 25-е. Только здесь праздников нет.',
-          '07:30. Шестой день у них. Тело привыкло вставать само.',
-          '07:30. Последний день недели. Что бы это ни значило здесь.'
-        ];
-        showChoice(`${intros[d] || intros[0]}\n\nКак добираться?`, [
-          { text: 'Метро', action: () => chooseCommuteMode('metro', 'morning') },
-          { text: 'Маршрутка №61', action: () => chooseCommuteMode('marshrutka', 'morning') },
-          { text: 'Пешком', action: () => chooseCommuteMode('walk', 'morning') }
-        ]);
+        if (!homeStreetScene) createHomeStreet();
+        if (bus1) bus1.visible = false;
+        placeBusX(-46);
+        if (bus1) bus1.visible = false;
+        setScene('street');
+        teleport(11.5, -3.6, -0.37);
+        setLocation('Улица у дома');
+        const hint = document.getElementById('bottom-hint');
+        if (hint) hint.style.opacity = '0.85';
+        tryRelock();
       });
     }
     function startEveningCommute() {
@@ -2864,12 +3768,15 @@
         ]);
       });
     }
-    function chooseCommuteMode(mode, dir) {
-      commute.mode = mode;
-      commute.dir = dir;
+    function applyCommuteCost(mode, dir) {
       const i = dir === 'morning' ? 0 : 1;
       state.energy = Math.max(0, state.energy + COMMUTE_COST[mode][i]);
       state.hunger = Math.max(0, state.hunger + COMMUTE_HUNGER[mode][i]);
+    }
+    function chooseCommuteMode(mode, dir) {
+      commute.mode = mode;
+      commute.dir = dir;
+      applyCommuteCost(mode, dir);
       fadeTo(650, () => spawnCommute(mode, dir));
     }
     function spawnCommute(mode, dir) {
@@ -2879,7 +3786,7 @@
         placeBus(mode === 'marshrutka' && dir === 'evening' ? BUS_OFFICE_Z : BUS_HOME_Z);
       }
       else if (mode === 'metro') { if (!metroScene) createMetro(); }
-      const sceneId = mode === 'metro' ? 'metro' : 'street';
+      const sceneId = mode === 'metro' ? 'metro' : 'street-office';
       setScene(sceneId);
       const cfg = COMMUTE_SPAWNS[mode][dir];
       teleport(cfg.pos[0], cfg.pos[1], cfg.yaw);
@@ -2903,6 +3810,15 @@
     function computeCommuteLook(pos) {
       const d = (ax, az) => Math.hypot(pos.x - ax, pos.z - az);
       if (state.sceneId === 'street') {
+        state.lookingAtBus = d(2.2, 5.55) < 2.35;
+        state.lookingAtMetro = d(-13.5, -6.4) < 2.5;
+        state.lookingAtPathEnd = d(30.5, 6.2) < 2.4;
+        state.lookingAtHomeDoor = d(11.5, -8.6) < 2.3;
+        state.lookingAtBusStop = state.lookingAtBus;
+        state.lookingAtGate = state.lookingAtTunnel = false;
+        return;
+      }
+      if (state.sceneId === 'street-office') {
         const busDz = Math.max(0, Math.abs(pos.z - busZ) - 4.75);
         const busD = Math.hypot(pos.x - 2.6, busDz);
         state.lookingAtBus = commute.mode === 'marshrutka' && !state.rideDone && busD < 2.3;
@@ -2913,8 +3829,55 @@
       }
     }
     function commuteInteract() {
+      if (state.cutscene) return;
       computeCommuteLook(controls.object.position);
       if (state.sceneId === 'street') {
+        if (state.lookingAtBus) {
+          if (!state.busArrived) {
+            if (commute.mode) return;
+            commute.mode = 'marshrutka'; commute.dir = 'morning';
+            applyCommuteCost('marshrutka', 'morning');
+            AudioSys.engineStart(); AudioSys.tick();
+            beginBusCutscene('arriveHomeX');
+            return;
+          }
+          startRide();
+          return;
+        }
+        if (state.lookingAtMetro) {
+          if (commute.mode) return;
+          commute.mode = 'metro'; commute.dir = 'morning';
+          applyCommuteCost('metro', 'morning');
+          AudioSys.tick();
+          fadeTo(650, () => spawnCommute('metro', 'morning'));
+          return;
+        }
+        if (state.lookingAtPathEnd) {
+          if (commute.mode) return;
+          commute.mode = 'walk'; commute.dir = 'morning';
+          applyCommuteCost('walk', 'morning');
+          AudioSys.tick();
+          fadeTo(650, () => {
+            setScene('street-office');
+            teleport(4.3, -15.0, Math.PI / 2);
+            setLocation('Остановка · Northbridge');
+            tryRelock();
+          });
+          return;
+        }
+        if (state.lookingAtHomeDoor) {
+          AudioSys.tick();
+          fadeTo(650, () => {
+            setScene('apartment');
+            teleport(0.3, 2.4, 0);
+            setLocation('Квартира');
+            tryRelock();
+          });
+          return;
+        }
+        return;
+      }
+      if (state.sceneId === 'street-office') {
         if (state.lookingAtBus) { startRide(); return; }
         if (state.lookingAtGate || state.lookingAtHomeDoor) { AudioSys.tick(); arriveFromCommute(); return; }
       } else if (state.sceneId === 'metro') {
@@ -2928,7 +3891,8 @@
       if (state.cutscene) return;
       AudioSys.engineStart();
       clearMoveKeys();
-      beginBusCutscene(commute.dir === 'morning' ? 'departHome' : 'departOffice');
+      if (state.sceneId === 'street') beginBusCutscene('departHomeX');
+      else beginBusCutscene(commute.dir === 'morning' ? 'departHome' : 'departOffice');
     }
     function finishRide() {
       if (state.sceneId !== 'marshrutka') return;
@@ -2936,7 +3900,7 @@
       state.rideDone = true;
       const arriveKind = commute.dir === 'morning' ? 'arriveOffice' : 'arriveHome';
       fadeTo(550, () => {
-        setScene('street');
+        setScene('street-office');
         beginBusCutscene(arriveKind);
       });
     }
@@ -2949,6 +3913,8 @@
       else if (kind === 'departOffice') placeBus(BUS_OFFICE_Z);
       else if (kind === 'arriveOffice') placeBus(BUS_OFFICE_Z - 13);
       else if (kind === 'arriveHome') placeBus(BUS_HOME_Z + 24);
+      else if (kind === 'arriveHomeX') placeBusX(-46);
+      else if (kind === 'departHomeX') placeBusX(2.0);
       setLocation(kind.startsWith('depart') ? 'Маршрутка №61 · выезд с остановки' : 'Маршрутка №61 · прибывает на остановку');
       const hint = document.getElementById('bottom-hint');
       if (hint) hint.style.opacity = '0';
@@ -2957,7 +3923,7 @@
     function endBusCutscene() {
       const kind = state.cutscene ? state.cutscene.kind : null;
       state.cutscene = null;
-      if (kind === 'departHome' || kind === 'departOffice') {
+      if (kind === 'departHome' || kind === 'departOffice' || kind === 'departHomeX') {
         if (!busScene) createBusInterior();
         fadeTo(300, () => {
           setScene('marshrutka');
@@ -2976,6 +3942,11 @@
       } else if (kind === 'arriveHome') {
         teleport(2.4, 12.4, 0);
         setLocation('Остановка · №61 · дом');
+      } else if (kind === 'arriveHomeX') {
+        state.busArrived = true;
+        setLocation('Остановка · №61 · дом');
+        const hint = document.getElementById('bottom-hint');
+        if (hint) hint.style.opacity = '0.85';
       }
       tryRelock();
       updateInteractPrompt();
@@ -2984,12 +3955,13 @@
       const cs = state.cutscene; if (!cs) return;
       cs.t = (performance.now() - cs.t0) / 1000;
       const k = Math.min(cs.t / cs.dur, 1);
-      if (cs.kind === 'departHome') { placeBus(lerp(BUS_HOME_Z, -30, easeInCubic(k))); camera.position.set(-2.3, 1.7, 8.6); }
-      else if (cs.kind === 'departOffice') { placeBus(lerp(BUS_OFFICE_Z, 14, easeInCubic(k))); camera.position.set(-2.3, 1.7, -27.2); }
-      else if (cs.kind === 'arriveOffice') { placeBus(lerp(BUS_OFFICE_Z - 13, BUS_OFFICE_Z, easeOutCubic(k))); camera.position.set(2.1, 1.65, -8.6); }
-      else if (cs.kind === 'arriveHome') { placeBus(lerp(BUS_HOME_Z + 24, BUS_HOME_Z, easeOutCubic(k))); camera.position.set(2.0, 1.55, 13.6); }
-      camera.lookAt(2.6, 1.15, busZ);
-      updateSnow(delta);
+      if (cs.kind === 'departHome') { placeBus(lerp(BUS_HOME_Z, -30, easeInCubic(k))); camera.position.set(-2.3, 1.7, 8.6); camera.lookAt(2.6, 1.15, busZ); }
+      else if (cs.kind === 'departOffice') { placeBus(lerp(BUS_OFFICE_Z, 14, easeInCubic(k))); camera.position.set(-2.3, 1.7, -27.2); camera.lookAt(2.6, 1.15, busZ); }
+      else if (cs.kind === 'arriveOffice') { placeBus(lerp(BUS_OFFICE_Z - 13, BUS_OFFICE_Z, easeOutCubic(k))); camera.position.set(2.1, 1.65, -8.6); camera.lookAt(2.6, 1.15, busZ); }
+      else if (cs.kind === 'arriveHome') { placeBus(lerp(BUS_HOME_Z + 24, BUS_HOME_Z, easeOutCubic(k))); camera.position.set(2.0, 1.55, 13.6); camera.lookAt(2.6, 1.15, busZ); }
+      else if (cs.kind === 'arriveHomeX') { placeBusX(lerp(-46, 2.0, easeOutCubic(k))); camera.position.set(8.3, 1.7, 8.9); camera.lookAt(bus1X, 1.1, 2.0); }
+      else if (cs.kind === 'departHomeX') { placeBusX(lerp(2.0, 46, easeInCubic(k))); camera.position.set(-3.2, 1.7, 9.1); camera.lookAt(bus1X, 1.1, 2.0); }
+      updateSnow(delta, state.sceneId === 'street' ? homeStreetSnow : streetSnow);
       if (k >= 1) endBusCutscene();
     }
     function startTunnel() {
@@ -3174,7 +4146,7 @@
     }
     function officeInteract() {
       computeOfficeLook(controls.object.position);
-      if (state.lookingAtDesk) { AudioSys.tick(); openTickets(); return; }
+      if (state.lookingAtDesk) { AudioSys.tick(); enterComputer(); return; }
       if (state.lookingAtExit) { AudioSys.tick(); tryExitOffice(); return; }
       if (state.lookingAtOleg) { personTalk('oleg'); return; }
       if (state.lookingAtMasha) { personTalk('masha'); return; }
@@ -3343,19 +4315,15 @@
     ];
 
     let currentTicketId = null;
-    function openTickets() {
-      document.getElementById('ticket-overlay').classList.add('open');
-      document.getElementById('tk-day-label').textContent = officeDayLabel();
-      if (document.pointerLockElement) controls.unlock();
-      renderTickets();
-    }
+    // Helpdesk живёт внутри ПК (в офисе) — отдельного оверлея больше нет
     function closeTickets() {
-      document.getElementById('ticket-overlay').classList.remove('open');
+      closeApp('helpdesk');
       currentTicketId = null;
       saveGame();
     }
-    document.getElementById('ticket-close').addEventListener('click', closeTickets);
     function renderTickets() {
+      const dayLabel = document.getElementById('tk-day-label');
+      if (dayLabel) dayLabel.textContent = officeDayLabel();
       const list = document.getElementById('tk-list');
       const tickets = ticketsForToday();
       list.innerHTML = tickets.map(t => `
@@ -3492,7 +4460,8 @@
     }
     generateMails();
 
-    // ===================== Windows 11 Desktop (in-game) =====================
+    // ===================== ПК (дом = macOS · офис = Windows 11) =====================
+    let pcMode = 'win'; // 'mac' дома, 'win' на работе — выставляется в openComputer()
     const winState = {
       theme: 'dark',
       currentApp: null,
@@ -3507,10 +4476,23 @@
     };
 
     const APP_TITLES = {
-      finder: 'Проводник', job: 'hh.ru — Microsoft Edge', mail: 'Почта', notes: 'Блокнот',
-      term: 'Windows PowerShell', calc: 'Калькулятор', about: 'Система', readme: 'Блокнот'
+      finder: { mac: 'Finder', win: 'Проводник' },
+      job: { mac: 'hh.ru', win: 'hh.ru — Microsoft Edge' },
+      mail: { mac: 'Почта', win: 'Почта' },
+      notes: { mac: 'Заметки', win: 'Блокнот' },
+      term: { mac: 'Терминал', win: 'Windows PowerShell' },
+      calc: { mac: 'Калькулятор', win: 'Калькулятор' },
+      about: { mac: 'Об этом Mac', win: 'Система' },
+      readme: { mac: 'Просмотр', win: 'Блокнот' },
+      helpdesk: { mac: 'Helpdesk', win: 'Helpdesk' }
     };
+    function appTitle(app) { const t = APP_TITLES[app]; return t ? (pcMode === 'mac' ? t.mac : t.win) : 'Finder'; }
     function winByApp(app) { return document.querySelector(`.mwin[data-app="${app}"]`); }
+
+    function setMenubarApp(name) {
+      const el = document.getElementById('mb-appname');
+      if (el) el.textContent = name;
+    }
 
     function focusWindow(win) {
       document.querySelectorAll('.mwin.focused').forEach(w => w.classList.remove('focused'));
@@ -3523,26 +4505,31 @@
     function syncPins() {
       document.querySelectorAll('#taskbar-pins .tb-btn[data-app]').forEach(item => {
         const app = item.dataset.app;
+        const w = winByApp(app);
         const running = winState.running.has(app);
         item.classList.toggle('running', running);
-        const w = winByApp(app);
         item.classList.toggle('focused-app', running && !!w && w.classList.contains('focused'));
+      });
+      document.querySelectorAll('#dock .dock-item[data-app]').forEach(item => {
+        item.classList.toggle('running', winState.running.has(item.dataset.app));
       });
     }
 
     function openApp(app) {
       const win = winByApp(app);
       if (!win) return;
+      if (app === 'helpdesk' && pcMode !== 'win') return;
       win.classList.add('show');
       winState.running.add(app);
       focusWindow(win);
       winState.currentApp = app;
+      setMenubarApp(appTitle(app));
       syncPins();
       if (app === 'mail') renderMailList();
       if (app === 'job') renderJobList();
       if (app === 'finder') renderFinder(winState.openFinderLoc);
+      if (app === 'helpdesk') renderTickets();
       if (app === 'term') { const i = document.getElementById('term-input'); setTimeout(() => i.focus(), 50); }
-      renderStartPins();
     }
 
     function closeApp(app) {
@@ -3550,16 +4537,15 @@
       if (!win) return;
       win.classList.remove('show', 'focused');
       winState.running.delete(app);
-      if (winState.currentApp === app) winState.currentApp = null;
+      if (winState.currentApp === app) { winState.currentApp = null; setMenubarApp(pcMode === 'mac' ? 'Finder' : 'Проводник'); }
       syncPins();
-      renderStartPins();
     }
 
     function minimizeApp(app) {
       const win = winByApp(app);
       if (!win) return;
-      win.classList.remove('show', 'focused'); // остаётся «запущено» — подчёркивание сохраняется
-      if (winState.currentApp === app) winState.currentApp = null;
+      win.classList.remove('show', 'focused');
+      if (winState.currentApp === app) { winState.currentApp = null; setMenubarApp(pcMode === 'mac' ? 'Finder' : 'Проводник'); }
       syncPins();
     }
 
@@ -3577,6 +4563,15 @@
       focusWindow(win);
     }
 
+    // mac: активация в Dock
+    function dockActivate(app) {
+      const win = winByApp(app);
+      if (!win) return;
+      if (!winState.running.has(app) || !win.classList.contains('show')) { openApp(app); return; }
+      if (win.classList.contains('focused')) { minimizeApp(app); } else { focusWindow(win); winState.currentApp = app; setMenubarApp(appTitle(app)); }
+    }
+
+    // win: активация на панели задач
     function taskbarActivate(app) {
       const win = winByApp(app);
       if (!win) return;
@@ -3584,21 +4579,40 @@
       if (win.classList.contains('focused')) { minimizeApp(app); } else { focusWindow(win); winState.currentApp = app; }
     }
 
-    /* ---------- Перетаскивание окон + кнопки ---------- */
+    /* ---------- Подписи под режим (дом / офис) ---------- */
+    function applyPcModeLabels() {
+      const setCap = (app, text) => {
+        const w = winByApp(app);
+        if (!w) return;
+        const c = w.querySelector('.win-caption');
+        if (c) c.textContent = text;
+      };
+      const labels = pcMode === 'mac'
+        ? { job: 'hh.ru — Safari', mail: 'Входящие — iCloud', notes: 'Заметки', term: 'alexey@macbook-pro — zsh', about: 'Об этом Mac', readme: 'README.md' }
+        : { job: 'hh.ru — Microsoft Edge', mail: 'Входящие — Почта', notes: 'Заметки.txt — Блокнот', term: 'Windows PowerShell', about: 'Система', readme: 'README.md — Блокнот' };
+      Object.entries(labels).forEach(([app, text]) => setCap(app, text));
+      const exit = document.getElementById('exit-pc');
+      if (exit) exit.textContent = pcMode === 'mac' ? 'Esc — закрыть MacBook' : 'Esc — закрыть ПК';
+      const hdLabel = document.getElementById('desk-hd-label');
+      if (hdLabel) hdLabel.textContent = pcMode === 'mac' ? 'Macintosh HD' : 'Этот компьютер';
+    }
+
+    /* ---------- Перетаскивание окон + кнопки (mac .tl и win .wc) ---------- */
     (function initWindows() {
       const desk = document.getElementById('mdesk');
       document.querySelectorAll('.mwin').forEach(win => {
         win.addEventListener('pointerdown', () => {
           focusWindow(win);
           winState.currentApp = win.dataset.app;
+          setMenubarApp(appTitle(win.dataset.app));
         });
         const bar = win.querySelector('.mwin-bar');
         bar.addEventListener('dblclick', (e) => {
-          if (e.target.closest('.wc')) return;
+          if (e.target.closest('.wc') || e.target.closest('.tl')) return;
           zoomApp(win.dataset.app);
         });
         bar.addEventListener('pointerdown', (e) => {
-          if (e.target.closest('.wc')) return;
+          if (e.target.closest('.wc') || e.target.closest('.tl')) return;
           if (win.classList.contains('max')) return;
           const deskRect = desk.getBoundingClientRect();
           const winRect = win.getBoundingClientRect();
@@ -3620,7 +4634,7 @@
           bar.addEventListener('pointermove', onMove);
           bar.addEventListener('pointerup', onUp);
         });
-        bar.querySelectorAll('.wc').forEach(btn => {
+        bar.querySelectorAll('.tl, .wc').forEach(btn => {
           btn.addEventListener('click', (e) => {
             e.stopPropagation();
             const app = win.dataset.app;
@@ -3634,7 +4648,8 @@
       });
     })();
 
-    /* ---------- Панель задач ---------- */
+
+    /* ---------- Панель задач (Windows) ---------- */
     const PIN_ICONS = {
       finder: '<svg viewBox="0 0 48 48"><path d="M3 12a3 3 0 0 1 3-3h12l4.6 5.4H42a3 3 0 0 1 3 3V37a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V12z" fill="#d7a944" stroke="#a87e2b"/><path d="M3 18h42v19a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V18z" fill="#eccb6d"/><path d="M3 18h42v4H3z" fill="#f5e08a" opacity="0.7"/></svg>',
       job: '<svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="13" fill="#0c84c6"/><path d="M29 17c-1-6.5-6.4-11-13-11-5.5 0-9.3 3.2-11 8.2.8 3.6 4 6 8 6 3.4 0 5.8-1.8 7-5 .4-1.3-.4-2.6-2-2.6-1.3 0-2.1.8-2.9 2.3" fill="none" stroke="#3ee0c0" stroke-width="2.6" stroke-linecap="round"/></svg>',
@@ -3642,7 +4657,8 @@
       notes: '<svg viewBox="0 0 48 48"><path d="M12 3h16l9 9v33a3 3 0 0 1-3 3H12a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3z" fill="#3a77d6" stroke="#1d4e96"/><path d="M28 3v9h9" fill="#6ea8ff"/><path d="M16 22h16M16 29h16M16 36h10" stroke="#eaf3ff" stroke-width="2.4" stroke-linecap="round"/></svg>',
       term: '<svg viewBox="0 0 48 48"><rect x="3" y="6" width="42" height="36" rx="4" fill="#0c0c0c" stroke="#3a3f47"/><path d="M11 17l8.5 7L11 31" stroke="#4cc2ff" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M22 31h13" stroke="#4cc2ff" stroke-width="2.6" stroke-linecap="round"/></svg>',
       calc: '<svg viewBox="0 0 48 48"><rect x="8" y="3" width="32" height="42" rx="4" fill="#1f1f1f" stroke="#3a3f47"/><rect x="14" y="9" width="20" height="9" rx="1.5" fill="#0c0c0c"/><g fill="#6b7078"><rect x="14" y="23" width="4.6" height="4.6" rx="1"/><rect x="21.7" y="23" width="4.6" height="4.6" rx="1"/><rect x="29.4" y="23" width="4.6" height="4.6" rx="1"/><rect x="14" y="31" width="4.6" height="4.6" rx="1"/><rect x="21.7" y="31" width="4.6" height="4.6" rx="1"/><rect x="29.4" y="31" width="4.6" height="4.6" rx="1"/></g><rect x="14" y="39" width="11.3" height="4.6" rx="1" fill="#6b7078"/><rect x="29.4" y="39" width="4.6" height="4.6" rx="1" fill="#4cc2ff"/></svg>',
-      about: '<svg viewBox="0 0 48 48"><rect x="4" y="6" width="40" height="27" rx="3" fill="#1d4e70" stroke="#58b7e8"/><rect x="7" y="9" width="34" height="18" rx="1.5" fill="#0e2c42"/><rect x="15" y="33.5" width="18" height="2.2" rx="1.1" fill="#3a3f47"/></svg>'
+      about: '<svg viewBox="0 0 48 48"><rect x="4" y="6" width="40" height="27" rx="3" fill="#1d4e70" stroke="#58b7e8"/><rect x="7" y="9" width="34" height="18" rx="1.5" fill="#0e2c42"/><rect x="15" y="33.5" width="18" height="2.2" rx="1.1" fill="#3a3f47"/></svg>',
+      helpdesk: '<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="19" fill="#0f6cbd" stroke="#4cc2ff" stroke-width="2.4"/><path d="M18.2 20a6.3 6.3 0 1 1 9.3 5.5c-1.8 1.1-3 1.9-3 4.1" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round"/><circle cx="24.5" cy="36" r="2" fill="#fff"/></svg>'
     };
     const TASKBAR_APPS = [
       { app: 'finder', label: 'Проводник' },
@@ -3651,10 +4667,12 @@
       { app: 'notes', label: 'Блокнот' },
       { app: 'term', label: 'Терминал' },
       { app: 'calc', label: 'Калькулятор' },
-      { app: 'about', label: 'Система' }
+      { app: 'about', label: 'Система' },
+      { app: 'helpdesk', label: 'Helpdesk' }
     ];
     function buildTaskbar() {
       const bar = document.getElementById('taskbar-pins');
+      if (!bar) return;
       bar.innerHTML = '';
       TASKBAR_APPS.forEach(({ app, label, badge }) => {
         const b = document.createElement('button');
@@ -3669,6 +4687,111 @@
       syncPins();
     }
     buildTaskbar();
+
+    /* ---------- Dock (macOS) ---------- */
+    const DOCK_ICONS = {
+      finder: '<svg viewBox="0 0 48 48"><path d="M4 4h40a2 2 0 0 1 2 2v36a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z" fill="#59b1ff"/><path d="M2 4h22v40H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z" fill="#2f7fd6"/><path d="M14 15v7M34 15v7" stroke="#0d3a63" stroke-width="2.6" stroke-linecap="round"/><path d="M15 33c4.5 3.6 13.5 3.6 18 0" stroke="#0d3a63" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M24 20v8" stroke="#0d3a63" stroke-width="2.2" stroke-linecap="round"/></svg>',
+      job: '<svg viewBox="0 0 48 48"><rect x="2" y="2" width="44" height="44" rx="11" fill="#202020"/><text x="24" y="32.5" text-anchor="middle" font-family="Arial Black, Arial, sans-serif" font-weight="900" font-size="24" fill="#fff">hh</text></svg>',
+      mail: '<svg viewBox="0 0 48 48"><defs><linearGradient id="mg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#63b3ff"/><stop offset="1" stop-color="#2b7de0"/></linearGradient></defs><rect x="2" y="2" width="44" height="44" rx="11" fill="url(#mg)"/><rect x="9" y="14" width="30" height="20" rx="3" fill="#fff"/><path d="M9.5 15.5 24 25l14.5-9.5" fill="none" stroke="#2b7de0" stroke-width="2" stroke-linejoin="round"/></svg>',
+      notes: '<svg viewBox="0 0 48 48"><rect x="4" y="2" width="40" height="44" rx="9" fill="#fdfdfd" stroke="#d8d8dc"/><path d="M4 11a9 9 0 0 1 9-9h22a9 9 0 0 1 9 9v3H4v-3z" fill="#f7d54d"/><g stroke="#c9c9ce" stroke-width="2" stroke-linecap="round"><path d="M11 24h26M11 31h26M11 38h16"/></g></svg>',
+      term: '<svg viewBox="0 0 48 48"><rect x="2" y="2" width="44" height="44" rx="11" fill="#131316"/><path d="M11 15l9 7-9 7" fill="none" stroke="#f2f2f7" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M22 31h13" stroke="#f2f2f7" stroke-width="2.4" stroke-linecap="round"/></svg>',
+      calc: '<svg viewBox="0 0 48 48"><rect x="4" y="2" width="40" height="44" rx="9" fill="#2c2c30"/><rect x="10" y="8" width="28" height="10" rx="2" fill="#4a4a50"/><circle cx="14" cy="28" r="3.4" fill="#57575e"/><circle cx="24" cy="28" r="3.4" fill="#57575e"/><circle cx="34" cy="28" r="3.4" fill="#ff9f0a"/><circle cx="14" cy="38.5" r="3.4" fill="#57575e"/><circle cx="24" cy="38.5" r="3.4" fill="#57575e"/><circle cx="34" cy="38.5" r="3.4" fill="#ff9f0a"/></svg>',
+      trash: '<svg viewBox="0 0 48 48"><path d="M13 15h22l-2.4 24a4.5 4.5 0 0 1-4.5 4H19.9a4.5 4.5 0 0 1-4.5-4L13 15z" fill="#c9c9cf" stroke="#9a9aa2"/><path d="M10 15h28" stroke="#9a9aa2" stroke-width="2.2" stroke-linecap="round"/><path d="M18 15v-3.5A2.5 2.5 0 0 1 20.5 9h7A2.5 2.5 0 0 1 30 11.5V15" fill="none" stroke="#9a9aa2" stroke-width="2"/><path d="M21 22v12M27 22v12" stroke="#8e8e96" stroke-width="1.8" stroke-linecap="round"/></svg>'
+    };
+    const DOCK_ORDER = [
+      { app: 'finder', label: 'Finder' },
+      { app: 'job', label: 'hh.ru — Поиск работы' },
+      { app: 'mail', label: 'Почта', badge: true },
+      { app: 'notes', label: 'Заметки' },
+      { app: 'term', label: 'Терминал' },
+      { app: 'calc', label: 'Калькулятор' }
+    ];
+    function buildDock() {
+      const dock = document.getElementById('dock');
+      if (!dock) return;
+      dock.innerHTML = '';
+      DOCK_ORDER.forEach(({ app, label, badge }) => {
+        const b = document.createElement('button');
+        b.className = 'dock-item';
+        b.dataset.app = app;
+        b.setAttribute('aria-label', label);
+        b.innerHTML = DOCK_ICONS[app] +
+          (badge ? '<span class="dock-badge" id="dock-badge-mail" style="display:none">0</span>' : '') +
+          '<span class="dock-dot"></span><span class="dock-tip">' + label + '</span>';
+        b.addEventListener('click', () => { AudioSys.tick(); dockActivate(app); });
+        dock.appendChild(b);
+      });
+      const sep = document.createElement('div');
+      sep.className = 'dock-sep';
+      dock.appendChild(sep);
+      const trash = document.createElement('button');
+      trash.className = 'dock-item';
+      trash.innerHTML = DOCK_ICONS.trash + '<span class="dock-dot" style="display:none"></span><span class="dock-tip">Корзина — пуста</span>';
+      trash.addEventListener('click', () => {
+        trash.animate(
+          [{ transform: 'translateY(0)' }, { transform: 'translateY(-26px)' }, { transform: 'translateY(0)' }, { transform: 'translateY(-12px)' }, { transform: 'translateY(0)' }],
+          { duration: 600, easing: 'cubic-bezier(.3,1.4,.4,1)' }
+        );
+      });
+      dock.appendChild(trash);
+      dock.addEventListener('mousemove', (e) => {
+        dock.querySelectorAll('.dock-item').forEach(item => {
+          const r = item.getBoundingClientRect();
+          const c = r.left + r.width / 2;
+          const d = Math.abs(e.clientX - c);
+          const R = 110;
+          const t = Math.max(0, 1 - d / R);
+          const s = 1 + 0.55 * Math.pow(t, 1.6);
+          item.style.transform = `scale(${s}) translateY(${-(s - 1) * 18}px)`;
+        });
+      });
+      dock.addEventListener('mouseleave', () => {
+        dock.querySelectorAll('.dock-item').forEach(item => { item.style.transform = ''; });
+      });
+    }
+    buildDock();
+
+    /* ---------- Менюбар (macOS) ---------- */
+    const MENU_BTNS = document.querySelectorAll('.mb-menu > .mb-btn');
+    function closeAllMenus() {
+      document.querySelectorAll('.mb-dropdown.open').forEach(d => d.classList.remove('open'));
+      document.querySelectorAll('.mb-btn.open').forEach(b => b.classList.remove('open'));
+    }
+    function toggleDropdown(ddId, btn) {
+      const dd = document.getElementById(ddId);
+      if (!dd) return;
+      const willOpen = !dd.classList.contains('open');
+      closeAllMenus();
+      document.getElementById('cc-panel').classList.remove('open');
+      if (willOpen) { dd.classList.add('open'); btn.classList.add('open'); }
+    }
+    MENU_BTNS.forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        toggleDropdown(btn.id === 'apple-btn' ? 'apple-dd' : btn.dataset.dd, btn);
+      });
+      btn.addEventListener('mouseenter', () => {
+        const anyOpen = document.querySelector('.mb-dropdown.open');
+        if (anyOpen) toggleDropdown(btn.id === 'apple-btn' ? 'apple-dd' : btn.dataset.dd, btn);
+      });
+    });
+    document.querySelectorAll('.menu-item[data-act]').forEach(item => {
+      item.addEventListener('click', () => {
+        const act = item.dataset.act;
+        const app = winState.currentApp;
+        if (app) {
+          if (act === 'close-win') closeApp(app);
+          else if (act === 'min-win') minimizeApp(app);
+          else if (act === 'zoom-win') zoomApp(app);
+        }
+        closeAllMenus();
+      });
+    });
+    const miAbout = document.getElementById('mi-about');
+    if (miAbout) miAbout.addEventListener('click', () => { closeAllMenus(); openApp('about'); });
+    const miTheme = document.getElementById('mi-theme');
+    if (miTheme) miTheme.addEventListener('click', () => { applyTheme(winState.theme === 'dark' ? 'light' : 'dark'); closeAllMenus(); });
+
 
     /* ---------- Пуск ---------- */
     const START_PINS = TASKBAR_APPS;
@@ -3834,9 +4957,11 @@
     function closeMacOverlays() {
       const wasStart = document.getElementById('start-menu').classList.contains('open');
       const wasPanel = document.getElementById('cc-panel').classList.contains('open');
+      const wasMenu = !!document.querySelector('.mb-dropdown.open');
       document.getElementById('start-menu').classList.remove('open');
       document.getElementById('cc-panel').classList.remove('open');
-      return wasStart || wasPanel;
+      closeAllMenus();
+      return wasStart || wasPanel || wasMenu;
     }
 
     /* ---------- Тема / панель быстрых настроек ---------- */
@@ -3854,6 +4979,10 @@
           if (s) s.textContent = tile.sub;
         }
       }
+      const macSwitch = document.getElementById('cc-mac-theme');
+      if (macSwitch) macSwitch.classList.toggle('on', t === 'dark');
+      const miTheme = document.getElementById('mi-theme');
+      if (miTheme) miTheme.classList.toggle('checked', t === 'dark');
     }
     document.getElementById('cc-volume').addEventListener('input', (e) => {
       const v = Number(e.target.value) / 100;
@@ -3863,6 +4992,39 @@
     document.getElementById('cc-brightness').addEventListener('input', (e) => {
       const v = Number(e.target.value);
       document.getElementById('computer-screen').style.setProperty('--dim', String((100 - v) / 100 * 0.6));
+    });
+    // mac: Пункт управления
+    const ccMacDnd = document.getElementById('cc-mac-dnd');
+    if (ccMacDnd) ccMacDnd.addEventListener('click', () => {
+      winState.dnd = !winState.dnd;
+      ccMacDnd.classList.toggle('on', winState.dnd);
+      const st = document.getElementById('cc-dnd-state');
+      if (st) st.textContent = winState.dnd ? 'Включён — тишина' : 'Выключен';
+    });
+    const ccMacTheme = document.getElementById('cc-mac-theme');
+    if (ccMacTheme) ccMacTheme.addEventListener('click', () => applyTheme(winState.theme === 'dark' ? 'light' : 'dark'));
+    const ccMacBright = document.getElementById('cc-mac-brightness');
+    if (ccMacBright) ccMacBright.addEventListener('input', (e) => {
+      const v = Number(e.target.value);
+      document.getElementById('computer-screen').style.setProperty('--dim', String((100 - v) / 100 * 0.6));
+    });
+    const ccMacVol = document.getElementById('cc-mac-volume');
+    if (ccMacVol) ccMacVol.addEventListener('input', (e) => {
+      const v = Number(e.target.value) / 100;
+      AudioSys.setVolume(Math.pow(v, 2) * 0.9);
+    });
+    const mbCcBtn = document.getElementById('mb-cc-btn');
+    if (mbCcBtn) mbCcBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      closeAllMenus();
+      document.getElementById('cc-panel').classList.toggle('open');
+    });
+    const mbWifi = document.getElementById('mb-wifi');
+    let mbWifiOn = true;
+    if (mbWifi) mbWifi.addEventListener('click', () => {
+      mbWifiOn = !mbWifiOn;
+      mbWifi.style.opacity = mbWifiOn ? '1' : '0.35';
+      mbWifi.title = mbWifiOn ? 'Wi-Fi: HomeNet_5G' : 'Wi-Fi: выключен';
     });
 
     /* ---------- Значки рабочего стола ---------- */
@@ -3879,6 +5041,8 @@
           );
           return;
         }
+        if (icon.id === 'desk-helpdesk') { openApp('helpdesk'); return; }
+        if (icon.id === 'desk-bin') return; // выше уже обработан
         winState.openFinderLoc = icon.id === 'desk-hd' ? 'hd' : 'project';
         openApp('finder');
       });
@@ -3888,7 +5052,86 @@
     });
 
     /* ---------- Проводник ---------- */
-    const FINDER_DATA = {
+    const FINDER_DATA_MAC = {
+      project: {
+        title: 'sysadmin-horror',
+        rows: [
+          { n: 'models', s: '—', k: 'Папка', t: 'dir', to: 'models' },
+          { n: 'textures', s: '—', k: 'Папка', t: 'dir', to: 'textures' },
+          { n: 'index.html', s: '57 КБ', k: 'HTML-документ', t: 'html' },
+          { n: 'README.md', s: '2 КБ', k: 'Markdown', t: 'readme' },
+          { n: 'start.bat', s: '1 КБ', k: 'Пакетный файл', t: 'bat' },
+          { n: '.gitignore', s: '1 КБ', k: 'Конфиг git', t: 'git' }
+        ]
+      },
+      models: {
+        title: 'models',
+        rows: [
+          { n: 'bed.glb', s: '14.0 МБ', k: 'glTF-модель', t: 'glb' },
+          { n: 'macbook_pro_proled_xdr.glb', s: '11.3 МБ', k: 'glTF-модель', t: 'glb' },
+          { n: 'boxes.glb', s: '3.0 МБ', k: 'glTF-модель', t: 'glb' },
+          { n: 'door.glb', s: '2.5 МБ', k: 'glTF-модель', t: 'glb' },
+          { n: 'table.glb', s: '2.0 МБ', k: 'glTF-модель', t: 'glb' },
+          { n: 'window.glb', s: '1.8 МБ', k: 'glTF-модель', t: 'glb' },
+          { n: 'lamp.glb', s: '1.5 МБ', k: 'glTF-модель', t: 'glb' },
+          { n: 'carpet.glb', s: '1.4 МБ', k: 'glTF-модель', t: 'glb' },
+          { n: 'wallpaper.glb', s: '1.0 МБ', k: 'glTF-модель', t: 'glb' },
+          { n: 'fridge.glb', s: '729 КБ', k: 'glTF-модель', t: 'glb' }
+        ]
+      },
+      textures: {
+        title: 'textures',
+        rows: [
+          { n: 'carpet_nor.jpg', s: '1.1 МБ', k: 'JPEG-изображение', t: 'img' },
+          { n: 'plaster_nor.jpg', s: '1.0 МБ', k: 'JPEG-изображение', t: 'img' },
+          { n: 'carpet_diff.jpg', s: '978 КБ', k: 'JPEG-изображение', t: 'img' },
+          { n: 'plaster_diff.jpg', s: '617 КБ', k: 'JPEG-изображение', t: 'img' },
+          { n: 'carpet_rough.jpg', s: '434 КБ', k: 'JPEG-изображение', t: 'img' },
+          { n: 'night_city.jpg', s: '373 КБ', k: 'JPEG-изображение', t: 'img' },
+          { n: 'wallpaper-macos.jpg', s: '64 КБ', k: 'JPEG-изображение', t: 'img' }
+        ]
+      },
+      desktop: {
+        title: 'Рабочий стол',
+        rows: [
+          { n: 'sysadmin-horror', s: '—', k: 'Папка', t: 'dir', to: 'project' },
+          { n: 'резюме_финал_ФИНАЛ2.pdf', s: '84 КБ', k: 'PDF-документ', t: 'pdf' }
+        ]
+      },
+      downloads: {
+        title: 'Загрузки',
+        rows: [
+          { n: 'northbridge_offer.pdf', s: '142 КБ', k: 'PDF-документ', t: 'suspicious' },
+          { n: 'screenshot_404.png', s: '96 КБ', k: 'PNG-изображение', t: 'img' }
+        ]
+      },
+      hd: {
+        title: 'Macintosh HD',
+        rows: [
+          { n: 'Applications', s: '—', k: 'Папка', t: 'dir', to: 'applications' },
+          { n: 'System', s: '—', k: 'Папка', t: 'locked' },
+          { n: 'Users', s: '—', k: 'Папка', t: 'dir', to: 'users' },
+          { n: 'Library', s: '—', k: 'Папка', t: 'locked' }
+        ]
+      },
+      applications: {
+        title: 'Applications',
+        rows: [
+          { n: 'Safari.app', s: '—', k: 'Программа', t: 'app' },
+          { n: 'Mail.app', s: '—', k: 'Программа', t: 'app' },
+          { n: 'Notes.app', s: '—', k: 'Программа', t: 'app' },
+          { n: 'Terminal.app', s: '—', k: 'Программа', t: 'app' },
+          { n: 'Calculator.app', s: '—', k: 'Программа', t: 'app' }
+        ]
+      },
+      users: {
+        title: 'Users',
+        rows: [
+          { n: 'alexey', s: '—', k: 'Домашняя папка', t: 'dir', to: 'project' }
+        ]
+      }
+    };
+    const FINDER_DATA_WIN = {
       project: {
         title: 'sysadmin-horror',
         rows: [
@@ -3967,6 +5210,7 @@
         ]
       }
     };
+    function getFinderData() { return pcMode === 'mac' ? FINDER_DATA_MAC : FINDER_DATA_WIN; }
     function finderIconFor(row) {
       switch (row.t) {
         case 'dir': return '<svg width="18" height="18" viewBox="0 0 48 48"><path d="M3 12a3 3 0 0 1 3-3h12l4.6 5.4H42a3 3 0 0 1 3 3V37a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V12z" fill="#d7a944"/><path d="M3 18h42v19a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V18z" fill="#eccb6d"/></svg>';
@@ -3982,7 +5226,7 @@
     }
     function renderFinder(loc) {
       winState.openFinderLoc = loc;
-      const data = FINDER_DATA[loc];
+      const data = getFinderData()[loc];
       if (!data) return;
       document.querySelectorAll('.fs-item[data-loc]').forEach(el => el.classList.toggle('active', el.dataset.loc === loc));
       document.getElementById('finder-title').textContent = data.title;
@@ -4008,7 +5252,7 @@
       if (row.t === 'readme') { openReadme(); return; }
       if (row.t === 'html') { setFinderStatus('index.html — откроется сам. Двойной клик не нужен.'); return; }
       if (row.t === 'suspicious') { AudioSys.denied(); setFinderStatus('Предпросмотр недоступен: файл повреждён… или так кажется'); return; }
-      if (row.t === 'app') { setFinderStatus(row.n + ' — уже закреплено на панели задач'); return; }
+      if (row.t === 'app') { setFinderStatus(row.n + (pcMode === 'mac' ? ' — уже закреплено в Dock' : ' — уже закреплено на панели задач')); return; }
       setFinderStatus(`«${row.n}» — предпросмотр недоступен`);
     }
     document.querySelectorAll('.fs-item[data-loc]').forEach(item => {
@@ -4023,7 +5267,7 @@
 Зависимости: Three.js r170 (CDN), glTF-модели в models/.
 Запуск:  start.bat  →  http://localhost:8080
 
-Фундамент (квартира + ПК + поиск работы) — готов.
+Фундамент (квартира + компьютер + поиск работы) — готов.
 Впереди: офис, тикеты, дежурство 29–31 декабря.
 
 Не открывай письмо от Northbridge Systems.
@@ -4044,7 +5288,85 @@
       });
       document.getElementById('term-body').scrollTop = document.getElementById('term-body').scrollHeight;
     }
-    function processCommand(raw) {
+    function processCommandMac(raw) {
+      const cmdLine = raw.trim();
+      const echo = document.createElement('div');
+      echo.innerHTML = '<span class="term-host">alexey@macbook-pro</span> <span class="term-prompt">~ %</span> ';
+      const cmdSpan = document.createElement('span');
+      cmdSpan.textContent = raw;
+      echo.appendChild(cmdSpan);
+      termOutput.appendChild(echo);
+      if (!cmdLine) return;
+      const [cmd, ...args] = cmdLine.split(/\s+/);
+      const argStr = cmdLine.slice(cmd.length).trim();
+      switch (cmd) {
+        case 'help':
+          termPrint('ls            файлы проекта\npwd           где я\nwhoami        кто я\ndate          дата (игровая)\nneofetch      о системе\nopen <app>    mail | notes | finder | hh | calc\necho <текст>  повторить\nclear         очистить\nexit          закрыть терминал', 't-dim');
+          break;
+        case 'ls':
+          termPrint('index.html  README.md  start.bat  .gitignore\nmodels/     textures/');
+          break;
+        case 'pwd': termPrint('/Users/alexey/Desktop/sysadmin-horror'); break;
+        case 'whoami': termPrint('alexey'); break;
+        case 'hostname': termPrint('macbook-pro'); break;
+        case 'date': termPrint(`${state.day} декабря, ${String(state.hour).padStart(2,'0')}:${String(state.minute).padStart(2,'0')}`); break;
+        case 'echo': termPrint(argStr || ''); break;
+        case 'clear': termOutput.innerHTML = ''; break;
+        case 'open': {
+          const map = { mail: 'mail', почта: 'mail', notes: 'notes', заметки: 'notes', finder: 'finder', hh: 'job', calc: 'calc', calculator: 'calc', terminal: 'term' };
+          const target = map[(args[0] || '').toLowerCase()];
+          if (target) { termPrint('открываю…', 't-dim'); openApp(target); }
+          else termPrint(`open: нет приложения «${args[0] || ''}». Попробуйте: mail, notes, finder, hh, calc`, 't-amber');
+          break;
+        }
+        case 'sudo': termPrint('alexey is not in the sudoers file. This incident will be reported.\n(к счастью, некуда отчитываться)', 't-amber'); break;
+        case 'northbridge': case 'northbridge-systems':
+          termPrint('Сканирую nordbridge-systems.ru…', 't-dim');
+          setTimeout(() => termPrint('Хост поднят. Все порты фильтруются.\nОткрыт: 31337 (tcp). Ответ: «ЖДЁМ».', 't-amber'), 450);
+          break;
+        case 'neofetch': {
+          const art = [
+            '         .:oddddo:.       ',
+            '      .oddddddddddo.      ',
+            '    .odddddddd"dddddo.    ',
+            '   oddddddd"    "dddddo   ',
+            '  oddddddd        dddddo  ',
+            '  ddddddd   """"  dddddd  ',
+            '  dddddd        dddddd  ',
+            '  ddddddd      ddddddd  ',
+            '   ddddddddddddddddd    ',
+            '    "ddddddddddddd"      '
+          ];
+          const info = [
+            '<span class="t-green">alexey</span>@<span class="t-green">macbook-pro</span>',
+            '-----------------',
+            '<span class="t-green">OS</span>: macOS Sequoia 15.2',
+            '<span class="t-green">Host</span>: MacBook Pro 14 (M4 Pro)',
+            '<span class="t-green">Shell</span>: zsh 5.9',
+            '<span class="t-green">Uptime</span>: с 16 декабря',
+            '<span class="t-green">Rejections</span>: ' + state.rejections,
+            '<span class="t-green">Оффер</span>: ' + (state.hasOffer ? 'есть (не открывай вложение)' : 'нет')
+          ];
+          for (let i = 0; i < Math.max(art.length, info.length); i++) {
+            const div = document.createElement('div');
+            div.style.whiteSpace = 'pre';
+            const left = document.createElement('span');
+            left.style.color = '#8e8e96';
+            left.textContent = (art[i] || '                          ') + '  ';
+            const right = document.createElement('span');
+            right.innerHTML = info[i] || '';
+            div.appendChild(left); div.appendChild(right);
+            termOutput.appendChild(div);
+          }
+          document.getElementById('term-body').scrollTop = document.getElementById('term-body').scrollHeight;
+          break;
+        }
+        case 'exit': closeApp('term'); break;
+        default:
+          termPrint(`zsh: command not found: ${cmd}  (help — список команд)`, 't-amber');
+      }
+    }
+    function processCommandWin(raw) {
       const cmdLine = raw.trim();
       const echo = document.createElement('div');
       echo.innerHTML = '<span class="term-ps">PS C:\\Users\\alexey&gt; </span>';
@@ -4122,6 +5444,7 @@
           termPrint(`${cmd} : Имя «${cmd}» не распознано. Введите help для списка команд.`, 't-amber');
       }
     }
+    function processCommand(raw) { return pcMode === 'mac' ? processCommandMac(raw) : processCommandWin(raw); }
     const termInput = document.getElementById('term-input');
     termInput.addEventListener('keydown', (e) => {
       e.stopPropagation();
@@ -4213,11 +5536,13 @@
     /* ---------- Бейдж почты на панели задач ---------- */
     function updateMailBadge() {
       const unread = state.mails.filter(m => m.unread).length;
-      const badge = document.getElementById('tb-badge-mail');
-      if (badge) {
-        badge.textContent = String(unread);
-        badge.style.display = unread > 0 ? 'flex' : 'none';
-      }
+      ['tb-badge-mail', 'dock-badge-mail'].forEach(id => {
+        const badge = document.getElementById(id);
+        if (badge) {
+          badge.textContent = String(unread);
+          badge.style.display = unread > 0 ? 'flex' : 'none';
+        }
+      });
       const side = document.getElementById('mail-side-count');
       if (side) side.textContent = String(unread);
     }
@@ -4518,6 +5843,8 @@
       const td = document.getElementById('tb-date');
       if (tt) tt.textContent = `${h}:${m}`;
       if (td) td.textContent = `${String(state.day).padStart(2,'0')}.12.2026`;
+      const mb = document.getElementById('mb-datetime');
+      if (mb) mb.textContent = `${state.day} дек · ${h}:${m}`;
     }
 
     function renderJobList() {
@@ -4894,6 +6221,15 @@ Northbridge Systems.
       const prompt = document.getElementById('interact-prompt');
       if (state.atComputer) { prompt.style.display = 'none'; return; }
       if (state.sceneId === 'street') {
+        if (state.lookingAtBus) prompt.textContent = state.busArrived ? 'E — сесть в маршрутку' : 'E — маршрутка №61 (приедет)';
+        else if (state.lookingAtMetro) prompt.textContent = 'E — спуститься в метро («Тупиковая»)';
+        else if (state.lookingAtPathEnd) prompt.textContent = 'E — идти пешком (через промзону)';
+        else if (state.lookingAtHomeDoor) prompt.textContent = 'E — войти в подъезд';
+        else { prompt.style.display = 'none'; return; }
+        prompt.style.display = 'block';
+        return;
+      }
+      if (state.sceneId === 'street-office') {
         if (state.lookingAtBus) prompt.textContent = 'E — сесть в маршрутку';
         else if (state.lookingAtGate) prompt.textContent = 'E — пройти через проходную';
         else if (state.lookingAtHomeDoor) prompt.textContent = 'E — войти в подъезд';
@@ -4913,7 +6249,7 @@ Northbridge Systems.
         return;
       }
       if (state.sceneId === 'office') {
-        if (state.lookingAtDesk) prompt.textContent = 'E — рабочие тикеты';
+        if (state.lookingAtDesk) prompt.textContent = 'E — рабочее место';
         else if (state.lookingAtExit) prompt.textContent = 'E — уйти домой';
         else if (state.lookingAtOleg) prompt.textContent = 'E — Олег (тимлид)';
         else if (state.lookingAtMasha) prompt.textContent = 'E — Маша (HR)';
@@ -4948,13 +6284,24 @@ Northbridge Systems.
     // Computer enter/exit
     function enterComputer() {
       if (state.atComputer) return;
+      pcMode = state.sceneId === 'office' ? 'win' : 'mac';
+      const scr = document.getElementById('computer-screen');
+      scr.classList.toggle('pc-win', pcMode === 'win');
+      scr.classList.toggle('pc-mac', pcMode === 'mac');
+      applyPcModeLabels();
       AudioSys.macOpen();
       state.atComputer = true;
       controls.unlock();
-      document.getElementById('computer-screen').classList.add('active');
+      scr.classList.add('active');
       document.getElementById('bottom-hint').style.opacity = '0';
       document.getElementById('interact-prompt').style.display = 'none';
-      openApp('job');
+      if (pcMode === 'win') {
+        // Рабочее место: чистый рабочий стол, Helpdesk игрок открывает сам (двойной клик по значку)
+        document.getElementById('tk-day-label') && null;
+        const dl = document.getElementById('tk-day-label'); if (dl) dl.textContent = officeDayLabel();
+      } else {
+        openApp('job');
+      }
     }
     function exitComputer() {
       AudioSys.macClose();
@@ -4978,16 +6325,11 @@ Northbridge Systems.
         return;
       }
       if (state.phase === 'title') return;
-      if (e.code === 'Escape' && document.getElementById('ticket-overlay').classList.contains('open')) {
-        closeTickets();
-        return;
-      }
       if (e.code === 'Escape' && document.getElementById('choice-overlay').classList.contains('open')) {
         hideChoice();
         return;
       }
-      const overlaysOpen = document.getElementById('ticket-overlay').classList.contains('open')
-        || document.getElementById('choice-overlay').classList.contains('open');
+      const overlaysOpen = document.getElementById('choice-overlay').classList.contains('open');
       if (overlaysOpen && e.code === 'KeyE') return;
       switch (e.code) {
         case 'KeyW': move.forward = true; break;
@@ -4997,7 +6339,7 @@ Northbridge Systems.
         case 'KeyE':
           if (state.atComputer) break;
           if (state.sceneId === 'office') { officeInteract(); break; }
-          if (state.sceneId === 'street' || state.sceneId === 'metro' || state.sceneId === 'marshrutka') { commuteInteract(); break; }
+          if (state.sceneId === 'street-office' || state.sceneId === 'street' || state.sceneId === 'metro' || state.sceneId === 'marshrutka') { commuteInteract(); break; }
           if (state.sceneId !== 'office') computeApartmentLook(controls.object.position);
           if (state.lookingAtDoor) { leaveApartment(); break; }
           if (state.lookingAtSwitch) toggleLights();
@@ -5030,8 +6372,7 @@ Northbridge Systems.
     // Relock hint: показать, когда игра ждёт клика для захвата мыши
     const relockHint = document.getElementById('relock-hint');
     function anyOverlayOpen() {
-      return document.getElementById('choice-overlay').classList.contains('open')
-        || document.getElementById('ticket-overlay').classList.contains('open');
+      return document.getElementById('choice-overlay').classList.contains('open');
     }
     controls.addEventListener('lock', () => { relockHint.style.display = 'none'; });
     controls.addEventListener('unlock', () => {
@@ -5102,8 +6443,10 @@ Northbridge Systems.
         state.rideT = state.rideStart ? (performance.now() - state.rideStart) / 1000 : (state.rideT || 0) + delta;
         if (busScene && busScene.userData.streak) busScene.userData.streak.offset.x -= delta * 0.55;
         if (state.rideT > 11.5) finishRide();
+      } else if (state.sceneId === 'street-office') {
+        updateSnow(delta, streetSnow);
       } else if (state.sceneId === 'street') {
-        updateSnow(delta);
+        updateSnow(delta, homeStreetSnow);
       }
 
       if (controls.isLocked && !state.atComputer && state.sceneId !== 'marshrutka' && !state.cutscene) {
@@ -5141,6 +6484,8 @@ Northbridge Systems.
               ? { xMin: -7.8, xMax: 16.0, zMin: -9.75, zMax: 4.85 }
               : { xMin: -7.8, xMax: 10.85, zMin: -9.75, zMax: 4.85 })
           : state.sceneId === 'street'
+          ? { xMin: -31, xMax: 35, zMin: -13.2, zMax: 10.9 }
+          : state.sceneId === 'street-office'
           ? { xMin: -6.6, xMax: 6.6, zMin: -27.2, zMax: 31.6 }
           : state.sceneId === 'metro'
           ? { xMin: -2.25, xMax: 2.25, zMin: -11.3, zMax: 11.3 }
@@ -5190,7 +6535,7 @@ Northbridge Systems.
           return Math.sqrt(dx * dx + dz * dz);
         };
         if (state.sceneId === 'office') computeOfficeLook(pos);
-        else if (state.sceneId === 'street' || state.sceneId === 'metro') computeCommuteLook(pos);
+        else if (state.sceneId === 'street-office' || state.sceneId === 'street' || state.sceneId === 'metro') computeCommuteLook(pos);
         else computeApartmentLook(pos);
         updateInteractPrompt();
       }
