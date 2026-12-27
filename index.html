@@ -2896,34 +2896,278 @@
       t.anisotropy = 4;
       return t;
     }
-    // Рассветное небо — equirect-градиент (дымка), без солнца
+    // Рассветное небо — equirect-градиент с солнцем у горизонта (вращаем backgroundRotation к −X)
     function makeDawnSkyTex() {
       const c = document.createElement('canvas'); c.width = 1024; c.height = 512;
       const g = c.getContext('2d');
       const v = g.createLinearGradient(0, 0, 0, 512);
-      v.addColorStop(0.0, '#3c3a49');
-      v.addColorStop(0.34, '#4e4757');
-      v.addColorStop(0.52, '#665d6c');
-      v.addColorStop(0.66, '#7e7078');
-      v.addColorStop(0.76, '#99857f');
-      v.addColorStop(0.84, '#b39684');
-      v.addColorStop(0.885, '#c5a184');
-      v.addColorStop(0.93, '#8a7264');
-      v.addColorStop(0.97, '#5e5046');
-      v.addColorStop(1.0, '#473b33');
+      v.addColorStop(0.00, '#2e2b3d');
+      v.addColorStop(0.28, '#433d52');
+      v.addColorStop(0.46, '#5b5260');
+      v.addColorStop(0.60, '#76626a');
+      v.addColorStop(0.70, '#8d7472');
+      v.addColorStop(0.78, '#a88778');
+      v.addColorStop(0.84, '#c2a183');
+      v.addColorStop(0.885, '#e0b98c');
+      v.addColorStop(0.915, '#8a6b58');
+      v.addColorStop(0.95, '#544539');
+      v.addColorStop(1.00, '#3a322c');
       g.fillStyle = v; g.fillRect(0, 0, 1024, 512);
-      // редкие циррусы (тонкие горизонтальные полосы)
-      for (let i = 0; i < 7; i++) {
-        const y = 250 + i * 24 + Math.random() * 12;
-        const grad = g.createLinearGradient(0, y, 0, y + 10 + Math.random() * 14);
-        grad.addColorStop(0, 'rgba(226,205,190,0)');
-        grad.addColorStop(0.5, 'rgba(226,205,190,' + (0.10 + Math.random() * 0.12) + ')');
-        grad.addColorStop(1, 'rgba(226,205,190,0)');
-        g.fillStyle = grad; g.fillRect(0, y, 1024, 26);
+      const horizon = 452;
+      // общее тёплое зарево у горизонта
+      const band = g.createLinearGradient(0, horizon - 110, 0, horizon + 30);
+      band.addColorStop(0, 'rgba(240,180,120,0)');
+      band.addColorStop(0.72, 'rgba(250,200,140,0.26)');
+      band.addColorStop(1, 'rgba(250,205,150,0.12)');
+      g.fillStyle = band; g.fillRect(0, horizon - 110, 1024, 140);
+      // солнце у западного торца улицы: equirect-шов u=0/1 — две половинки диска
+      [0, 1024].forEach((sx) => {
+        const glow = g.createRadialGradient(sx, horizon, 6, sx, horizon, 220);
+        glow.addColorStop(0, 'rgba(255,238,196,0.95)');
+        glow.addColorStop(0.16, 'rgba(255,208,138,0.8)');
+        glow.addColorStop(0.45, 'rgba(238,158,102,0.35)');
+        glow.addColorStop(1, 'rgba(238,158,102,0)');
+        g.fillStyle = glow; g.fillRect(0, 0, 1024, 512);
+        const disc = g.createRadialGradient(sx, horizon, 2, sx, horizon, 26);
+        disc.addColorStop(0, '#fff7de');
+        disc.addColorStop(0.65, '#ffdc9e');
+        disc.addColorStop(1, 'rgba(255,220,158,0)');
+        g.fillStyle = disc; g.beginPath(); g.arc(sx, horizon, 26, 0, Math.PI * 2); g.fill();
+      });
+      // облачные гряды
+      const cloudCols = ['226,196,178', '186,166,178', '244,214,190'];
+      for (let i = 0; i < 15; i++) {
+        const y = 110 + Math.random() * 300;
+        const h = 7 + Math.random() * 20;
+        const wSpan = 220 + Math.random() * 800;
+        const x0 = Math.random() * 1024;
+        const col = cloudCols[(Math.random() * cloudCols.length) | 0];
+        const grad = g.createLinearGradient(0, y, 0, y + h);
+        grad.addColorStop(0, 'rgba(' + col + ',0)');
+        grad.addColorStop(0.5, 'rgba(' + col + ',' + (0.20 + Math.random() * 0.30) + ')');
+        grad.addColorStop(1, 'rgba(' + col + ',0)');
+        g.fillStyle = grad;
+        g.beginPath(); g.ellipse(x0, y + h / 2, wSpan / 2, h / 2, 0, 0, Math.PI * 2); g.fill();
       }
+      // тяжёлая туча наверху
+      const cap = g.createLinearGradient(0, 0, 0, 150);
+      cap.addColorStop(0, 'rgba(28,26,38,0.6)'); cap.addColorStop(1, 'rgba(28,26,38,0)');
+      g.fillStyle = cap; g.fillRect(0, 0, 1024, 150);
       const t = new THREE.CanvasTexture(c);
       t.colorSpace = THREE.SRGBColorSpace;
       return t;
+    }
+    // детерминированный ГСЧ (для повторяемой фактуры кирпича/фасадов)
+    function mulberry32(a) {
+      return function () {
+        a |= 0; a = (a + 0x6D2B79F5) | 0;
+        let t = Math.imul(a ^ (a >>> 15), 1 | a);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+    function shadeHex(hex, amt) {
+      const n = parseInt(hex.slice(1), 16);
+      const r = Math.max(0, Math.min(255, (n >> 16) + amt));
+      const g2 = Math.max(0, Math.min(255, ((n >> 8) & 255) + amt));
+      const b = Math.max(0, Math.min(255, (n & 255) + amt));
+      return 'rgb(' + (r | 0) + ',' + (g2 | 0) + ',' + (b | 0) + ')';
+    }
+    // Единое покрытие пешеходных зон — светлая кирпичная плитка со снегом (как на референсе)
+    function makePaverTex() {
+      const c = document.createElement('canvas'); c.width = c.height = 512;
+      const g = c.getContext('2d');
+      const rand = mulberry32(20240601);
+      g.fillStyle = '#7d766e'; g.fillRect(0, 0, 512, 512); // швы
+      const bw = 64, bh = 32, gap = 3;
+      for (let row = 0, y = 0; y < 512 + bh; row++, y += bh) {
+        const off = (row % 2) * (bw / 2);
+        for (let x = -bw; x < 512 + bw; x += bw) {
+          const v = 172 + rand() * 46;
+          const warm = rand() * 16;
+          g.fillStyle = 'rgb(' + ((v + warm) | 0) + ',' + ((v + warm * 0.55) | 0) + ',' + ((v - 8) | 0) + ')';
+          g.fillRect(x + off + gap / 2, y + gap / 2, bw - gap, bh - gap);
+          g.fillStyle = 'rgba(238,237,242,' + (0.22 + rand() * 0.42) + ')';
+          g.fillRect(x + off + gap / 2, y + gap / 2, bw - gap, 4 + rand() * 7);
+          g.fillStyle = 'rgba(38,38,46,' + (0.12 + rand() * 0.2) + ')';
+          g.fillRect(x + off + gap / 2, y + bh - gap - 6, bw - gap, 6);
+        }
+      }
+      for (let i = 0; i < 520; i++) {
+        g.fillStyle = 'rgba(240,240,246,' + (0.28 + rand() * 0.45) + ')';
+        g.fillRect(rand() * 512, rand() * 512, 1 + rand() * 3, 1 + rand() * 2);
+      }
+      const t = new THREE.CanvasTexture(c);
+      t.colorSpace = THREE.SRGBColorSpace;
+      t.wrapS = t.wrapT = THREE.RepeatWrapping;
+      t.anisotropy = 8;
+      return t;
+    }
+    // Кирпичная стена без окон (боковые/тыльные грани)
+    function makeBrickWallTex(tone, seed) {
+      const rand = mulberry32(seed);
+      const c = document.createElement('canvas'); c.width = c.height = 512;
+      const g = c.getContext('2d');
+      g.fillStyle = shadeHex(tone, -22); g.fillRect(0, 0, 512, 512);
+      const bh = 22, bw = 84, gap = 3;
+      for (let row = 0, y = 0; y < 512 + bh; row++, y += bh) {
+        const off = (row % 2) * (bw / 2);
+        for (let x = -bw; x < 512 + bw; x += bw) {
+          g.fillStyle = shadeHex(tone, ((rand() - 0.5) * 34) | 0);
+          g.fillRect(x + off + gap / 2, y + gap / 2, bw - gap, bh - gap);
+        }
+      }
+      // вертикальные швы панелей
+      g.fillStyle = 'rgba(0,0,0,0.16)';
+      for (let i = 1; i < 3; i++) g.fillRect((512 / 3) * i - 2, 0, 4, 512);
+      const t = new THREE.CanvasTexture(c);
+      t.colorSpace = THREE.SRGBColorSpace;
+      t.wrapS = t.wrapT = THREE.RepeatWrapping;
+      t.anisotropy = 4;
+      return t;
+    }
+    // Фасад «кирпичной панельки»: карта + эмиссив (часть окон тёплая)
+    function makeFacadeTex(cols, rows, tone, seed, litRatio, aspectHW) {
+      const rand = mulberry32(seed);
+      const W = 1024;
+      const H = Math.max(512, Math.min(1280, Math.round(1024 * aspectHW)));
+      const c = document.createElement('canvas'); c.width = W; c.height = H;
+      const g = c.getContext('2d');
+      const e = document.createElement('canvas'); e.width = W; e.height = H;
+      const ge = e.getContext('2d');
+      ge.fillStyle = '#000000'; ge.fillRect(0, 0, W, H);
+      // кирпич
+      g.fillStyle = shadeHex(tone, -18); g.fillRect(0, 0, W, H);
+      const bh = 20, bw = 78, gap = 3;
+      for (let row = 0, y = 0; y < H + bh; row++, y += bh) {
+        const off = (row % 2) * (bw / 2);
+        for (let x = -bw; x < W + bw; x += bw) {
+          g.fillStyle = shadeHex(tone, ((rand() - 0.5) * 34) | 0);
+          g.fillRect(x + off + gap / 2, y + gap / 2, bw - gap, bh - gap);
+        }
+      }
+      // вертикальные швы панелей
+      g.fillStyle = 'rgba(0,0,0,0.14)';
+      for (let i = 1; i < cols; i++) g.fillRect((W / cols) * i - 2, 0, 4, H);
+      // затемнение под карнизом
+      const topShade = g.createLinearGradient(0, 0, 0, H * 0.06);
+      topShade.addColorStop(0, 'rgba(0,0,0,0.35)'); topShade.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = topShade; g.fillRect(0, 0, W, H * 0.06);
+      // окна
+      const marginX = W * 0.055, marginTop = H * 0.075, marginBot = H * 0.055;
+      const cellW = (W - marginX * 2) / cols, cellH = (H - marginTop - marginBot) / rows;
+      const winW = cellW * 0.52, winH = cellH * 0.6;
+      for (let r = 0; r < rows; r++) {
+        for (let cI = 0; cI < cols; cI++) {
+          const wx = marginX + cI * cellW + (cellW - winW) / 2;
+          const wy = marginTop + r * cellH + (cellH - winH) / 2;
+          const lit = rand() < litRatio;
+          // рама
+          g.fillStyle = '#e9e7de';
+          g.fillRect(wx - 6, wy - 6, winW + 12, winH + 12);
+          // стекло
+          if (lit) {
+            const warm = g.createLinearGradient(0, wy, 0, wy + winH);
+            warm.addColorStop(0, '#ffe2a8'); warm.addColorStop(0.55, '#f7c876'); warm.addColorStop(1, '#c98d46');
+            g.fillStyle = warm; g.fillRect(wx, wy, winW, winH);
+          } else {
+            const dark = g.createLinearGradient(0, wy, 0, wy + winH);
+            dark.addColorStop(0, '#232e3c'); dark.addColorStop(0.5, '#141b25'); dark.addColorStop(1, '#0d1219');
+            g.fillStyle = dark; g.fillRect(wx, wy, winW, winH);
+          }
+          // импост (крест)
+          g.fillStyle = '#e9e7de';
+          g.fillRect(wx + winW / 2 - 2.5, wy, 5, winH);
+          g.fillRect(wx, wy + winH / 2 - 2.5, winW, 5);
+          // подоконник со снегом
+          g.fillStyle = 'rgba(240,240,246,0.94)';
+          g.fillRect(wx - 9, wy + winH + 6, winW + 18, 7);
+          // грязные потёки под окном
+          const streak = g.createLinearGradient(0, wy + winH + 12, 0, wy + winH + 44);
+          streak.addColorStop(0, 'rgba(0,0,0,0.22)'); streak.addColorStop(1, 'rgba(0,0,0,0)');
+          g.fillStyle = streak; g.fillRect(wx + winW * 0.1, wy + winH + 12, winW * 0.8, 32);
+          // эмиссив для светящегося окна
+          if (lit) {
+            const eg = ge.createLinearGradient(0, wy, 0, wy + winH);
+            eg.addColorStop(0, '#ffd894'); eg.addColorStop(0.55, '#e8a958'); eg.addColorStop(1, '#8a5a24');
+            ge.fillStyle = eg; ge.fillRect(wx, wy, winW, winH);
+            // занавеска сверху у половины светящихся окон
+            if (rand() < 0.5) { ge.fillStyle = 'rgba(0,0,0,0.55)'; ge.fillRect(wx, wy, winW, winH * 0.45); }
+          }
+        }
+      }
+      const map = new THREE.CanvasTexture(c);
+      map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 4;
+      const emissiveMap = new THREE.CanvasTexture(e);
+      emissiveMap.colorSpace = THREE.SRGBColorSpace;
+      return { map, emissiveMap };
+    }
+    // «Кирпичная панелька» — дом в духе референса: цоколь, карниз со снегом, водостоки, вход с лампой
+    function makePanelBlock(opts) {
+      const o = opts || {};
+      const w = o.w || 20, h = o.h || 15, d = o.d || 8;
+      const cols = o.cols || 7, rows = o.rows || 5;
+      const tone = o.tone || '#7f4636';
+      const seed = o.seed || 1;
+      const grp = new THREE.Group();
+      const sideTex = makeBrickWallTex(tone, seed);
+      sideTex.repeat.set(Math.max(1, Math.round(d / 9)), Math.max(1, Math.round(h / 9)));
+      const backTex = makeBrickWallTex(tone, seed + 100);
+      backTex.repeat.set(Math.max(1, Math.round(w / 9)), Math.max(1, Math.round(h / 9)));
+      const sideMat = new THREE.MeshStandardMaterial({ map: sideTex, roughness: 0.93, envMapIntensity: 0.3 });
+      const backMat = new THREE.MeshStandardMaterial({ map: backTex, roughness: 0.93, envMapIntensity: 0.3 });
+      const roofMat = new THREE.MeshStandardMaterial({ color: 0xdcdbe2, roughness: 1 });
+      const botMat = new THREE.MeshStandardMaterial({ color: 0x35322f, roughness: 1 });
+      const facadeTex = makeFacadeTex(cols, rows, tone, seed + 7, o.litRatio != null ? o.litRatio : 0.38, h / w);
+      const facadeMat = new THREE.MeshStandardMaterial({ map: facadeTex.map, emissive: 0xffffff, emissiveMap: facadeTex.emissiveMap, emissiveIntensity: 0.95, roughness: 0.85, envMapIntensity: 0.3 });
+      const body = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), [sideMat, sideMat, roofMat, botMat, facadeMat, backMat]);
+      body.position.y = h / 2; body.receiveShadow = true; grp.add(body);
+      // цоколь
+      const plinth = new THREE.Mesh(new THREE.BoxGeometry(w + 0.4, 1.3, d + 0.4), new THREE.MeshStandardMaterial({ color: 0x5a554f, roughness: 0.95 }));
+      plinth.position.y = 0.65; plinth.receiveShadow = true; grp.add(plinth);
+      // карниз + снежная шапка
+      const cornice = new THREE.Mesh(new THREE.BoxGeometry(w + 0.5, 0.4, d + 0.5), new THREE.MeshStandardMaterial({ color: 0xcfc9bd, roughness: 0.9 }));
+      cornice.position.y = h - 0.2; grp.add(cornice);
+      const corniceSnow = new THREE.Mesh(new THREE.BoxGeometry(w + 0.56, 0.18, d + 0.56), new THREE.MeshStandardMaterial({ color: 0xf2f1f6, roughness: 1 }));
+      corniceSnow.position.y = h + 0.09; grp.add(corniceSnow);
+      // водосточные трубы
+      const pipeMat = new THREE.MeshStandardMaterial({ color: 0x3c3a38, roughness: 0.65, metalness: 0.35 });
+      [-1, 1].forEach((s) => {
+        const pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, h - 0.9, 6), pipeMat);
+        pipe.position.set(s * (w / 2 - 0.4), h / 2, d / 2 + 0.1);
+        grp.add(pipe);
+      });
+      if (o.entrance) {
+        const concrete = new THREE.MeshStandardMaterial({ color: 0xb9b2a6, roughness: 0.9 });
+        // портал
+        [-1, 1].forEach((s) => {
+          const st = new THREE.Mesh(new THREE.BoxGeometry(0.5, 3.2, 0.5), concrete);
+          st.position.set(s * 1.45, 1.6, d / 2 + 0.25); st.receiveShadow = true; grp.add(st);
+        });
+        const lintel = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.5, 0.5), concrete);
+        lintel.position.set(0, 3.45, d / 2 + 0.25); grp.add(lintel);
+        // ниша + дверь
+        const recess = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 2.95), new THREE.MeshStandardMaterial({ color: 0x201c18, roughness: 1 }));
+        recess.position.set(0, 1.48, d / 2 + 0.03); grp.add(recess);
+        const door = new THREE.Mesh(new THREE.PlaneGeometry(1.65, 2.4), new THREE.MeshStandardMaterial({ color: 0x2c2723, roughness: 0.5, metalness: 0.18 }));
+        door.position.set(0, 1.2, d / 2 + 0.06); grp.add(door);
+        const doorWin = new THREE.Mesh(new THREE.PlaneGeometry(0.95, 0.72), new THREE.MeshStandardMaterial({ color: 0x3a2c1c, emissive: 0xffc87e, emissiveIntensity: 1.0, roughness: 0.4 }));
+        doorWin.position.set(0, 2.0, d / 2 + 0.078); grp.add(doorWin);
+        // козырёк со снегом
+        const canopy = new THREE.Mesh(new THREE.BoxGeometry(4.3, 0.16, 1.0), new THREE.MeshStandardMaterial({ color: 0x494540, roughness: 0.8 }));
+        canopy.position.set(0, 3.55, d / 2 + 0.5); grp.add(canopy);
+        const canopySnow = new THREE.Mesh(new THREE.BoxGeometry(4.34, 0.1, 1.04), new THREE.MeshStandardMaterial({ color: 0xf2f1f6, roughness: 1 }));
+        canopySnow.position.set(0, 3.68, d / 2 + 0.5); grp.add(canopySnow);
+        // ступени
+        const s1 = new THREE.Mesh(new THREE.BoxGeometry(2.7, 0.18, 1.05), concrete); s1.position.set(0, 0.09, d / 2 + 0.55); grp.add(s1);
+        const s2 = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.18, 0.6), concrete); s2.position.set(0, 0.27, d / 2 + 0.32); grp.add(s2);
+        // лампа над дверью + тёплый свет на подъезд
+        const lampBox = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.16, 0.18), new THREE.MeshStandardMaterial({ color: 0x2b2b2b, emissive: 0xffd9a0, emissiveIntensity: 1.3 }));
+        lampBox.position.set(0, 2.92, d / 2 + 0.34); grp.add(lampBox);
+        const porch = new THREE.PointLight(0xffc98a, 13, 9, 2);
+        porch.position.set(0, 2.55, d / 2 + 0.75); grp.add(porch);
+      }
+      return grp;
     }
     function makeSignTex(lines, accent = '#d8c47a', w = 512, h = 256) {
       const c = document.createElement('canvas'); c.width = w; c.height = h;
@@ -3265,12 +3509,16 @@
       skyTex.mapping = THREE.EquirectangularReflectionMapping;
       skyTex.colorSpace = THREE.SRGBColorSpace;
       homeStreetScene.background = skyTex;
-      homeStreetScene.fog = new THREE.FogExp2(0x6d6272, 0.034);
+      const pmrem = new THREE.PMREMGenerator(renderer);
+      homeStreetScene.environment = pmrem.fromEquirectangular(skyTex).texture;
+      homeStreetScene.environmentIntensity = 0.5;
+      pmrem.dispose();
+      homeStreetScene.fog = new THREE.FogExp2(0x71636c, 0.029);
 
       // Свет: низкое зимнее солнце (сумерки-рассвет) + холодный отскок
-      homeStreetScene.add(new THREE.HemisphereLight(0xe8cfda, 0x50424c, 1.35));
-      const sun = new THREE.DirectionalLight(0xffc288, 1.7);
-      sun.position.set(24, 7, -7);
+      homeStreetScene.add(new THREE.HemisphereLight(0xf3ddd2, 0x4d4046, 1.5));
+      const sun = new THREE.DirectionalLight(0xffb377, 2.1);
+      sun.position.set(-27, 6.2, -5.5);
       homeStreetScene.add(sun);
       const cool = new THREE.DirectionalLight(0x8fa4cf, 0.5);
       cool.position.set(-12, 12, 16);
@@ -3283,36 +3531,34 @@
       );
       ground.rotation.x = -Math.PI / 2; ground.position.set(2, -0.02, 0); homeStreetScene.add(ground);
 
-      // Дальняя застройка — low-poly дома (house_low-poly_v1.02.glb)
-      const houseSpots = [
-        { x: -27, z: -24, h: 15.0, ry: 0.06 }, { x: -14, z: -25.5, h: 17.5, ry: -0.05 },
-        { x: -1, z: -23.5, h: 13.5, ry: 0.09 }, { x: 12, z: -26, h: 18.0, ry: -0.02 },
-        { x: 25, z: -23.5, h: 16.0, ry: 0.04 }, { x: 37.5, z: -25.5, h: 14.5, ry: -0.07 },
-        { x: -24, z: 21.5, h: 16.5, ry: Math.PI - 0.06 }, { x: -11, z: 22.5, h: 14.0, ry: Math.PI + 0.05 },
-        { x: 2, z: 21, h: 17.0, ry: Math.PI - 0.03 }, { x: 15, z: 22.5, h: 15.0, ry: Math.PI + 0.07 },
-        { x: 28, z: 21.5, h: 17.5, ry: Math.PI }
+      // Дальняя застройка + дом игрока — «кирпичные панельки» в духе референса
+      const panelDefs = [
+        { x: -33.0, z: -22.5, w: 14, h: 13, d: 8,  cols: 5, rows: 4, tone: '#754036', seed: 31, ry: 0.05 },
+        { x: -20.5, z: -23.2, w: 22, h: 15.5, d: 9, cols: 8, rows: 5, tone: '#7f4636', seed: 12, ry: 0.04 },
+        { x: -3.5,  z: -24.2, w: 17, h: 19.5, d: 9, cols: 6, rows: 7, tone: '#84503e', seed: 21, ry: -0.04, litRatio: 0.45 },
+        { x: 17.5,  z: -23.8, w: 15, h: 16,  d: 9,  cols: 5, rows: 6, tone: '#8d5140', seed: 41, ry: 0.06 },
+        { x: 31.0,  z: -22.8, w: 12, h: 14,  d: 8,  cols: 4, rows: 5, tone: '#754036', seed: 55, ry: -0.07 },
+        { x: -15.0, z: 22.6,  w: 24, h: 14.5, d: 9, cols: 9, rows: 5, tone: '#8d5140', seed: 61, ry: Math.PI,       litRatio: 0.3 },
+        { x: 4.5,   z: 23.2,  w: 17, h: 16.5, d: 9, cols: 6, rows: 6, tone: '#7f4636', seed: 72, ry: Math.PI + 0.05, litRatio: 0.3 },
+        { x: 23.0,  z: 22.2,  w: 21, h: 13.5, d: 8, cols: 8, rows: 4, tone: '#84503e', seed: 83, ry: Math.PI - 0.06, litRatio: 0.3 }
       ];
-      // дом игрока — такой же low-poly GLB (тот же дом, но у дороги, подъездом к ней)
-      const allHomes = houseSpots.concat([{ x: 15.5, z: -13.8, h: 14.5, ry: 0 }]);
-      gltfLoader.load('models/house_low-poly_v1.02.glb', (gltf) => {
-        const proto = gltf.scene;
-        proto.updateMatrixWorld(true);
-        const hb = new THREE.Box3().setFromObject(proto);
-        console.log('GLB loaded models/house_low-poly_v1.02.glb, model height', (hb.max.y - hb.min.y).toFixed(2));
-        allHomes.forEach((hs) => {
-          const inst = proto.clone(true);
-          inst.rotation.y = hs.ry;
-          inst.updateMatrixWorld(true);
-          const b1 = new THREE.Box3().setFromObject(inst);
-          const k = hs.h / ((b1.max.y - b1.min.y) || 1);
-          inst.scale.setScalar(k);
-          inst.updateMatrixWorld(true);
-          const b2 = new THREE.Box3().setFromObject(inst);
-          inst.position.set(hs.x, -b2.min.y - 0.05, hs.z);
-          inst.traverse((m) => { if (m.isMesh) { m.castShadow = false; m.receiveShadow = true; } });
-          homeStreetScene.add(mergeStaticModel(softenMetal(inst)));
-        });
-      }, undefined, (e) => console.warn('GLB FAIL', 'models/house_low-poly_v1.02.glb', e));
+      panelDefs.forEach((p) => {
+        const b = makePanelBlock(p);
+        b.position.set(p.x, 0, p.z); b.rotation.y = p.ry;
+        homeStreetScene.add(b);
+      });
+      // дом игрока — большая «панелька» у дороги, вход смотрит на отрог тропинки
+      const homeBlock = makePanelBlock({ w: 24, h: 13.5, d: 8, cols: 9, rows: 5, tone: '#84503e', seed: 7, entrance: true, litRatio: 0.42 });
+      homeBlock.position.set(15.5, 0, -14.2);
+      homeStreetScene.add(homeBlock);
+      // снежные сугробы-кусты у фасада (как на референсе)
+      const lumpMat = new THREE.MeshStandardMaterial({ color: 0xe9e8ee, roughness: 1 });
+      [[4.2, -9.6, 0.85], [9.3, -9.62, 0.6], [12.4, -9.55, 0.72], [19.6, -9.6, 0.9], [23.3, -9.55, 0.65], [26.6, -9.6, 0.78]].forEach(([x, z, r], i) => {
+        const lump = new THREE.Mesh(new THREE.SphereGeometry(r, 9, 6), lumpMat);
+        lump.scale.set(1.35 + (i % 3) * 0.2, 0.55 + (i % 2) * 0.12, 0.95 + ((i + 1) % 3) * 0.15);
+        lump.position.set(x, 0.05, z); lump.receiveShadow = true;
+        homeStreetScene.add(lump);
+      });
 
       // Дорога: модель models/road.glb (Two_lane_road_wet_01), вдоль улицы
       gltfLoader.load('models/road.glb', (gltf) => {
@@ -3325,31 +3571,37 @@
         road.updateMatrixWorld(true);
         const b1 = new THREE.Box3().setFromObject(road);
         road.position.set(1 - (b1.min.x + b1.max.x) / 2, 0.012 - b1.min.y, -(b1.min.z + b1.max.z) / 2);
-        road.traverse((m) => { if (m.isMesh) { m.castShadow = false; m.receiveShadow = true; } });
+        road.traverse((m) => {
+          if (m.isMesh) {
+            m.castShadow = false; m.receiveShadow = true;
+            const mts = Array.isArray(m.material) ? m.material : [m.material];
+            mts.forEach((mt) => {
+              if (mt && mt.name && mt.name.indexOf('Two_lane') === 0) {
+                mt.envMapIntensity = 0.65; mt.roughness = 0.52; mt.metalness = Math.max(mt.metalness || 0, 0.06);
+              }
+            });
+          }
+        });
         homeStreetScene.add(road);
         console.log('GLB loaded models/road.glb');
       }, undefined, (e) => console.warn('GLB FAIL', 'models/road.glb', e));
-      // Тротуары (бетонные плиты — textures/sky.jpg)
-      const concreteTex = texLoader.load('textures/sky.jpg');
-      concreteTex.colorSpace = THREE.SRGBColorSpace;
-      concreteTex.wrapS = concreteTex.wrapT = THREE.RepeatWrapping;
-      concreteTex.repeat.set(42, 1);
-      concreteTex.anisotropy = renderer.capabilities.getMaxAnisotropy();
-      const paveMat = new THREE.MeshStandardMaterial({ map: concreteTex, color: 0x8f8f96, roughness: 0.98 });
+      // Тротуары + все пешеходные зоны — единая кирпичная плитка (makePaverTex)
+      const paverTex = makePaverTex();
+      paverTex.anisotropy = Math.min(16, renderer.capabilities.getMaxAnisotropy());
+      paverTex.repeat.set(46, 1);
+      const paveMat = new THREE.MeshStandardMaterial({ map: paverTex, roughness: 0.62, envMapIntensity: 0.6 });
       const paveN = new THREE.Mesh(new THREE.PlaneGeometry(98, 2.1), paveMat);
       paveN.rotation.x = -Math.PI / 2; paveN.position.set(1, 0.006, -4.75); homeStreetScene.add(paveN);
       const paveS = paveN.clone(); paveS.position.z = 4.75; homeStreetScene.add(paveS);
 
-      // Пешеходные дорожки (текстура ~ textures/footpath.webp, ~2.7×1.8 м на тайл)
-      const footTex = texLoader.load('textures/footpath.webp');
-      footTex.colorSpace = THREE.SRGBColorSpace;
-      footTex.wrapS = footTex.wrapT = THREE.RepeatWrapping;
+      // Пешеходные дорожки — та же плитка, что и на тротуарах
+      const footTex = makePaverTex();
       footTex.anisotropy = renderer.capabilities.getMaxAnisotropy();
       const mkPath = (w, d, x, z) => {
         const geo = new THREE.PlaneGeometry(w, d);
         const uv = geo.attributes.uv;
-        for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * (w / 2.7), uv.getY(i) * (d / 1.8));
-        const p = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: footTex, roughness: 1 }));
+        for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * (w / 2.6), uv.getY(i) * (d / 2.6));
+        const p = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: footTex, roughness: 0.62, envMapIntensity: 0.6 }));
         p.rotation.x = -Math.PI / 2; p.position.set(x, 0.004, z); homeStreetScene.add(p);
       };
       mkPath(34.5, 1.7, 0, -6.3);      // тропинка метро → дом (север)
@@ -3359,11 +3611,11 @@
       mkPath(1.8, 4.6, 15.5, -7.95);    // отрог к подъезду дома
 
       // Зебра (белый параллельно движению)
-      const zebraMat = new THREE.MeshBasicMaterial({ color: 0xe6e4d8 });
+      const zebraMat = new THREE.MeshBasicMaterial({ color: 0xf4f1e6 });
       for (let i = 0; i < 8; i++) {
         const bar = new THREE.Mesh(new THREE.PlaneGeometry(2.9, 0.5), zebraMat);
         bar.rotation.x = -Math.PI / 2;
-        bar.position.set(0, 0.016, -3.2 + i * 0.92);
+        bar.position.set(0, 0.084, -3.2 + i * 0.92);
         homeStreetScene.add(bar);
       }
 
@@ -3371,7 +3623,7 @@
       const poleMat = new THREE.MeshStandardMaterial({ color: 0x23262c, roughness: 0.6, metalness: 0.4 });
       const lampSpots = [[-19, -4.6], [-9.5, 4.6], [9, -4.6], [22, 4.6]];
       lampSpots.forEach(([x, z]) => {
-        const glow = new THREE.PointLight(0xffc98a, 25, 13, 2);
+        const glow = new THREE.PointLight(0xffc98a, 34, 15, 2);
         glow.position.set(x, 5.6, z); homeStreetScene.add(glow);
       });
       gltfLoader.load('models/moscow_lamp_post.glb', (gltf) => {
@@ -3395,7 +3647,7 @@
         const sub = gltf.scene; // raw ≈ 8.6×6.6×8.6 м; спуск уходит под землю
         sub.updateMatrixWorld(true);
         const sRaw = new THREE.Box3().setFromObject(sub).getSize(new THREE.Vector3());
-        const k = 5.0 / (sRaw.x || 1); // ≈5 м по фасаду
+        const k = 6.6 / (sRaw.x || 1); // ≈6.6 м по фасаду (вход больше)
         sub.scale.setScalar(k);
         sub.updateMatrixWorld(true);
         const b1 = new THREE.Box3().setFromObject(sub);
@@ -3407,7 +3659,7 @@
         homeStreetScene.add(mergeStaticModel(softenMetal(sub)));
         // тёмный «провал» над лестницей (ступени под землёй не видны)
         const pit = new THREE.Mesh(
-          new THREE.PlaneGeometry(1.7, 1.3),
+          new THREE.PlaneGeometry(2.3, 1.75),
           new THREE.MeshBasicMaterial({ color: 0x05070c })
         );
         pit.rotation.x = -Math.PI / 2; pit.position.set(-5.4, 0.008, -8.2); homeStreetScene.add(pit); // яма под лестницу (центром −0.4 от центра модели)
@@ -3470,7 +3722,56 @@
       };
       addBus();
 
+      // Солнце низко над торцом улицы (аддитивное зарево + диск)
+      (function addLowSun() {
+        const c = document.createElement('canvas'); c.width = c.height = 128;
+        const g = c.getContext('2d');
+        const disc = g.createRadialGradient(64, 64, 4, 64, 64, 62);
+        disc.addColorStop(0, 'rgba(255,247,222,1)');
+        disc.addColorStop(0.28, 'rgba(255,221,150,0.9)');
+        disc.addColorStop(0.62, 'rgba(255,183,110,0.35)');
+        disc.addColorStop(1, 'rgba(255,183,110,0)');
+        g.fillStyle = disc; g.fillRect(0, 0, 128, 128);
+        const tex = new THREE.CanvasTexture(c);
+        const sunSp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 1, fog: false }));
+        sunSp.position.set(-32, 4.4, -2.0); sunSp.scale.set(12, 12, 1); homeStreetScene.add(sunSp);
+        const c2 = document.createElement('canvas'); c2.width = 256; c2.height = 64;
+        const g2 = c2.getContext('2d');
+        const streak = g2.createRadialGradient(128, 32, 2, 128, 32, 120);
+        streak.addColorStop(0, 'rgba(255,232,180,0.85)');
+        streak.addColorStop(0.5, 'rgba(255,206,140,0.30)');
+        streak.addColorStop(1, 'rgba(255,206,140,0)');
+        g2.fillStyle = streak; g2.fillRect(0, 0, 256, 64);
+        const tex2 = new THREE.CanvasTexture(c2);
+        const streakSp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex2, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0.9, fog: false }));
+        streakSp.position.set(-32, 2.2, -2.0); streakSp.scale.set(22, 5, 1); homeStreetScene.add(streakSp);
+      })();
+
+      // Дальний автомобиль с фарами у горизонта (как на референсе)
+      (function addFarCar() {
+        const glowC = document.createElement('canvas'); glowC.width = glowC.height = 64;
+        const gc = glowC.getContext('2d');
+        const grd = gc.createRadialGradient(32, 32, 2, 32, 32, 31);
+        grd.addColorStop(0, 'rgba(255,246,210,1)');
+        grd.addColorStop(0.35, 'rgba(255,228,155,0.6)');
+        grd.addColorStop(1, 'rgba(255,228,155,0)');
+        gc.fillStyle = grd; gc.fillRect(0, 0, 64, 64);
+        const dotTex = new THREE.CanvasTexture(glowC);
+        [[1.15, 0.72], [2.35, 0.72]].forEach(([z, s]) => {
+          const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: dotTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0.95, fog: false }));
+          sp.position.set(-46, 0.8, z); sp.scale.setScalar(s); homeStreetScene.add(sp);
+        });
+      })();
+
       // Ели — вдоль всех домов на фоне, по два у каждого (snow_pine pack)
+      const houseSpots = [
+        { x: -27, z: -24, h: 15.0 }, { x: -14, z: -25.5, h: 17.5 },
+        { x: -1, z: -23.5, h: 13.5 }, { x: 12, z: -26, h: 18.0 },
+        { x: 25, z: -23.5, h: 16.0 }, { x: 37.5, z: -25.5, h: 14.5 },
+        { x: -24, z: 21.5, h: 16.5 }, { x: -11, z: 22.5, h: 14.0 },
+        { x: 2, z: 21, h: 17.0 }, { x: 15, z: 22.5, h: 15.0 },
+        { x: 28, z: 21.5, h: 17.5 }
+      ];
       const pineSpots = [];
       houseSpots.forEach((hs, i) => {
         const dir = hs.z < 0 ? 1 : -1;
@@ -3507,8 +3808,8 @@
 
       // Коллизии сцены 1 (круги на XZ)
       state.homeStreetStatic = [
-        { x: 12.3, z: -13.6, r: 2.5 }, { x: 15.5, z: -13.9, r: 2.7 }, { x: 18.7, z: -13.6, r: 2.5 }, // дом игрока (low-poly GLB)
-        { x: -5.0, z: -8.2, r: 2.35 },                   // вход в метро (small_subway_entrance.glb)
+        { x: 5.5, z: -13.6, r: 2.5 }, { x: 9.8, z: -13.8, r: 2.6 }, { x: 14.2, z: -13.9, r: 2.7 }, { x: 18.6, z: -13.8, r: 2.6 }, { x: 23.0, z: -13.6, r: 2.5 }, // дом игрока (панелька)
+        { x: -5.0, z: -8.2, r: 3.05 },                   // вход в метро (small_subway_entrance.glb)
         { x: 2.2, z: 7.6, r: 1.95 },                     // навес остановки (GLB, грубо, ×1.35)
         { x: 30.5, z: 6.2, r: 0.25 },                    // указатель
         { x: -19, z: -4.6, r: 0.3 }, { x: -9.5, z: 4.6, r: 0.3 }, { x: 9, z: -4.6, r: 0.3 }, { x: 22, z: 4.6, r: 0.3 }
@@ -3834,7 +4135,7 @@
       const d = (ax, az) => Math.hypot(pos.x - ax, pos.z - az);
       if (state.sceneId === 'street') {
         state.lookingAtBus = d(2.2, 7.6) < 2.7;
-        state.lookingAtMetro = d(-5.0, -8.2) < 2.7;
+        state.lookingAtMetro = d(-5.0, -8.2) < 3.4;
         state.lookingAtPathEnd = d(30.5, 6.2) < 2.4;
         state.lookingAtHomeDoor = d(15.5, -9.6) < 2.4;
         state.lookingAtBusStop = state.lookingAtBus;
@@ -6617,6 +6918,7 @@ Northbridge Systems.
 
     // Initial
     updateTimeDisplay();
+
   </script>
 </body>
 </html>
