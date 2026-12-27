@@ -2860,6 +2860,71 @@
       t.anisotropy = 4;
       return t;
     }
+    // Текстура «старый снег» — грязноватый наст с листьями (для снежной земли)
+    function makeOldSnowTex() {
+      const c = document.createElement('canvas'); c.width = c.height = 512;
+      const g = c.getContext('2d');
+      g.fillStyle = '#e9e8ee'; g.fillRect(0, 0, 512, 512);
+      // мягкие пятна наста (серо-лиловые)
+      for (let i = 0; i < 240; i++) {
+        const x = Math.random() * 512, y = Math.random() * 512, r = 8 + Math.random() * 46;
+        const grad = g.createRadialGradient(x, y, 0, x, y, r);
+        const shade = Math.random() < 0.5 ? '215,214,224' : '193,192,205';
+        grad.addColorStop(0, 'rgba(' + shade + ',' + (0.28 + Math.random() * 0.32) + ')');
+        grad.addColorStop(1, 'rgba(' + shade + ',0)');
+        g.fillStyle = grad; g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
+      }
+      // коричневые листья/прошлогодняя листва
+      const leafCols = ['#54432f', '#6b5638', '#463a2b', '#5d4c37'];
+      for (let i = 0; i < 420; i++) {
+        g.fillStyle = leafCols[(Math.random() * leafCols.length) | 0];
+        g.globalAlpha = 0.45 + Math.random() * 0.4;
+        const x = Math.random() * 512, y = Math.random() * 512;
+        g.save(); g.translate(x, y); g.rotate(Math.random() * Math.PI);
+        g.fillRect(-(1 + Math.random() * 2.6), -(0.6 + Math.random() * 1.2), 2 + Math.random() * 5.2, 1.2 + Math.random() * 2.4);
+        g.restore();
+      }
+      g.globalAlpha = 1;
+      // тёмные крошки
+      for (let i = 0; i < 220; i++) {
+        g.fillStyle = 'rgba(50,44,40,' + (0.25 + Math.random() * 0.4) + ')';
+        g.fillRect(Math.random() * 512, Math.random() * 512, 1 + Math.random() * 2, 1 + Math.random() * 2);
+      }
+      const t = new THREE.CanvasTexture(c);
+      t.colorSpace = THREE.SRGBColorSpace;
+      t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(11, 6);
+      t.anisotropy = 4;
+      return t;
+    }
+    // Рассветное небо — equirect-градиент (дымка), без солнца
+    function makeDawnSkyTex() {
+      const c = document.createElement('canvas'); c.width = 1024; c.height = 512;
+      const g = c.getContext('2d');
+      const v = g.createLinearGradient(0, 0, 0, 512);
+      v.addColorStop(0.0, '#3c3a49');
+      v.addColorStop(0.34, '#4e4757');
+      v.addColorStop(0.52, '#665d6c');
+      v.addColorStop(0.66, '#7e7078');
+      v.addColorStop(0.76, '#99857f');
+      v.addColorStop(0.84, '#b39684');
+      v.addColorStop(0.885, '#c5a184');
+      v.addColorStop(0.93, '#8a7264');
+      v.addColorStop(0.97, '#5e5046');
+      v.addColorStop(1.0, '#473b33');
+      g.fillStyle = v; g.fillRect(0, 0, 1024, 512);
+      // редкие циррусы (тонкие горизонтальные полосы)
+      for (let i = 0; i < 7; i++) {
+        const y = 250 + i * 24 + Math.random() * 12;
+        const grad = g.createLinearGradient(0, y, 0, y + 10 + Math.random() * 14);
+        grad.addColorStop(0, 'rgba(226,205,190,0)');
+        grad.addColorStop(0.5, 'rgba(226,205,190,' + (0.10 + Math.random() * 0.12) + ')');
+        grad.addColorStop(1, 'rgba(226,205,190,0)');
+        g.fillStyle = grad; g.fillRect(0, y, 1024, 26);
+      }
+      const t = new THREE.CanvasTexture(c);
+      t.colorSpace = THREE.SRGBColorSpace;
+      return t;
+    }
     function makeSignTex(lines, accent = '#d8c47a', w = 512, h = 256) {
       const c = document.createElement('canvas'); c.width = w; c.height = h;
       const g = c.getContext('2d');
@@ -3236,8 +3301,11 @@
 
     function createHomeStreet() {
       homeStreetScene = new THREE.Scene();
-      homeStreetScene.background = new THREE.Color(0x4a3a46);
-      homeStreetScene.fog = new THREE.FogExp2(0x4a3a46, 0.02);
+      const skyTex = makeDawnSkyTex();
+      skyTex.mapping = THREE.EquirectangularReflectionMapping;
+      skyTex.colorSpace = THREE.SRGBColorSpace;
+      homeStreetScene.background = skyTex;
+      homeStreetScene.fog = new THREE.FogExp2(0x6d6272, 0.034);
 
       // Свет: низкое зимнее солнце (сумерки-рассвет) + холодный отскок
       homeStreetScene.add(new THREE.HemisphereLight(0xe8cfda, 0x50424c, 1.35));
@@ -3251,15 +3319,9 @@
       // Снежная земля
       const ground = new THREE.Mesh(
         new THREE.PlaneGeometry(130, 72),
-        new THREE.MeshStandardMaterial({ map: makeSpeckleTex('#bcc0d2', [['rgba(255,255,255,0.55)', 480, 3], ['#878da4', 320, 2]], 256, [12, 7]), roughness: 1 })
+        new THREE.MeshStandardMaterial({ map: makeOldSnowTex(), roughness: 1 })
       );
       ground.rotation.x = -Math.PI / 2; ground.position.set(2, -0.02, 0); homeStreetScene.add(ground);
-
-      // Восходящее солнце над горизонтом
-      const sunDisc = new THREE.Mesh(new THREE.CircleGeometry(2.7, 32), new THREE.MeshBasicMaterial({ color: 0xffe3b3, fog: false }));
-      sunDisc.position.set(36.5, 2.3, -8); sunDisc.rotation.y = -Math.PI / 2; homeStreetScene.add(sunDisc);
-      const sunGlow = new THREE.Mesh(new THREE.PlaneGeometry(40, 17), new THREE.MeshBasicMaterial({ map: makeRadialTex('#ffcf96'), transparent: true, depthWrite: false, fog: false, blending: THREE.AdditiveBlending }));
-      sunGlow.position.set(36.2, 2.7, -8); sunGlow.rotation.y = -Math.PI / 2; homeStreetScene.add(sunGlow);
 
       // Дальняя застройка — low-poly дома (house_low-poly_v1.02.glb)
       const houseSpots = [
@@ -3270,12 +3332,14 @@
         { x: 2, z: 21, h: 17.0, ry: Math.PI - 0.03 }, { x: 15, z: 22.5, h: 15.0, ry: Math.PI + 0.07 },
         { x: 28, z: 21.5, h: 17.5, ry: Math.PI }
       ];
+      // дом игрока — такой же low-poly GLB (тот же дом, но у дороги, подъездом к ней)
+      const allHomes = houseSpots.concat([{ x: 15.5, z: -13.8, h: 14.5, ry: 0 }]);
       gltfLoader.load('models/house_low-poly_v1.02.glb', (gltf) => {
         const proto = gltf.scene;
         proto.updateMatrixWorld(true);
         const hb = new THREE.Box3().setFromObject(proto);
         console.log('GLB loaded models/house_low-poly_v1.02.glb, model height', (hb.max.y - hb.min.y).toFixed(2));
-        houseSpots.forEach((hs) => {
+        allHomes.forEach((hs) => {
           const inst = proto.clone(true);
           inst.rotation.y = hs.ry;
           inst.updateMatrixWorld(true);
@@ -3313,11 +3377,11 @@
         const p = new THREE.Mesh(new THREE.PlaneGeometry(w, d), pathMat);
         p.rotation.x = -Math.PI / 2; p.position.set(x, 0.004, z); homeStreetScene.add(p);
       };
-      mkPath(30.5, 1.7, -1.8, -6.3);   // тропинка метро → дом (север)
+      mkPath(34.5, 1.7, 0, -6.3);      // тропинка метро → дом (север)
       mkPath(1.7, 3.1, 0, -4.95);      // соединитель зебра → север
       mkPath(1.7, 2.3, 0, 4.6);        // соединитель зебра → остановка
       mkPath(33.5, 1.8, 18.4, 6.3);    // тропинка остановка → промзона (восток)
-      mkPath(1.7, 4.4, 11.5, -8.4);    // отрог к подъезду дома
+      mkPath(1.8, 4.6, 15.5, -7.95);    // отрог к подъезду дома
 
       // Зебра (белый параллельно движению)
       const zebraMat = new THREE.MeshBasicMaterial({ color: 0xe6e4d8 });
@@ -3332,7 +3396,8 @@
       const bushLine = (z, gaps) => {
         for (let x = -30; x <= 35; x += 2.3) {
           if (gaps.some(([a, b]) => x > a && x < b)) continue;
-          bushSpots.push([x + (Math.sin(x * 12.9898) * 0.5 + 0.5 - 0.25) * 1.1, z + (Math.cos(x * 7.233) * 0.5 + 0.5 - 0.25) * 0.6, 0.75 + ((x * 37 % 13 + 13) % 13) / 13 * 0.55, (x * 91 % 360) * Math.PI / 180]);
+          const jx = Math.sin(x * 12.9898) * 0.5 + 0.5 - 0.25;
+          bushSpots.push([x + jx * 0.3, z + Math.cos(x * 7.233) * 0.05, 0.75 + ((x * 37 % 13 + 13) % 13) / 13 * 0.55, Math.round(x * 2.3) * 0.785 + jx * 0.12]);
         }
       };
       const bushSpots = [];
@@ -3348,7 +3413,7 @@
         bushSpots.forEach(([bx, bz, s, ry]) => {
           const inst = proto.clone(true);
           inst.rotation.y = ry;
-          inst.scale.setScalar(0.01 * (1.15 + (s - 0.75) / 0.55 * 0.65));
+          inst.scale.setScalar(0.01 * (0.62 + (s - 0.75) / 0.55 * 0.3));
           inst.updateMatrixWorld(true);
           const b1 = new THREE.Box3().setFromObject(inst);
           const c1 = b1.getCenter(new THREE.Vector3());
@@ -3377,34 +3442,9 @@
         });
       }, undefined, (e) => console.warn('GLB FAIL', 'models/moscow_lamp_post.glb', e));
 
-      // Дом игрока — GLB (панельная многоэтажка), подъездом к дороге
-      const domoFon = new THREE.MeshStandardMaterial({ color: 0x11141b, roughness: 0.95 });
-      const addGlb = (path, place) => {
-        gltfLoader.load(path, (gltf) => {
-          const obj = gltf.scene;
-          obj.updateMatrixWorld(true);
-          const box = new THREE.Box3().setFromObject(obj);
-          const size = box.getSize(new THREE.Vector3());
-          const root = place(obj, size, box) || obj;
-          homeStreetScene.add(root);
-          console.log('GLB loaded', path);
-        }, undefined, (e) => console.warn('GLB FAIL', path, e));
-      };
-      addGlb('models/home.glb', (obj, size, box) => {
-        obj.rotation.y = Math.PI;
-        const k = 0.62;
-        obj.scale.setScalar(k);
-        obj.updateMatrixWorld(true);
-        const merged = softenMetal(mergeStaticModel(obj));
-        const b = new THREE.Box3().setFromObject(merged);
-        const c = b.getCenter(new THREE.Vector3());
-        merged.position.set(15.5 - c.x, 0.02 - b.min.y, -13.8 - c.z);
-        merged.traverse((m) => { if (m.isMesh) { m.castShadow = false; m.receiveShadow = true; } });
-        return merged;
-      });
-      // Прожектор на подъезд
+      // Прожектор на подъезд (дом — тот же low-poly GLB, см. выше)
       const homeFlood = new THREE.PointLight(0xffd9a8, 34, 24);
-      homeFlood.position.set(11.5, 4.2, -8.2); homeStreetScene.add(homeFlood);
+      homeFlood.position.set(15.5, 4.2, -9.3); homeStreetScene.add(homeFlood);
 
       // ===== Вход в метро (временный, до модели с «М»-знаками) =====
       const metro = new THREE.Group();
@@ -3443,52 +3483,33 @@
       );
       mSign.position.set(2.15, 2.35, -0.61); metro.add(mSign);
       metro.position.set(-13.5, 0, -6.7);
-      metro.rotation.y = 0.35;
+      metro.rotation.y = Math.PI / 2; // спуск вдоль дороги (параллельно дороге)
       homeStreetScene.add(metro);
 
       // ===== Остановка (советская, outdated_soviet_bus_stop.glb) =====
-      const stopPole = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 2.6, 8), poleMat);
-      stopPole.position.set(5.1, 1.3, 6.3); homeStreetScene.add(stopPole);
-      const stopTex = makeSignTex(['ОСТАНОВКА', 'маршрутка №61'], '#7fd0a0', 256, 128);
-      const stopSign = new THREE.Mesh(
-        new THREE.PlaneGeometry(0.66, 0.33),
-        new THREE.MeshStandardMaterial({ map: stopTex, emissive: 0xffffff, emissiveMap: stopTex, emissiveIntensity: 0.65, side: THREE.DoubleSide })
-      );
-      stopSign.position.set(5.1, 2.36, 6.3); stopSign.rotation.y = Math.PI / 5; homeStreetScene.add(stopSign);
       gltfLoader.load('models/outdated_soviet_bus_stop.glb', (gltf) => {
         const stop = gltf.scene; // Y-up, высота 2.0 м, основание в y=0 — ставим как есть
         const wrap = new THREE.Group();
         wrap.add(stop);
+        wrap.scale.setScalar(1.35); // модель 2.0 м → делаем 2.7 м
         wrap.position.set(2.2, 0.02, 7.55);
         wrap.rotation.y = Math.PI; // лицом к дороге (уточним после рендера)
         wrap.traverse((m) => { if (m.isMesh) { m.castShadow = false; m.receiveShadow = true; } });
         homeStreetScene.add(mergeStaticModel(softenMetal(wrap)));
         console.log('GLB loaded models/outdated_soviet_bus_stop.glb');
       }, undefined, (e) => console.warn('GLB FAIL', 'models/outdated_soviet_bus_stop.glb', e));
-      // Куски старого снега на земле (patch_of_old_snow.glb)
-      const snowPatchSpots = [
-        [-24, -8.5], [-18, 3.4], [-8.6, -9.3], [-4.8, 7.6], [6.5, -8.4], [9.2, 8.7],
-        [14.5, 5.9], [20.5, -6.2], [26, 8.2], [31.5, -8.8], [-27, 6.9], [36, 3.6],
-        [-14.6, -11.0], [-1.2, -6.6]
-      ];
-      gltfLoader.load('models/patch_of_old_snow.glb', (gltf) => {
-        const proto = gltf.scene;
-        proto.traverse((m) => { if (m.isMesh && m.material) { m.material.polygonOffset = true; m.material.polygonOffsetFactor = -2; m.material.depthWrite = false; } });
-        snowPatchSpots.forEach(([x, z], i) => {
-          // плоскость уже лежит на XZ (тонкая ось y) — только масштаб и поворот
-          const inner = proto.clone(true);
-          const wrap = new THREE.Group();
-          wrap.add(inner);
-          const s = 1.6 + ((i * 37 % 10) / 10) * 1.7;
-          wrap.scale.setScalar(s);
-          wrap.rotation.y = (i * 73 % 100) / 100 * Math.PI * 2;
-          wrap.position.set(x, 0.024 + (i % 3) * 0.004, z);
-          wrap.traverse((m) => { if (m.isMesh) m.receiveShadow = true; });
-          homeStreetScene.add(mergeStaticModel(softenMetal(wrap)));
-        });
-        console.log('GLB loaded models/patch_of_old_snow.glb ×' + snowPatchSpots.length);
-      }, undefined, (e) => console.warn('GLB FAIL', 'models/patch_of_old_snow.glb', e));
-
+      // Объявление NorthBridge на остановке (внутри, над скамейкой, лицом к дороге)
+      texLoader.load('textures/northbridge-ad.png', (adTex) => {
+        adTex.colorSpace = THREE.SRGBColorSpace;
+        const ad = new THREE.Mesh(
+          new THREE.PlaneGeometry(2.3, 1.53),
+          new THREE.MeshStandardMaterial({ map: adTex, roughness: 0.55, emissive: 0xffffff, emissiveMap: adTex, emissiveIntensity: 0.3, side: THREE.DoubleSide })
+        );
+        ad.position.set(2.2, 1.32, 7.99);
+        ad.rotation.y = Math.PI;
+        homeStreetScene.add(ad);
+        console.log('ad loaded');
+      });
       // ===== Столб-указатель «Промзона →» у конца восточной тропинки =====
       const signPole = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 2.4, 8), poleMat);
       signPole.position.set(30.5, 1.2, 6.2); homeStreetScene.add(signPole);
@@ -3521,30 +3542,35 @@
       };
       addBus();
 
-      // Ели вдоль домов на фоне (snow_pine_tree_and_bush_pack_lowpoly.glb — отделяем объекты из пака)
-      const pineSpots = [
-        [-27.5, -15.9, 5.4], [-18, -16.6, 6.4], [-8.2, -15.7, 4.6], [4.5, -16.2, 5.8],
-        [23.5, -15.8, 6.2], [33.5, -16.6, 4.8],
-        [-23.5, 16.2, 5.6], [-12.5, 17, 6.3], [1.5, 16.4, 4.7], [14.5, 17.1, 5.5], [25.5, 16.3, 5.1]
-      ];
+      // Ели — вдоль всех домов на фоне, по два у каждого (snow_pine pack)
+      const pineSpots = [];
+      houseSpots.forEach((hs, i) => {
+        const dir = hs.z < 0 ? 1 : -1;
+        pineSpots.push([hs.x - 6.1, hs.z + dir * 4.2, 4.6 + (i % 3) * 0.8]);
+        pineSpots.push([hs.x + 6.1, hs.z + dir * 4.2, 5.2 + ((i + 1) % 3) * 0.75]);
+      });
       gltfLoader.load('models/snow_pine_tree_and_bush_pack_lowpoly.glb', (gltf) => {
         const names = ['SnowTree1', 'SnowTree2'];
         const protos = [];
-        names.forEach((n) => { const o = gltf.scene.getObjectByName(n); if (o) protos.push(o.clone(true)); });
+        names.forEach((n) => { const o = gltf.scene.getObjectByName(n); if (o) protos.push(o); });
         if (!protos.length) { console.warn('pine prefabs not found in pack'); return; }
         pineSpots.forEach(([x, z, targetH], i) => {
-          const inst = protos[i % protos.length].clone(true);
-          inst.rotation.y = (i * 137 % 360) * Math.PI / 180;
-          inst.updateMatrixWorld(true);
-          const b1 = new THREE.Box3().setFromObject(inst);
+          // внутренние трансформы пака (перенос укладки) отбрасываем, поворот ставим обёрткой
+          const inner = protos[i % protos.length].clone(true);
+          inner.position.set(0, 0, 0);
+          const wrap = new THREE.Group();
+          wrap.add(inner);
+          wrap.rotation.y = (i * 137 % 360) * Math.PI / 180;
+          wrap.updateMatrixWorld(true);
+          const b1 = new THREE.Box3().setFromObject(wrap);
           const sh = b1.max.y - b1.min.y;
-          inst.scale.setScalar(sh > 0.001 ? targetH / sh : 1);
-          inst.updateMatrixWorld(true);
-          const b2 = new THREE.Box3().setFromObject(inst);
+          wrap.scale.setScalar(sh > 0.001 ? targetH / sh : 1);
+          wrap.updateMatrixWorld(true);
+          const b2 = new THREE.Box3().setFromObject(wrap);
           const c = b2.getCenter(new THREE.Vector3());
-          inst.position.set(x - c.x, -b2.min.y + 0.02, z - c.z);
-          inst.traverse((m) => { if (m.isMesh) { m.castShadow = false; m.receiveShadow = true; } });
-          homeStreetScene.add(mergeStaticModel(softenMetal(inst)));
+          wrap.position.set(x - c.x, -b2.min.y + 0.02, z - c.z);
+          wrap.traverse((m) => { if (m.isMesh) { m.castShadow = false; m.receiveShadow = true; } });
+          homeStreetScene.add(mergeStaticModel(softenMetal(wrap)));
         });
         console.log('GLB loaded models/snow_pine_tree_and_bush_pack_lowpoly.glb ×' + pineSpots.length);
       }, undefined, (e) => console.warn('GLB FAIL', 'models/snow_pine_tree_and_bush_pack_lowpoly.glb', e));
@@ -3553,11 +3579,10 @@
 
       // Коллизии сцены 1 (круги на XZ)
       state.homeStreetStatic = [
-        { x: 2.0, z: -12.5, r: 3.3 }, { x: 7.0, z: -12.5, r: 3.3 }, { x: 12.0, z: -12.5, r: 3.3 }, { x: 17.0, z: -12.5, r: 3.3 }, { x: 22.0, z: -12.5, r: 3.3 }, { x: 27.5, z: -12.8, r: 3.2 }, // дом (GLB, scaled 0.62)
+        { x: 12.3, z: -13.6, r: 2.5 }, { x: 15.5, z: -13.9, r: 2.7 }, { x: 18.7, z: -13.6, r: 2.5 }, // дом игрока (low-poly GLB)
         { x: -13.5, z: -6.5, r: 0.95 },                  // пилон метро
         { x: -13.5, z: -8.3, r: 0.95 },
-        { x: 5.1, z: 6.3, r: 0.17 },                     // столб остановки
-        { x: 2.2, z: 7.6, r: 1.45 },                     // навес остановки (GLB, грубо)
+        { x: 2.2, z: 7.6, r: 1.95 },                     // навес остановки (GLB, грубо, ×1.35)
         { x: 30.5, z: 6.2, r: 0.25 },                    // указатель
         { x: -19, z: -4.6, r: 0.3 }, { x: -9.5, z: 4.6, r: 0.3 }, { x: 9, z: -4.6, r: 0.3 }, { x: 22, z: 4.6, r: 0.3 }
       ];
@@ -3568,9 +3593,7 @@
         if (!gapsS.some(([a, b]) => x > a && x < b)) state.homeStreetStatic.push({ x, z: 4.85, r: 0.8 });
       }
       // коллизии ёлок у домов на фоне
-      const pineColliders = [[-27.5, -15.9], [-18, -16.6], [-8.2, -15.7], [4.5, -16.2], [23.5, -15.8], [33.5, -16.6],
-        [-23.5, 16.2], [-12.5, 17], [1.5, 16.4], [14.5, 17.1], [25.5, 16.3]];
-      pineColliders.forEach(([x, z]) => state.homeStreetStatic.push({ x, z, r: 0.55 }));
+      pineSpots.forEach(([x, z]) => state.homeStreetStatic.push({ x, z, r: 0.55 }));
       console.log('Home street built (scene 1)');
     }
 
@@ -3830,7 +3853,7 @@
         placeBusX(-46);
         if (bus1) bus1.visible = false;
         setScene('street');
-        teleport(11.5, -3.6, -0.37);
+        teleport(15.5, -4.2, 0.05);
         setLocation('Улица у дома');
         const hint = document.getElementById('bottom-hint');
         if (hint) hint.style.opacity = '0.85';
@@ -3890,10 +3913,10 @@
     function computeCommuteLook(pos) {
       const d = (ax, az) => Math.hypot(pos.x - ax, pos.z - az);
       if (state.sceneId === 'street') {
-        state.lookingAtBus = d(2.2, 7.45) < 2.3 || d(5.1, 6.3) < 2.4;
+        state.lookingAtBus = d(2.2, 7.6) < 2.7;
         state.lookingAtMetro = d(-13.5, -7.5) < 2.5;
         state.lookingAtPathEnd = d(30.5, 6.2) < 2.4;
-        state.lookingAtHomeDoor = d(11.5, -8.6) < 2.3;
+        state.lookingAtHomeDoor = d(15.5, -9.6) < 2.4;
         state.lookingAtBusStop = state.lookingAtBus;
         state.lookingAtGate = state.lookingAtTunnel = false;
         return;
