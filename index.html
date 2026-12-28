@@ -3020,15 +3020,15 @@
     let snowPoints = null;
     let homeStreetSnow = null, streetSnow = null;
     // Маршрутка №61: ПАЗ ездит по одному и тому же куску улицы
-    const BUS_HOME_Z = 1.2, BUS_OFFICE_Z = -16.2;
+    const BUS_STOP_Z = 18.5; // единственный остановочный карман (ЮЗ квадрант, ★ на плане)
     const TRAIN_X = 2.45, TRAIN_Z_START = -76, TRAIN_STOP_Z = -8;   // поезд в метро: x в рельсах, старт из тоннеля → стоянка у платформы
-    let busObj = null, busBaseY = 0, busOffsetZ = 0, busZ = BUS_HOME_Z, busPendingZ = null;
+    let busObj = null, busBaseY = 0, busOffsetZ = 0, busZ = BUS_STOP_Z, busPendingZ = null;
     function placeBus(z) {
       busZ = z; busPendingZ = z;
       if (busObj) busObj.position.z = z + busOffsetZ;
     }
     function busCircles() {
-      return [-4.4, -3.0, -1.6, -0.2, 1.2, 2.6, 4.0].map(off => ({ x: 2.6, z: busZ + off, r: 1.35 }));
+      return [-4.4, -3.0, -1.6, -0.2, 1.2, 2.6, 4.0].map(off => ({ x: -2.6, z: busZ + off, r: 1.35 }));
     }
     const easeInCubic = k => k * k * k;
     const easeOutCubic = k => 1 - Math.pow(1 - k, 3);
@@ -3313,115 +3313,20 @@
     function createStreet() {
       streetScene = new THREE.Scene();
       streetScene.background = new THREE.Color(0x0e1320);
-      streetScene.fog = new THREE.FogExp2(0x11151f, 0.04);
+      streetScene.fog = new THREE.FogExp2(0x11151f, 0.03);
 
-      streetScene.add(new THREE.HemisphereLight(0x8ea4c4, 0x1a1d26, 1.25));
-      const moon = new THREE.DirectionalLight(0xbcd0ee, 0.6);
+      streetScene.add(new THREE.HemisphereLight(0x9db1d2, 0x232630, 1.55));
+      streetScene.add(new THREE.AmbientLight(0x5d6a85, 0.32));
+      const moon = new THREE.DirectionalLight(0xbcd0ee, 0.8);
       moon.position.set(-6, 9, 6);
       streetScene.add(moon);
 
-      // Земля (снег); проезжая часть — GLB-модель models/road.glb
+      // Земля (снег); дороги — models/road.glb (вертикальная через весь район + поперечная)
       const ground = new THREE.Mesh(
-        new THREE.PlaneGeometry(90, 112),
-        new THREE.MeshStandardMaterial({ map: makeSpeckleTex('#b8bccf', [['rgba(255,255,255,0.5)', 420, 3], ['#8f94ab', 320, 2]], 256, [10, 12]), roughness: 1 })
+        new THREE.PlaneGeometry(126, 96),
+        new THREE.MeshStandardMaterial({ map: makeSpeckleTex('#b8bccf', [['rgba(255,255,255,0.5)', 420, 3], ['#8f94ab', 320, 2]], 256, [14, 11]), roughness: 1 })
       );
-      ground.rotation.x = -Math.PI / 2; ground.position.set(0, -0.02, 6); streetScene.add(ground);
-      // Фонари
-      const poleMat = new THREE.MeshStandardMaterial({ color: 0x23262c, roughness: 0.6, metalness: 0.4 });
-      const lampMat = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xffd9a0, emissiveIntensity: 1.6 });
-      [-22, -10, 2, 14].forEach((z, i) => {
-        const side = i % 2 === 0 ? -1 : 1;
-        const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.11, 4.4, 10), poleMat);
-        pole.position.set(side * 4.6, 2.2, z); streetScene.add(pole);
-        const head = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.18, 0.34), poleMat);
-        head.position.set(side * 4.6, 4.45, z); streetScene.add(head);
-        const bulb = new THREE.Mesh(new THREE.PlaneGeometry(0.56, 0.24), lampMat);
-        bulb.rotation.x = Math.PI / 2; bulb.position.set(side * 4.6, 4.34, z); streetScene.add(bulb);
-        const glow = new THREE.PointLight(0xffc98a, 16, 10);
-        glow.position.set(side * 4.6, 4.1, z); streetScene.add(glow);
-      });
-
-      // Дом игрока — GLB-модель models/home.glb (панельная многоэтажка)
-      const domoFon = new THREE.MeshStandardMaterial({ color: 0x11141b, roughness: 0.95 });
-
-      // Ларёк «Шаверма и Доширак»
-      const larek = new THREE.Group();
-      const body = new THREE.Mesh(new THREE.BoxGeometry(3.6, 2.5, 2.4), new THREE.MeshStandardMaterial({ color: 0x6d3f2a, roughness: 0.8 }));
-      body.position.y = 1.25; larek.add(body);
-      const sign = new THREE.Mesh(
-        new THREE.PlaneGeometry(3.3, 0.62),
-        new THREE.MeshStandardMaterial({ map: makeSignTex(['ШАВЕРМА · ДОШИРАК', 'круглосуточно (почти)'], '#ffb35c'), emissive: 0xffffff, emissiveMap: makeSignTex(['ШАВЕРМА · ДОШИРАК', 'круглосуточно (почти)'], '#ffb35c'), emissiveIntensity: 0.7 })
-      );
-      sign.position.set(0, 2.15, 1.21); larek.add(sign);
-      larek.position.set(-6.4, 0, 10); larek.rotation.y = 0.5; streetScene.add(larek);
-
-      // Рекламный щит Northbridge
-      const billboardPole = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.2, 5.4, 10), poleMat);
-      billboardPole.position.set(6.2, 2.7, -4); streetScene.add(billboardPole);
-      const bbTex = makeAdTex();
-      const board = new THREE.Mesh(
-        new THREE.PlaneGeometry(4.6, 2.3),
-        new THREE.MeshStandardMaterial({ map: bbTex, emissive: 0xffffff, emissiveMap: bbTex, emissiveIntensity: 0.55, side: THREE.DoubleSide })
-      );
-      board.position.set(6.2, 5.1, -4); board.rotation.y = -0.55; streetScene.add(board);
-      const bbBack = new THREE.Mesh(new THREE.BoxGeometry(4.7, 2.4, 0.1), new THREE.MeshStandardMaterial({ color: 0x171a21, roughness: 0.9 }));
-      const bnx = Math.sin(-0.55), bnz = Math.cos(-0.55);
-      bbBack.position.set(6.2 - bnx * 0.06, 5.1, -4 - bnz * 0.06); bbBack.rotation.y = -0.55; streetScene.add(bbBack);
-
-      // Будка охраны + проходная (финиш утром)
-      const booth = new THREE.Group();
-      const boothBody = new THREE.Mesh(new THREE.BoxGeometry(2.1, 2.6, 2.1), new THREE.MeshStandardMaterial({ color: 0x39404e, roughness: 0.6 }));
-      boothBody.position.y = 1.3; booth.add(boothBody);
-      const boothWin = new THREE.Mesh(new THREE.PlaneGeometry(1.3, 0.75), new THREE.MeshStandardMaterial({ color: 0x05070c, emissive: 0x87a0c8, emissiveIntensity: 0.7 }));
-      boothWin.position.set(0, 1.65, 1.06); booth.add(boothWin);
-      const boothRoof = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.16, 2.4), new THREE.MeshStandardMaterial({ color: 0x23262c, roughness: 0.7 }));
-      boothRoof.position.y = 2.68; booth.add(boothRoof);
-      booth.position.set(2.6, 0, -27); streetScene.add(booth);
-      // Забор вдоль проходной
-      const fenceMat = new THREE.MeshStandardMaterial({ color: 0x424a58, roughness: 0.65, metalness: 0.35 });
-      for (let x = -7; x <= 8; x += 1.35) {
-        if (x > 0.9 && x < 4.2) continue; // проход
-        const post = new THREE.Mesh(new THREE.BoxGeometry(0.09, 2.3, 0.09), fenceMat);
-        post.position.set(x, 1.15, -27.5); streetScene.add(post);
-      }
-      const rail1 = new THREE.Mesh(new THREE.BoxGeometry(15.2, 0.08, 0.05), fenceMat);
-      rail1.position.set(-4.35, 1.9, -27.5); streetScene.add(rail1);
-      const rail1b = new THREE.Mesh(new THREE.BoxGeometry(4.6, 0.08, 0.05), fenceMat);
-      rail1b.position.set(5.9, 1.9, -27.5); streetScene.add(rail1b);
-      const rail2 = rail1.clone(); rail2.position.y = 0.9; streetScene.add(rail2);
-      const rail2b = rail1b.clone(); rail2b.position.y = 0.9; streetScene.add(rail2b);
-      // Табличка на проходной
-      const gateTex = makeSignTex(['NORTHBRIDGE SYSTEMS', 'проходная · только для сотрудников'], '#d8c47a', 512, 256);
-      const gateSign = new THREE.Mesh(
-        new THREE.PlaneGeometry(2.2, 1.1),
-        new THREE.MeshStandardMaterial({ map: gateTex, emissive: 0xffffff, emissiveMap: gateTex, emissiveIntensity: 0.6 })
-      );
-      gateSign.position.set(0, 2.35, -27.4); streetScene.add(gateSign);
-      // Заводская труба вдалеке
-      const chimney = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.5, 11, 12), domoFon);
-      chimney.position.set(-13, 5.5, -34); streetScene.add(chimney);
-      const smoke = new THREE.PointLight(0x777788, 4, 14);
-      smoke.position.set(-13, 11.4, -34); streetScene.add(smoke);
-
-      // Остановка (для маршрутки)
-      const stopPole = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 2.6, 8), poleMat);
-      stopPole.position.set(4.6, 1.3, 6.6); streetScene.add(stopPole);
-      const stopSignTex = makeSignTex(['ОСТАНОВКА', 'маршрутка №61'], '#7fd0a0', 256, 128);
-      const stopSign = new THREE.Mesh(
-        new THREE.PlaneGeometry(0.62, 0.32),
-        new THREE.MeshStandardMaterial({ map: stopSignTex, emissive: 0xffffff, emissiveMap: stopSignTex, emissiveIntensity: 0.6 })
-      );
-      stopSign.position.set(4.6, 2.35, 6.6); stopSign.rotation.y = Math.PI / 4; streetScene.add(stopSign);
-      // Остановка у офисной стороны (Northbridge)
-      const stopPole2 = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 2.6, 8), poleMat);
-      stopPole2.position.set(4.6, 1.3, -18.6); streetScene.add(stopPole2);
-      const stop2Tex = makeSignTex(['ОСТАНОВКА', 'маршрутка №61 · Нортбридж'], '#7fd0a0', 256, 128);
-      const stopSign2 = new THREE.Mesh(
-        new THREE.PlaneGeometry(0.66, 0.34),
-        new THREE.MeshStandardMaterial({ map: stop2Tex, emissive: 0xffffff, emissiveMap: stop2Tex, emissiveIntensity: 0.6 })
-      );
-      stopSign2.position.set(4.6, 2.35, -18.6); stopSign2.rotation.y = Math.PI - 0.6; streetScene.add(stopSign2);
-      // GLB-модели: дорога, маршрутка, фасад Northbridge за проходной
+      ground.rotation.x = -Math.PI / 2; ground.position.set(0, -0.02, 3); streetScene.add(ground);
       const addGlb = (path, place) => {
         gltfLoader.load(path, (gltf) => {
           const obj = gltf.scene;
@@ -3434,10 +3339,41 @@
         }, undefined, (e) => console.warn('GLB FAIL', path, e));
       };
       addGlb('models/road.glb', (obj, size, box) => {
-        const k = 8.0 / size.x;
+        const k = 8.0 / (size.x || 1); // ширина дороги 8 м
         obj.scale.setScalar(k);
-        obj.position.set(0, 0.012 - box.min.y * k, 0);
+        obj.updateMatrixWorld(true);
+        const b1 = new THREE.Box3().setFromObject(obj);
+        obj.position.set(-(b1.min.x + b1.max.x) / 2, 0.012 - b1.min.y, -(b1.min.z + b1.max.z) / 2);
+        obj.traverse((m) => { if (m.isMesh) { m.castShadow = false; m.receiveShadow = true; } });
       });
+      addGlb('models/road.glb', (obj, size, box) => {
+        const k = 8.0 / (size.x || 1); // поперечная улица
+        obj.scale.setScalar(k);
+        obj.rotation.y = Math.PI / 2; // длинная ось Z → X
+        obj.updateMatrixWorld(true);
+        const b1 = new THREE.Box3().setFromObject(obj);
+        obj.position.set(-(b1.min.x + b1.max.x) / 2, 0.016 - b1.min.y, -(b1.min.z + b1.max.z) / 2);
+        obj.traverse((m) => { if (m.isMesh) { m.castShadow = false; m.receiveShadow = true; } });
+      });
+      // Заливка перекрёстка (прячет стык двух дорог)
+      const crossPatch = new THREE.Mesh(new THREE.PlaneGeometry(8.4, 8.4), new THREE.MeshStandardMaterial({ color: 0x23262d, roughness: 0.98 }));
+      crossPatch.rotation.x = -Math.PI / 2; crossPatch.position.set(0, 0.019, 0); streetScene.add(crossPatch);
+
+      // Фонари (вдоль вертикальной дороги)
+      const poleMat = new THREE.MeshStandardMaterial({ color: 0x23262c, roughness: 0.6, metalness: 0.4 });
+      const lampMat = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xffd9a0, emissiveIntensity: 1.6 });
+      [[-4.7, -22], [4.7, -10.5], [-4.7, 28], [4.7, 11]].forEach(([x, z]) => {
+        const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.11, 4.4, 10), poleMat);
+        pole.position.set(x, 2.2, z); streetScene.add(pole);
+        const head = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.18, 0.34), poleMat);
+        head.position.set(x, 4.45, z); streetScene.add(head);
+        const bulb = new THREE.Mesh(new THREE.PlaneGeometry(0.56, 0.24), lampMat);
+        bulb.rotation.x = Math.PI / 2; bulb.position.set(x, 4.34, z); streetScene.add(bulb);
+        const glow = new THREE.PointLight(0xffc98a, 16, 10);
+        glow.position.set(x, 4.1, z); streetScene.add(glow);
+      });
+
+      // Маршрутка (models/bus.glb) — стоит на остановке (западная полоса)
       addGlb('models/bus.glb', (obj, size, box) => {
         const k = 2.35 / size.y;
         obj.scale.setScalar(k);
@@ -3446,95 +3382,254 @@
         const b2 = new THREE.Box3().setFromObject(obj);
         const c = b2.getCenter(new THREE.Vector3());
         busObj = obj; busBaseY = -b2.min.y; busOffsetZ = -c.z;
-        const z0 = busPendingZ !== null ? busPendingZ : (commute.dir === 'evening' ? BUS_OFFICE_Z : BUS_HOME_Z);
+        const z0 = busPendingZ !== null ? busPendingZ : BUS_STOP_Z;
         busZ = z0;
-        obj.position.set(2.6 - c.x, busBaseY, z0 - c.z);
+        obj.position.set(-2.6 - c.x, busBaseY, z0 - c.z);
       });
-      const PLINTH = 1.45;
-      addGlb('models/office.glb', (obj, size, box) => {
-        const k = 13.0 / size.y;
+
+      // ===== Тропинки — footpath.webp (единственный пешеходный материал) =====
+      const footTex = texLoader.load('textures/footpath.webp');
+      footTex.colorSpace = THREE.SRGBColorSpace;
+      footTex.wrapS = footTex.wrapT = THREE.RepeatWrapping;
+      footTex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+      const mkPath = (w, d, x, z) => {
+        const geo = new THREE.PlaneGeometry(w, d);
+        const uv = geo.attributes.uv;
+        for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * (w / 2.7), uv.getY(i) * (d / 1.8));
+        const p = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: footTex, roughness: 1 }));
+        p.rotation.x = -Math.PI / 2; p.position.set(x, 0.004, z); streetScene.add(p);
+      };
+      // СЗ вдоль поперечной дороги
+      mkPath(46, 1.8, -28.5, -6.6);          // x −51.5..−5.5
+      // СВ вдоль поперечной дороги
+      mkPath(47.5, 1.8, 28.75, -6.6);        // x +5..+52.5
+      // СЗ вертикальная (у дороги)
+      mkPath(1.8, 29.5, -7.2, -20.75);       // z −35.5..−6
+      // ЮЗ вдоль поперечной дороги, с разрывом под заезд на парковку
+      mkPath(14.8, 1.8, -44.6, 7.2);         // x −52..−37.2
+      mkPath(26.5, 1.8, -18.75, 7.2);        // x −32..−5.5
+      // ЮЗ вертикальные полосы (с разрывом у остановки)
+      mkPath(1.8, 10.5, -7.2, 11);           // z +5.75..+16.25
+      mkPath(1.8, 21, -7.2, 31.5);           // z +21..+42
+      // ЮВ вдоль поперечной дороги (до проезда)
+      mkPath(22, 1.8, 16.5, 7.2);            // x +5.5..+27.5
+      // ЮВ вертикальная (у дороги)
+      mkPath(1.8, 33, 7.2, 22.75);           // z +6.25..+39.25
+
+      // ===== Заезды на парковки (чёрный асфальт) =====
+      const driveMat = new THREE.MeshStandardMaterial({ color: 0x181a20, roughness: 0.98 });
+      const mkDrive = (w, d, x, z) => {
+        const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), driveMat);
+        m.rotation.x = -Math.PI / 2; m.position.set(x, 0.007, z); streetScene.add(m);
+        return m;
+      };
+      mkDrive(5.6, 5.2, -34.6, 8.1);         // ЮЗ — съезд с дороги в карман (пересекает тропинку)
+      mkDrive(4.6, 38.5, 30.4, 23.5);        // ЮВ — проезд вдоль восточного края, во всю высоту квадранта
+      mkDrive(6.6, 3.8, 24.9, 33.9);         // ЮВ — связь парковки с проездом
+
+      // ===== Парковки (серые плиты + белая разметка) =====
+      const lotMat = new THREE.MeshStandardMaterial({ color: 0x2d313a, roughness: 0.97 });
+      const stripeMat = new THREE.MeshBasicMaterial({ color: 0xd9dde6 });
+      const mkLot = (w, d, x, z, n) => {
+        const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), lotMat);
+        m.rotation.x = -Math.PI / 2; m.position.set(x, 0.007, z); streetScene.add(m);
+        for (let i = 1; i <= n; i++) {
+          const t = i / (n + 1) - 0.5;
+          const s = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 0.16), stripeMat);
+          s.rotation.x = -Math.PI / 2;
+          s.position.set(x + t * (w - 1.6), 0.009, z);
+          streetScene.add(s);
+        }
+      };
+      mkLot(11, 8.5, 11.5, -29, 3);          // СВ — парковка у офиса (у перекрёстка)
+      mkLot(13.5, 7, -37, 14.6, 4);          // ЮЗ — парковка у low-rise
+      mkLot(13, 5.5, 15, 33.6, 4);           // ЮВ — парковка у Архива
+
+      // ===== Парки (зелёные эллипсы) =====
+      const parkMat = new THREE.MeshStandardMaterial({ color: 0x264a33, roughness: 1 });
+      const mkPark = (rx, rz, x, z) => {
+        const m = new THREE.Mesh(new THREE.CircleGeometry(1, 44), parkMat);
+        m.scale.set(rx, rz, 1);
+        m.rotation.x = -Math.PI / 2;
+        m.position.set(x, 0.003, z);
+        streetScene.add(m);
+      };
+      mkPark(16, 10, -30, -21);              // СЗ — ПАРК
+      mkPark(8, 11, -15.5, 23);              // ЮЗ — парк
+
+      // ===== Здания =====
+      // Офис Northbridge — Mid rise wall to wall office building (СВ квадрант)
+      addGlb('models/mid_rise_wall_to_wall_office_building.glb', (obj, size, box) => {
+        const k = 30.0 / (size.y || 1);
         obj.scale.setScalar(k);
-        obj.rotation.y = Math.PI;
+        obj.rotation.y = Math.PI; // фасад с витринами — к улице (югу)
         obj.updateMatrixWorld(true);
         const b2 = new THREE.Box3().setFromObject(obj);
         const c = b2.getCenter(new THREE.Vector3());
-        const sx = b2.max.x - b2.min.x, sz = b2.max.z - b2.min.z;
-        obj.position.set(0 - c.x, PLINTH - b2.min.y, -40 - c.z);   // башня на стилобате — окна не под землёй
-        const plinth = new THREE.Mesh(
-          new THREE.BoxGeometry(sx + 0.9, PLINTH + 0.14, sz + 0.9),
-          new THREE.MeshStandardMaterial({ map: makeSpeckleTex('#22262e', [['rgba(255,255,255,0.05)', 200, 3]], 256, [7, 1]), roughness: 0.97 })
-        );
-        plinth.position.set(0 - c.x, (PLINTH + 0.14) / 2 - 0.03, -40 - c.z);
-        streetScene.add(plinth);
-        // ступенька у прохода к башне
-        const apron = new THREE.Mesh(new THREE.PlaneGeometry(6.4, 1.6), new THREE.MeshStandardMaterial({ color: 0x343945, roughness: 0.9 }));
-        apron.rotation.x = -Math.PI / 2; apron.position.set(0, -0.012, -26.6); streetScene.add(apron);
+        obj.position.set(28.5 - c.x, -b2.min.y + 0.02, -22.5 - c.z);
+        obj.traverse((m) => { if (m.isMesh) { m.castShadow = false; m.receiveShadow = true; } });
+        return softenMetal(mergeStaticModel(obj));
       });
-      addGlb('models/home.glb', (obj, size, box) => {
-        obj.rotation.y = Math.PI; // фасад с подъездами — к улице
+      // Бизнес-центр — Low rise wall to wall office building (ЮЗ квадрант)
+      addGlb('models/low_rise_wall_to_wall_office_building.glb', (obj, size, box) => {
+        const k = 17.0 / (size.y || 1);
+        obj.scale.setScalar(k);
+        obj.rotation.y = 0;
         obj.updateMatrixWorld(true);
-        const merged = softenMetal(mergeStaticModel(obj));
-        const b = new THREE.Box3().setFromObject(merged);
-        const c = b.getCenter(new THREE.Vector3());
-        // Подъезд (правый) ставим к отметке «E — войти в подъезд» (2.2, 32.5)
-        merged.position.set(-4.6 - c.x, 0.02 - b.min.y, 39.74 - c.z);
-        merged.traverse((m) => { if (m.isMesh) { m.castShadow = false; m.receiveShadow = true; } });
-        return merged;
+        const b2 = new THREE.Box3().setFromObject(obj);
+        const c = b2.getCenter(new THREE.Vector3());
+        obj.position.set(-34.5 - c.x, -b2.min.y + 0.02, 30 - c.z);
+        obj.traverse((m) => { if (m.isMesh) { m.castShadow = false; m.receiveShadow = true; } });
+        return softenMetal(mergeStaticModel(obj));
       });
-      // Парковочный карман у проходной (слоты для сотрудников)
-      const parkPad = new THREE.Mesh(new THREE.PlaneGeometry(6.2, 7.6), new THREE.MeshStandardMaterial({ color: 0x2d313a, roughness: 0.97 }));
-      parkPad.rotation.x = -Math.PI / 2; parkPad.position.set(-7.4, -0.014, -16.5); streetScene.add(parkPad);
-      const stripeMat = new THREE.MeshBasicMaterial({ color: 0xd9dde6 });
-      [[-13.7], [-16.5], [-19.3]].forEach(([z]) => {
-        const stripe = new THREE.Mesh(new THREE.PlaneGeometry(5.1, 0.17), stripeMat);
-        stripe.rotation.x = -Math.PI / 2; stripe.position.set(-7.4, 0.004, z); streetScene.add(stripe);
+      // Национальный архив — National Archives Research Center (ЮВ квадрант)
+      addGlb('models/national_archives_research_center.glb', (obj, size, box) => {
+        const k = 9.0 / (size.y || 1);
+        obj.scale.setScalar(k);
+        obj.rotation.y = 0;
+        obj.updateMatrixWorld(true);
+        const b2 = new THREE.Box3().setFromObject(obj);
+        const c = b2.getCenter(new THREE.Vector3());
+        obj.position.set(18.6 - c.x, -b2.min.y + 0.02, 19.6 - c.z);
+        obj.traverse((m) => { if (m.isMesh) { m.castShadow = false; m.receiveShadow = true; } });
+        return softenMetal(mergeStaticModel(obj));
       });
-      const stopLine = new THREE.Mesh(new THREE.PlaneGeometry(0.22, 2.4), new THREE.MeshBasicMaterial({ color: 0xd9dde6 }));
-      stopLine.rotation.x = -Math.PI / 2; stopLine.position.set(-5.15, 0.005, -16.5); streetScene.add(stopLine);
-      const coneMat = new THREE.MeshStandardMaterial({ color: 0xd8542e, roughness: 0.6 });
-      [[-4.7, -13.6], [-4.7, -19.4]].forEach(([x, z]) => {
-        const cone = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.75, 10), coneMat);
-        cone.position.set(x, 0.375, z); streetScene.add(cone);
-      });
-      const parkSignTex = makeSignTex(['ПАРКОВКА', 'только для сотрудников'], '#d9dde6', 256, 128);
-      const parkPole = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 2.3, 8), poleMat);
-      parkPole.position.set(-4.35, 1.15, -12.15); streetScene.add(parkPole);
-      const parkSign = new THREE.Mesh(new THREE.PlaneGeometry(0.72, 0.4), new THREE.MeshStandardMaterial({ map: parkSignTex, emissive: 0xffffff, emissiveMap: parkSignTex, emissiveIntensity: 0.5 }));
-      parkSign.position.set(-4.35, 2.15, -12.15); parkSign.rotation.y = Math.PI / 3.4; streetScene.add(parkSign);
-      // Прожектор над проходной — фасад читается в темноте
-      const gateFlood = new THREE.PointLight(0xffd9a8, 40, 24);
-      gateFlood.position.set(2.6, 4.6, -25.4);
-      streetScene.add(gateFlood);
-      // Прожектор на фасад дома — «твой подъезд» читается в темноте
-      const homeFlood = new THREE.PointLight(0xffd9a8, 26, 24);
-      homeFlood.position.set(2.2, 4.6, 27.0);
-      streetScene.add(homeFlood);
 
-      streetSnow = addSnow(streetScene, 300);
-      // Коллизии улицы (круги на XZ; ПАЗ добавляется динамически в setScene)
-      state.streetStatic = [
-        { x: -6.5, z: 36.6, r: 4.1 },                    // дом игрока (GLB)
-        { x: -2, z: 36.6, r: 4.1 },
-        { x: 2.5, z: 36.6, r: 4.1 },
-        { x: 7, z: 36.6, r: 4.1 },
-        { x: 2.6, z: -27, r: 1.25 },                     // будка проходной
-        { x: -6.4, z: 10, r: 2.1 },                      // ларёк
-        { x: 6.2, z: -4, r: 0.32 },                      // рекламный столб
-        { x: -4.6, z: -22, r: 0.3 },                     // фонари
-        { x: 4.6, z: -10, r: 0.3 },
-        { x: -4.6, z: 2, r: 0.3 },
-        { x: 4.6, z: 14, r: 0.3 },
-        { x: 4.6, z: 6.6, r: 0.18 },                     // столб остановки у дома
-        { x: 4.6, z: -18.6, r: 0.18 },                   // столб остановки у Нортбриджа
-        { x: -7.2, z: -27.5, r: 0.42 }, { x: -6.2, z: -27.5, r: 0.42 }, { x: -5.2, z: -27.5, r: 0.42 },
-        { x: -4.2, z: -27.5, r: 0.42 }, { x: -3.2, z: -27.5, r: 0.42 }, { x: -2.2, z: -27.5, r: 0.42 },
-        { x: -1.2, z: -27.5, r: 0.42 }, { x: -0.2, z: -27.5, r: 0.42 }, // забор слева от прохода
-        { x: 4.6, z: -27.5, r: 0.42 }, { x: 5.6, z: -27.5, r: 0.42 },
-        { x: 6.6, z: -27.5, r: 0.42 }, { x: 7.6, z: -27.5, r: 0.42 },   // забор справа от прохода
-        { x: -4.7, z: -13.6, r: 0.32 }, { x: -4.7, z: -19.4, r: 0.32 }, // конусы парковки
-        { x: -4.35, z: -12.15, r: 0.25 }                 // табличка «ПАРКОВКА»
+      // Вход в метро (СЗ квадрант, у поперечной дороги)
+      gltfLoader.load('models/small_subway_entrance.glb', (gltf) => {
+        const sub = gltf.scene; // raw ≈ 8.6×6.6×8.6 м
+        sub.updateMatrixWorld(true);
+        const sRaw = new THREE.Box3().setFromObject(sub).getSize(new THREE.Vector3());
+        const kOld = 5.0 / (sRaw.x || 1);
+        const k = 6.6 / (sRaw.x || 1);
+        sub.scale.setScalar(k);
+        sub.rotation.y = 0.35;
+        sub.updateMatrixWorld(true);
+        const b1 = new THREE.Box3().setFromObject(sub);
+        const slabY = b1.min.y + 1.53 * (k / kOld);
+        const cx = (b1.min.x + b1.max.x) / 2, cz = (b1.min.z + b1.max.z) / 2;
+        sub.position.set(-12 - cx, -slabY + 0.02, -24 - cz);
+        sub.traverse((mm) => { if (mm.isMesh) { mm.castShadow = false; mm.receiveShadow = true; } });
+        streetScene.add(mergeStaticModel(softenMetal(sub)));
+        console.log('GLB loaded models/small_subway_entrance.glb');
+      }, undefined, (e) => console.warn('GLB FAIL', 'small_subway_entrance.glb', e));
+
+      // ===== Ориентир: остановка (СЗ ЮЗ-квадрант, у дороги) =====
+      const stopPole = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 2.6, 8), poleMat);
+      stopPole.position.set(-4.7, 1.3, 18.5); streetScene.add(stopPole);
+      const stopSignTex = makeSignTex(['ОСТАНОВКА', 'маршрутка №61 · офис'], '#7fd0a0', 256, 128);
+      const stopSign = new THREE.Mesh(
+        new THREE.PlaneGeometry(0.66, 0.34),
+        new THREE.MeshStandardMaterial({ map: stopSignTex, emissive: 0xffffff, emissiveMap: stopSignTex, emissiveIntensity: 0.6, side: THREE.DoubleSide })
+      );
+      stopSign.position.set(-4.7, 2.35, 18.5); stopSign.rotation.y = Math.PI + 0.5; streetScene.add(stopSign);
+
+      // ===== Оранжевый забор (СВ квадрант) — «территория за забором» =====
+      const fenceMat = new THREE.MeshStandardMaterial({ color: 0xd8722c, roughness: 0.55, metalness: 0.15, emissive: 0x3a1e08, emissiveIntensity: 0.35 });
+      const fenceGroup = new THREE.Group();
+      const addPost = (x, z) => {
+        const post = new THREE.Mesh(new THREE.BoxGeometry(0.12, 1.15, 0.12), fenceMat);
+        post.position.set(x, 0.575, z); fenceGroup.add(post);
+      };
+      const addRails = (x0, z0, x1, z1) => {
+        const dx = x1 - x0, dz = z1 - z0, len = Math.hypot(dx, dz);
+        const ang = Math.atan2(dx, dz);
+        [0.48, 0.88].forEach((ry) => {
+          const rail = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.07, len), fenceMat);
+          rail.position.set((x0 + x1) / 2, ry, (z0 + z1) / 2);
+          rail.rotation.y = ang;
+          fenceGroup.add(rail);
+        });
+      };
+      for (let z = -35; z <= -9; z += 2.35) addPost(39.5, z);          // вертикальная часть
+      addRails(39.5, -35, 39.5, -9);
+      for (let x = 39.5; x <= 52; x += 2.35) addPost(x, -9);           // горизонтальная часть
+      addRails(39.5, -9, 52, -9);
+      fenceGroup.traverse((m) => { if (m.isMesh) { m.castShadow = false; m.receiveShadow = true; } });
+      streetScene.add(mergeStaticModel(fenceGroup));
+
+      // ===== Ели (SnowTree1/2 из snow_pine pack) =====
+      const treeSpots = [
+        // СЗ — ряд у тропинки под метро
+        [-20.5, -9.6], [-19, -9.6], [-17.6, -9.6], [-16.1, -9.6], [-14.7, -9.6], [-13.2, -9.6], [-11.8, -9.6], [-10.3, -9.6], [-8.9, -9.6],
+        // СВ — колонна под парковкой
+        [8.2, -20.5], [8.2, -17.9], [8.2, -15.3], [8.2, -12.8],
+        // СВ — ряд вдоль офиса
+        [6.2, -10.4], [7.7, -10.4], [9.2, -10.4], [10.7, -10.4], [12.2, -10.4], [13.7, -10.4], [15.2, -10.4], [16.7, -10.4],
+        // ЮВ — колонна между тропинкой и Архивом
+        [8.2, 10.5], [8.2, 12.5], [8.2, 14.5], [8.2, 16.5], [8.2, 18.5], [8.2, 20.5], [8.2, 22.5], [8.2, 24.5], [8.2, 26.5], [8.2, 28.5], [8.2, 30.5],
+        // ЮВ — «Г»-ряд за проездом
+        [33, 6.6], [34.6, 6.6], [36.2, 6.6], [37.8, 6.6], [39.4, 6.6], [41, 6.6], [42.6, 6.6], [44.2, 6.6], [45.8, 6.6], [47.4, 6.6], [49, 6.6],
+        [34.2, 9.2], [34.2, 11.4], [34.2, 13.6], [34.2, 15.8], [34.2, 18], [34.2, 20.2], [34.2, 22.4], [34.2, 24.6], [34.2, 26.8], [34.2, 29]
       ];
-      console.log('Street built');
+      const treeColliders = treeSpots.map(([x, z]) => ({ x, z, r: 0.55 }));
+      gltfLoader.load('models/snow_pine_tree_and_bush_pack_lowpoly.glb', (gltf) => {
+        const treeProtos = ['SnowTree1', 'SnowTree2'].map(n => gltf.scene.getObjectByName(n)).filter(Boolean);
+        if (!treeProtos.length) { console.warn('pine prefabs not found in pack'); return; }
+        treeSpots.forEach(([x, z], i) => {
+          const targetH = 4.4 + (i % 4) * 0.85;
+          const inner = treeProtos[i % treeProtos.length].clone(true);
+          inner.position.set(0, 0, 0);
+          const wrap = new THREE.Group();
+          wrap.add(inner);
+          wrap.rotation.y = ((i * 137 + 41) % 360) * Math.PI / 180;
+          wrap.updateMatrixWorld(true);
+          const b1 = new THREE.Box3().setFromObject(wrap);
+          const sh = b1.max.y - b1.min.y;
+          wrap.scale.setScalar(sh > 0.001 ? targetH / sh : 1);
+          wrap.updateMatrixWorld(true);
+          const b2 = new THREE.Box3().setFromObject(wrap);
+          const c = b2.getCenter(new THREE.Vector3());
+          wrap.position.set(x - c.x, -b2.min.y + 0.02, z - c.z);
+          wrap.traverse((m) => { if (m.isMesh) { m.castShadow = false; m.receiveShadow = true; } });
+          streetScene.add(mergeStaticModel(softenMetal(wrap)));
+        });
+        console.log('GLB loaded models/snow_pine_tree_and_bush_pack_lowpoly.glb ×' + treeSpots.length);
+      }, undefined, (e) => console.warn('GLB FAIL', 'pines', e));
+
+      // Порог у входа в башню
+      const apron = new THREE.Mesh(new THREE.PlaneGeometry(6.4, 1.8), new THREE.MeshStandardMaterial({ color: 0x343945, roughness: 0.9 }));
+      apron.rotation.x = -Math.PI / 2; apron.position.set(28.5, 0.006, -11.4); streetScene.add(apron);
+
+      // Прожекторы: фасад офиса и остановка читаются в темноте
+      const officeFlood = new THREE.PointLight(0xffd9a8, 44, 28);
+      officeFlood.position.set(28.5, 5.2, -13.5);
+      streetScene.add(officeFlood);
+      const lowRiseFlood = new THREE.PointLight(0xffd9a8, 34, 24);
+      lowRiseFlood.position.set(-21.5, 4.6, 30);
+      streetScene.add(lowRiseFlood);
+      const archivesFlood = new THREE.PointLight(0xcfd8ec, 30, 24);
+      archivesFlood.position.set(18.6, 5.0, 7.6);
+      streetScene.add(archivesFlood);
+      const stopFlood = new THREE.PointLight(0xffd9a8, 14, 12);
+      stopFlood.position.set(-4.2, 3.4, 18.5);
+      streetScene.add(stopFlood);
+
+      // Маршрутка — на остановке у перекрёстка (западная полоса)
+      streetSnow = addSnow(streetScene, 380, 100, 90, 0, 3);
+      // Коллизии района (круги на XZ; ПАЗ добавляется динамически в setScene)
+      state.streetStatic = [
+        // Офис (башня + стилобат)
+        { x: 22.9, z: -18.4, r: 5.6 }, { x: 34.1, z: -18.4, r: 5.6 },
+        { x: 22.9, z: -26.6, r: 5.6 }, { x: 34.1, z: -26.6, r: 5.6 }, { x: 28.5, z: -22.5, r: 6.0 },
+        // Low rise (ЮЗ)
+        { x: -40.5, z: 24, r: 6.2 }, { x: -28.5, z: 24, r: 6.2 },
+        { x: -40.5, z: 36, r: 6.2 }, { x: -28.5, z: 36, r: 6.2 }, { x: -34.5, z: 30, r: 7.0 },
+        // Архивы (ЮВ)
+        { x: 13.4, z: 15, r: 5.4 }, { x: 23.8, z: 15, r: 5.4 },
+        { x: 13.4, z: 24.2, r: 5.4 }, { x: 23.8, z: 24.2, r: 5.4 }, { x: 18.6, z: 19.6, r: 5.8 },
+        // Вход в метро (СЗ)
+        { x: -12, z: -24, r: 3.1 },
+        // Остановка + фонари
+        { x: -4.7, z: 18.5, r: 0.2 },
+        { x: -4.7, z: -22, r: 0.3 }, { x: 4.7, z: -10.5, r: 0.3 }, { x: -4.7, z: 28, r: 0.3 }, { x: 4.7, z: 11, r: 0.3 },
+      ];
+      // оранжевый забор — столбы
+      for (let z = -35; z <= -9; z += 2.35) state.streetStatic.push({ x: 39.5, z, r: 0.34 });
+      for (let x = 39.5; x <= 52; x += 2.35) state.streetStatic.push({ x, z: -9, r: 0.34 });
+      // ели
+      treeColliders.forEach(c => state.streetStatic.push(c));
+      console.log('Street built — офисный район');
     }
 
     function createHomeStreet() {
@@ -4442,12 +4537,12 @@
     const COMMUTE_HUNGER = { metro: [-2, -2], marshrutka: [-2, -2], walk: [-6, -5] };
     const COMMUTE_SPAWNS = {
       walk: {
-        morning: { pos: [2.0, 30.6], yaw: 0, label: 'Промзона · дорога на работу' },
-        evening: { pos: [2.0, -24.6], yaw: Math.PI, label: 'Промзона · дорога домой' }
+        morning: { pos: [-1.2, 41.5], yaw: 0.05, label: 'Конец улицы · дорога на работу' },
+        evening: { pos: [28.5, -9.3], yaw: Math.PI, label: 'Northbridge · выход' }
       },
       marshrutka: {
-        morning: { pos: [2.0, 30.6], yaw: 0, label: 'Промзона · улица у дома' },
-        evening: { pos: [4.5, -11.8], yaw: 0, label: 'Остановка · Northbridge' }
+        morning: { pos: [-1.2, 41.5], yaw: 0.05, label: 'Конец улицы · дорога на работу' },
+        evening: { pos: [28.5, -9.3], yaw: Math.PI, label: 'Northbridge · выход' }
       },
       metro: {
         morning: { pos: [-2.1, 10.6], yaw: 0.04, label: 'Метро · станция «Тупиковая»' },
@@ -4496,9 +4591,20 @@
     }
     function spawnCommute(mode, dir) {
       state.rideDone = false;
+      if (dir === 'evening') {
+        // Вечером из офиса: сначала улица у башни; маршрутку/метро ловим на остановке/у входа
+        if (!streetScene) createStreet();
+        if (mode === 'marshrutka') placeBus(BUS_STOP_Z);
+        setScene('street-office');
+        teleport(28.5, -9.3, Math.PI);
+        setLocation('Northbridge · выход');
+        updateInteractPrompt();
+        tryRelock();
+        return;
+      }
       if (mode === 'walk' || mode === 'marshrutka') {
         if (!streetScene) createStreet();
-        placeBus(mode === 'marshrutka' && dir === 'evening' ? BUS_OFFICE_Z : BUS_HOME_Z);
+        placeBus(BUS_STOP_Z);
       }
       else if (mode === 'metro') {
         if (!metroScene) createMetro();
@@ -4568,12 +4674,12 @@
         if (commute.dir === 'evening') {
           if (!streetScene) createStreet();
           setScene('street-office');
-          teleport(2.4, 12.4, 0);
+          teleport(-5.0, 18.5, 0.4);
           setLocation('Остановка · №61 · дом');
         } else {
           setScene('street-office');
-          teleport(4.3, -15.0, Math.PI / 2);
-          setLocation('Остановка · Northbridge');
+          teleport(-12, -21.2, 3.4);
+          setLocation('Метро · выход в район');
         }
         tryRelock();
         updateInteractPrompt();
@@ -4593,10 +4699,11 @@
       }
       if (state.sceneId === 'street-office') {
         const busDz = Math.max(0, Math.abs(pos.z - busZ) - 4.75);
-        const busD = Math.hypot(pos.x - 2.6, busDz);
-        state.lookingAtBus = commute.mode === 'marshrutka' && !state.rideDone && busD < 2.3 && facingXZ(pos, 2.6, busZ, 0.1);
-        state.lookingAtGate = commute.dir === 'morning' && (commute.mode === 'walk' || commute.mode === 'marshrutka' || commute.mode === 'metro') && d(3.8, -25.8) < 2.6 && facingXZ(pos, 3.8, -25.8, 0.25);
-        state.lookingAtHomeDoor = commute.dir === 'evening' && (commute.mode === 'walk' || commute.mode === 'marshrutka' || commute.mode === 'metro') && d(2.2, 32.6) < 2.4 && facingXZ(pos, 2.2, 32.6, 0.1);
+        const busD = Math.hypot(pos.x + 2.6, busDz);
+        state.lookingAtBus = commute.mode === 'marshrutka' && !state.rideDone && busD < 2.3 && facingXZ(pos, -2.6, busZ, 0.1);
+        state.lookingAtGate = commute.dir === 'morning' && (commute.mode === 'walk' || commute.mode === 'marshrutka' || commute.mode === 'metro') && d(28.5, -9.6) < 2.8 && facingXZ(pos, 28.5, -12.4, 0.2);
+        state.lookingAtHomeDoor = commute.dir === 'evening' && (commute.mode === 'walk' || commute.mode === 'marshrutka' || commute.mode === 'metro') && d(-5.0, 18.5) < 3.2 && facingXZ(pos, -2.6, 18.5, 0.1);
+        state.lookingAtMetro = commute.dir === 'evening' && d(-12, -21.5) < 3.4 && facingXZ(pos, -12, -24, 0.15);
       } else if (state.sceneId === 'metro') {
         state.lookingAtTrain = commute.mode === 'metro' && !!state.metroTrainArrived && pos.x > -0.6 && facingDotXZ(pos, TRAIN_X, pos.z) > 0.15;
       }
@@ -4631,9 +4738,10 @@
           applyCommuteCost('walk', 'morning');
           AudioSys.tick();
           fadeTo(650, () => {
+            if (!streetScene) createStreet();
             setScene('street-office');
-            teleport(4.3, -15.0, Math.PI / 2);
-            setLocation('Остановка · Northbridge');
+            teleport(-1.2, 41.5, 0.05);
+            setLocation('Конец улицы · дорога на работу');
             tryRelock();
           });
           return;
@@ -4653,6 +4761,24 @@
       if (state.sceneId === 'street-office') {
         if (state.lookingAtBus) { startRide(); return; }
         if (state.lookingAtGate || state.lookingAtHomeDoor) { AudioSys.tick(); arriveFromCommute(); return; }
+        if (state.lookingAtMetro && commute.dir === 'evening') {
+          AudioSys.tick();
+          commute.mode = 'metro';
+          fadeTo(650, () => {
+            if (!metroScene) createMetro();
+            state.metroTrainArrived = false;
+            state.metroTrainSpawn = performance.now() + 900;
+            if (state.metroTrain) state.metroTrain.position.z = TRAIN_Z_START;
+            state.rideDone = false;
+            setScene('metro');
+            const cfg = COMMUTE_SPAWNS.metro.evening;
+            teleport(cfg.pos[0], cfg.pos[1], cfg.yaw);
+            setLocation(cfg.label);
+            updateInteractPrompt();
+            tryRelock();
+          });
+          return;
+        }
       } else if (state.sceneId === 'metro') {
         if (state.lookingAtTrain) { boardTrain(); return; }
       } else if (state.sceneId === 'trainRide') {
@@ -4675,6 +4801,7 @@
       state.rideDone = true;
       const arriveKind = commute.dir === 'morning' ? 'arriveOffice' : 'arriveHome';
       fadeTo(550, () => {
+        if (!streetScene) createStreet();
         setScene('street-office');
         beginBusCutscene(arriveKind);
       });
@@ -4684,10 +4811,10 @@
       state.cutscene = { kind, t: 0, dur: kind.startsWith('depart') ? 2.5 : 2.2, t0: performance.now() };
       state.lookingAtBus = false;
       clearMoveKeys();
-      if (kind === 'departHome') placeBus(BUS_HOME_Z);
-      else if (kind === 'departOffice') placeBus(BUS_OFFICE_Z);
-      else if (kind === 'arriveOffice') placeBus(BUS_OFFICE_Z - 13);
-      else if (kind === 'arriveHome') placeBus(BUS_HOME_Z + 24);
+      if (kind === 'departHome') placeBus(BUS_STOP_Z);
+      else if (kind === 'departOffice') placeBus(BUS_STOP_Z);
+      else if (kind === 'arriveOffice') placeBus(BUS_STOP_Z + 24);
+      else if (kind === 'arriveHome') placeBus(-46);
       else if (kind === 'arriveHomeX') placeBusX(-46);
       else if (kind === 'departHomeX') placeBusX(2.0);
       setLocation(kind.startsWith('depart') ? 'Маршрутка №61 · выезд с остановки' : 'Маршрутка №61 · прибывает на остановку');
@@ -4712,10 +4839,10 @@
         return;
       }
       if (kind === 'arriveOffice') {
-        teleport(4.3, -15.0, Math.PI / 2);
-        setLocation('Остановка · Northbridge');
+        teleport(-5.0, 18.5, 0.1);
+        setLocation('Остановка · №61');
       } else if (kind === 'arriveHome') {
-        teleport(2.4, 12.4, 0);
+        teleport(-5.0, 18.5, 0.4);
         setLocation('Остановка · №61 · дом');
       } else if (kind === 'arriveHomeX') {
         state.busArrived = true;
@@ -4730,10 +4857,10 @@
       const cs = state.cutscene; if (!cs) return;
       cs.t = (performance.now() - cs.t0) / 1000;
       const k = Math.min(cs.t / cs.dur, 1);
-      if (cs.kind === 'departHome') { placeBus(lerp(BUS_HOME_Z, -30, easeInCubic(k))); camera.position.set(-2.3, 1.7, 8.6); camera.lookAt(2.6, 1.15, busZ); }
-      else if (cs.kind === 'departOffice') { placeBus(lerp(BUS_OFFICE_Z, 14, easeInCubic(k))); camera.position.set(-2.3, 1.7, -27.2); camera.lookAt(2.6, 1.15, busZ); }
-      else if (cs.kind === 'arriveOffice') { placeBus(lerp(BUS_OFFICE_Z - 13, BUS_OFFICE_Z, easeOutCubic(k))); camera.position.set(2.1, 1.65, -8.6); camera.lookAt(2.6, 1.15, busZ); }
-      else if (cs.kind === 'arriveHome') { placeBus(lerp(BUS_HOME_Z + 24, BUS_HOME_Z, easeOutCubic(k))); camera.position.set(2.0, 1.55, 13.6); camera.lookAt(2.6, 1.15, busZ); }
+      if (cs.kind === 'departHome') { placeBus(lerp(BUS_STOP_Z, -34, easeInCubic(k))); camera.position.set(-2.3, 1.7, BUS_STOP_Z + 8); camera.lookAt(-2.6, 1.15, busZ); }
+      else if (cs.kind === 'departOffice') { placeBus(lerp(BUS_STOP_Z, 47, easeInCubic(k))); camera.position.set(1.6, 1.7, BUS_STOP_Z + 5.5); camera.lookAt(-2.6, 1.15, busZ); }
+      else if (cs.kind === 'arriveOffice') { placeBus(lerp(BUS_STOP_Z + 24, BUS_STOP_Z, easeOutCubic(k))); camera.position.set(-1.2, 1.65, BUS_STOP_Z - 8.5); camera.lookAt(-2.6, 1.15, busZ); }
+      else if (cs.kind === 'arriveHome') { placeBus(lerp(-46, BUS_STOP_Z, easeOutCubic(k))); camera.position.set(0.6, 1.6, BUS_STOP_Z + 9); camera.lookAt(-2.6, 1.15, busZ); }
       else if (cs.kind === 'arriveHomeX') { placeBusX(lerp(-46, 2.0, easeOutCubic(k))); camera.position.set(8.3, 1.7, 8.9); camera.lookAt(bus1X, 1.1, 2.0); }
       else if (cs.kind === 'departHomeX') { placeBusX(lerp(2.0, 46, easeInCubic(k))); camera.position.set(-3.2, 1.7, 9.1); camera.lookAt(bus1X, 1.1, 2.0); }
       updateSnow(delta, state.sceneId === 'street' ? homeStreetSnow : streetSnow);
@@ -7060,8 +7187,9 @@ Northbridge Systems.
       }
       if (state.sceneId === 'street-office') {
         if (state.lookingAtBus) prompt.textContent = 'E — сесть в маршрутку';
-        else if (state.lookingAtGate) prompt.textContent = 'E — пройти через проходную';
-        else if (state.lookingAtHomeDoor) prompt.textContent = 'E — войти в подъезд';
+        else if (state.lookingAtGate) prompt.textContent = 'E — войти в офис (Northbridge Systems)';
+        else if (state.lookingAtHomeDoor) prompt.textContent = 'E — пойти домой';
+        else if (state.lookingAtMetro && commute.dir === 'evening') prompt.textContent = 'E — спуститься в метро («Тупиковая»)';
         else { prompt.style.display = 'none'; return; }
         prompt.style.display = 'block';
         return;
@@ -7326,7 +7454,7 @@ Northbridge Systems.
           : state.sceneId === 'street'
           ? { xMin: -31, xMax: 35, zMin: -13.2, zMax: 10.9 }
           : state.sceneId === 'street-office'
-          ? { xMin: -6.6, xMax: 6.6, zMin: -27.2, zMax: 31.6 }
+          ? { xMin: -51, xMax: 51, zMin: -35.5, zMax: 44 }
           : state.sceneId === 'metro'
           ? { xMin: -4.3, xMax: 0.24, zMin: -31.2, zMax: 31.2 }
           : state.sceneId === 'marshrutka'
