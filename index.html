@@ -2047,14 +2047,14 @@
       scene.add(floor);
 
       // ============ OUTER WALLS (openings: windows + entrance door) ============
-      // Far wall (z = -3.25): французское окно (гостиная) 1.81×2.24 + панорамное окно кухни 1.81×2.24
+      // Far wall (z = -3.25): французское окно (гостиная) 1.81×2.24 + окно кухни 1.49×1.3
       wallWithHoles('x', Z0, X0, X1, [
         { from: -2.61, to: -0.80, bottom: 0.18, top: 2.42 },
-        { from: 1.17, to: 2.98, bottom: 0.18, top: 2.42 }
+        { from: 1.33, to: 2.82, bottom: 1.1, top: 2.4 }
       ], WT);
       // Left wall (x = -3.6): окно гостиной 1.39×1.3
       wallWithHoles('z', X0, Z0, Z1, [
-        { from: -1.56, to: 0.25, bottom: 0.18, top: 2.42 }
+        { from: -1.35, to: 0.04, bottom: 1.05, top: 2.35 }
       ], WT);
       // Right wall (x = +3.6): входная дверь 0.9×2.2 (z 1.93..2.83)
       wallWithHoles('z', X1, Z0, Z1, [
@@ -2109,8 +2109,8 @@
         return g;
       }
       addWindowModel(-1.705, 1.3, Z0, 1.81, 2.24, 0);          // французское окно — гостиная
-      addWindowModel(2.075, 1.3, Z0, 1.81, 2.24, 0);            // окно кухни — панорамное, как все
-      addWindowModel(X0, 1.3, -0.655, 1.81, 2.24, Math.PI / 2); // окно гостиной слева — панорамное, как все
+      addWindowModel(2.075, 1.75, Z0, 1.49, 1.3, 0);            // окно кухни
+      addWindowModel(X0, 1.7, -0.655, 1.39, 1.3, Math.PI / 2);  // окно гостиной слева
 
       // Тьма за окнами (ночь) и за дверью
       const voidMat = new THREE.MeshBasicMaterial({ color: 0x05070c });
@@ -2119,8 +2119,8 @@
         m.position.set(x, y, z); m.rotation.y = rotY || 0; scene.add(m);
       };
       voidPlane(1.81, 2.24, -1.705, 1.3, Z0 - 0.22, 0);
-      voidPlane(1.81, 2.24, 2.075, 1.3, Z0 - 0.22, 0);
-      voidPlane(1.81, 2.24, X0 - 0.22, 1.3, -0.655, Math.PI / 2);
+      voidPlane(1.49, 1.3, 2.075, 1.75, Z0 - 0.22, 0);
+      voidPlane(1.39, 1.3, X0 - 0.22, 1.7, -0.655, Math.PI / 2);
       voidPlane(1.0, 2.2, X1 + 0.06, 1.1, 2.38, -Math.PI / 2);   // за входной дверью
 
       // Выключатель у входа (правая стена, у двери)
@@ -2241,7 +2241,7 @@
       gltfLoader.load('models/kitchen_counter_with_sink.glb', (gltf) => {
         const obj = gltf.scene;
         obj.updateMatrixWorld(true);
-        obj.rotation.y = 0;              // фасадом в комнату, вдоль дальней стены рядом с плитой
+        obj.rotation.y = -Math.PI / 2;   // фасадом в кухню — как в прошлой планировке
         obj.updateMatrixWorld(true);
         obj.scale.setScalar(0.58);       // размером как плита (~0.75 м)
         obj.updateMatrixWorld(true);
@@ -2250,7 +2250,7 @@
         box.getCenter(center);
         const min = box.min;
         const kw = box.max.x - box.min.x;
-        obj.position.set(2.32 - center.x, 0 - min.y, -2.28 - center.z);   // у дальней стены, слева от плиты
+        obj.position.set((3.48 - kw / 2 - 0.01) - center.x, 0 - min.y, -1.35 - center.z);   // восточная стена, в зоне, выделенной красным на скрине
         obj.traverse((c) => { if (c.isMesh) { c.receiveShadow = true; } });
         scene.add(obj);
         console.log('Kitchen counter placed');
@@ -2282,16 +2282,16 @@
         obj.scale.setScalar(s);
         obj.updateMatrixWorld(true);
         box.setFromObject(obj);
-        obj.position.set(2.32 - (box.min.x + box.max.x) / 2, H - 0.02 - box.max.y, -2.1 - (box.min.z + box.max.z) / 2);
+        obj.position.set(2.46 - (box.min.x + box.max.x) / 2, H - 0.02 - box.max.y, -1.5 - (box.min.z + box.max.z) / 2);
         scene.add(obj);
         console.log('Kitchen lamp hung');
       }, undefined, (e) => console.warn('kitchen lamp fail', e));
       const kitchenLampLight = new THREE.PointLight(0xffe2b8, 0.55, 5.5);
-      kitchenLampLight.position.set(2.32, 1.95, -2.1);
+      kitchenLampLight.position.set(2.46, 1.95, -1.5);
       scene.add(kitchenLampLight);
       // Подсветка рабочей зоны под верхними шкафами
       const kitchenWorkLight = new THREE.PointLight(0xffd9a8, 0.4, 3.2);
-      kitchenWorkLight.position.set(2.32, 1.6, -2.05);
+      kitchenWorkLight.position.set(3.0, 1.6, -1.7);
       scene.add(kitchenWorkLight);
 
       // Холодильник — у дальней стены слева от кухонного окна
@@ -2489,7 +2489,7 @@
         { minX: 1.46, maxX: 1.71, minZ: 1.43, maxZ: 1.57 },    // санузел низ-левый
         { minX: 2.59, maxX: 3.48, minZ: 1.43, maxZ: 1.57 },    // санузел низ-правый
         { minX: 0.30, maxX: 0.44, minZ: 1.44, maxZ: 3.01 },    // стенка С
-        { minX: 1.93, maxX: 3.48, minZ: -2.72, maxZ: -1.9 },   // кухонный гарнитур и плита
+        { minX: 2.55, maxX: 3.48, minZ: -2.72, maxZ: -0.5 },   // кухонный гарнитур и плита
       ];
       state.apartmentColliders = state.colliders.slice();
 
