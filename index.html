@@ -2047,10 +2047,10 @@
       scene.add(floor);
 
       // ============ OUTER WALLS (openings: windows + entrance door) ============
-      // Far wall (z = -3.25): французское окно (гостиная) 1.81×2.24 + окно кухни 1.49×1.3
+      // Far wall (z = -3.25): окна гостиной и кухни — все одинаковые 1.39×1.30
       wallWithHoles('x', Z0, X0, X1, [
-        { from: -2.61, to: -0.80, bottom: 0.18, top: 2.42 },
-        { from: 1.33, to: 2.82, bottom: 1.1, top: 2.4 }
+        { from: -2.40, to: -1.01, bottom: 1.05, top: 2.35 },
+        { from: 1.38, to: 2.77, bottom: 1.05, top: 2.35 }
       ], WT);
       // Left wall (x = -3.6): окно гостиной 1.39×1.3
       wallWithHoles('z', X0, Z0, Z1, [
@@ -2108,9 +2108,9 @@
         }, undefined, (e) => console.warn('window fail', e));
         return g;
       }
-      addWindowModel(-1.705, 1.3, Z0, 1.81, 2.24, 0);          // французское окно — гостиная
-      addWindowModel(2.075, 1.75, Z0, 1.49, 1.3, 0);            // окно кухни
-      addWindowModel(X0, 1.7, -0.655, 1.39, 1.3, Math.PI / 2);  // окно гостиной слева
+      addWindowModel(-1.705, 1.7, Z0 + 0.05, 1.39, 1.3, 0);     // все окна одинаковые 1.39×1.30, модель подвинуть внутрь квартиры
+      addWindowModel(2.075, 1.7, Z0 + 0.05, 1.39, 1.3, 0);            // окно кухни
+      addWindowModel(X0 + 0.05, 1.7, -0.655, 1.39, 1.3, Math.PI / 2); // окно гостиной слева
 
       // Тьма за окнами (ночь) и за дверью
       const voidMat = new THREE.MeshBasicMaterial({ color: 0x05070c });
@@ -2118,8 +2118,8 @@
         const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), voidMat);
         m.position.set(x, y, z); m.rotation.y = rotY || 0; scene.add(m);
       };
-      voidPlane(1.81, 2.24, -1.705, 1.3, Z0 - 0.22, 0);
-      voidPlane(1.49, 1.3, 2.075, 1.75, Z0 - 0.22, 0);
+      voidPlane(1.39, 1.3, -1.705, 1.7, Z0 - 0.22, 0);
+      voidPlane(1.39, 1.3, 2.075, 1.7, Z0 - 0.22, 0);
       voidPlane(1.39, 1.3, X0 - 0.22, 1.7, -0.655, Math.PI / 2);
       voidPlane(1.0, 2.2, X1 + 0.06, 1.1, 2.38, -Math.PI / 2);   // за входной дверью
 
@@ -2241,7 +2241,7 @@
       gltfLoader.load('models/kitchen_counter_with_sink.glb', (gltf) => {
         const obj = gltf.scene;
         obj.updateMatrixWorld(true);
-        obj.rotation.y = -Math.PI / 2;   // фасадом в кухню — как в прошлой планировке
+        obj.rotation.y = -Math.PI;       // +90° по часовой от положения «фасадом в кухню» (было против часовой): фасад к плите, перпендикулярно восточной стене
         obj.updateMatrixWorld(true);
         obj.scale.setScalar(0.58);       // размером как плита (~0.75 м)
         obj.updateMatrixWorld(true);
