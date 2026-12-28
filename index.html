@@ -3547,15 +3547,7 @@
         console.log('GLB loaded models/small_subway_entrance.glb');
       }, undefined, (e) => console.warn('GLB FAIL', 'small_subway_entrance.glb', e));
 
-      // ===== Ориентир: остановка (СЗ ЮЗ-квадрант, у дороги) =====
-      const stopPole = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 2.6, 8), poleMat);
-      stopPole.position.set(-4.7, 1.3, 18.5); streetScene.add(stopPole);
-      const stopSignTex = makeSignTex(['ОСТАНОВКА', 'маршрутка №61 · офис'], '#7fd0a0', 256, 128);
-      const stopSign = new THREE.Mesh(
-        new THREE.PlaneGeometry(0.66, 0.34),
-        new THREE.MeshStandardMaterial({ map: stopSignTex, emissive: 0xffffff, emissiveMap: stopSignTex, emissiveIntensity: 0.6, side: THREE.DoubleSide })
-      );
-      stopSign.position.set(-4.7, 2.35, 18.5); stopSign.rotation.y = Math.PI + 0.5; streetScene.add(stopSign);
+      // Столб с табличкой «ОСТАНОВКА» убран — остановку знаменует сама будка и дорожный знак на ней
 
       // ===== Остановка: советская будка (как на домашней улице) =====
       gltfLoader.load('models/outdated_soviet_bus_stop.glb', (gltf) => {
@@ -3572,10 +3564,10 @@
       texLoader.load('textures/northbridge-ad.png', (adTex) => {
         adTex.colorSpace = THREE.SRGBColorSpace;
         const ad = new THREE.Mesh(
-          new THREE.PlaneGeometry(2.3, 1.53),
+          new THREE.PlaneGeometry(1.4, 0.93),
           new THREE.MeshStandardMaterial({ map: adTex, roughness: 0.55, emissive: 0xffffff, emissiveMap: adTex, emissiveIntensity: 0.3, side: THREE.DoubleSide })
         );
-        ad.position.set(-5.91, 1.32, 18.5); ad.rotation.y = Math.PI / 2; streetScene.add(ad);
+        ad.position.set(-5.91, 1.3, 18.5); ad.rotation.y = Math.PI / 2; streetScene.add(ad);
       });
 
       // ===== Забор «за территорией» — высокая глухая ограда (профнастил) + «зазывания на работу» =====
@@ -3660,6 +3652,27 @@
       let pi = 0;
       [-33.8, -29.1, -24.4, -19.7, -15.0].forEach((z) => { addPoster(39.5 - 0.095, z, -Math.PI / 2, pi++); });  // лицом на запад (к проезду)
       [40.7, 43.0, 45.4, 47.7, 50.1].forEach((x) => { addPoster(x, -12.4 + 0.095, 0, pi++); });                      // лицом на юг (к тропинке)
+      // Northbridge — рекламный щит у перекрёстка (тот же баннер, что на остановке)
+      texLoader.load('textures/northbridge-ad.png', (adTex2) => {
+        adTex2.colorSpace = THREE.SRGBColorSpace;
+        const rot = Math.PI - 0.18;
+        const px = 2.0, pz = -8.7;
+        const billMat = new THREE.MeshStandardMaterial({ map: adTex2, roughness: 0.55, emissive: 0xffffff, emissiveMap: adTex2, emissiveIntensity: 0.38, side: THREE.DoubleSide });
+        const panel = new THREE.Mesh(new THREE.PlaneGeometry(2.35, 1.57), billMat);
+        const legMat = new THREE.MeshStandardMaterial({ color: 0x3a3f46, roughness: 0.5, metalness: 0.6 });
+        const legGeo = new THREE.CylinderGeometry(0.075, 0.075, 2.0, 8);
+        const g = new THREE.Group();
+        const legL = new THREE.Mesh(legGeo, legMat); legL.position.set(-0.82, 1.0, 0); g.add(legL);
+        const legR = new THREE.Mesh(legGeo, legMat); legR.position.set(0.82, 1.0, 0); g.add(legR);
+        const skirt = new THREE.Mesh(new THREE.BoxGeometry(2.45, 0.1, 0.08), legMat); skirt.position.set(0, 3.06, 0); g.add(skirt);
+        panel.position.set(0, 2.25, 0.045); g.add(panel);
+        const back = new THREE.Mesh(new THREE.PlaneGeometry(2.35, 1.57), new THREE.MeshStandardMaterial({ color: 0x2c3138, roughness: 0.8, metalness: 0.3 }));
+        back.position.set(0, 2.25, -0.03); back.rotation.y = Math.PI; g.add(back);
+        g.position.set(px, 0, pz); g.rotation.y = rot;
+        g.traverse((m) => { if (m.isMesh) { m.castShadow = false; m.receiveShadow = true; } });
+        streetScene.add(g);
+        console.log('billboard added at', px, pz);
+      });
       fenceGroup.traverse((m) => { if (m.isMesh) { m.castShadow = false; m.receiveShadow = true; } });
       streetScene.add(mergeStaticModel(fenceGroup));
 
@@ -3818,7 +3831,8 @@
         // Вход в метро (СЗ)
         { x: -12, z: -24, r: 3.1 },
         // Остановка + фонари
-        { x: -4.7, z: 18.5, r: 0.2 }, { x: -6.35, z: 18.5, r: 1.15 },
+        { x: -6.35, z: 18.5, r: 1.15 },
+        { x: 1.19, z: -8.8, r: 0.25 }, { x: 2.81, z: -8.6, r: 0.25 },
         { x: -4.7, z: -22, r: 0.3 }, { x: 4.7, z: -10.5, r: 0.3 }, { x: -4.7, z: 28, r: 0.3 }, { x: 4.7, z: 11, r: 0.3 },
         { x: -30.5, z: 14.6, r: 0.3 }, { x: 22.8, z: 33.6, r: 0.3 },
         { x: -31.7, z: -8.0, r: 0.3 }, { x: -22.3, z: -18.8, r: 0.3 }, { x: -13.2, z: 8.9, r: 0.3 }, { x: -8.6, z: 25.3, r: 0.3 },
