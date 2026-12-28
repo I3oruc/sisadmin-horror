@@ -3321,7 +3321,7 @@
       streetScene.environment = pmrem.fromEquirectangular(skyTex).texture;
       streetScene.environmentIntensity = 0.5;
       pmrem.dispose();
-      streetScene.fog = new THREE.FogExp2(0x71636c, 0.029);
+      streetScene.fog = new THREE.FogExp2(0x71636c, 0.017);
       streetScene.add(new THREE.HemisphereLight(0xf3ddd2, 0x4d4046, 1.5));
       const sun = new THREE.DirectionalLight(0xffb377, 2.1);
       sun.position.set(-27, 6.2, -5.5);
@@ -4757,6 +4757,7 @@
       clearMoveKeys();
       commute.mode = null; commute.dir = 'morning';
       state.busArrived = false;
+      state.rideDone = false;
       fadeTo(900, () => {
         if (!homeStreetScene) createHomeStreet();
         if (bus1) bus1.visible = false;
@@ -4875,10 +4876,11 @@
       state.rideDone = true;
       fadeTo(550, () => {
         if (commute.dir === 'evening') {
-          if (!streetScene) createStreet();
-          setScene('street-office');
-          teleport(-5.0, 18.5, 0.4);
-          setLocation('Остановка · №61 · дом');
+          if (!homeStreetScene) createHomeStreet();
+          if (bus1) bus1.visible = false;
+          setScene('street');
+          teleport(-5.0, -4.6, Math.PI);
+          setLocation('Метро · выход к дому');
         } else {
           setScene('street-office');
           teleport(-12, -21.2, 3.4);
@@ -4892,7 +4894,7 @@
       const d = (ax, az) => Math.hypot(pos.x - ax, pos.z - az);
       if (state.sceneId === 'street') {
         const ok = (ax, az, dist, dot) => d(ax, az) < dist && facingXZ(pos, ax, az, dot);
-        state.lookingAtBus = ok(2.2, 7.6, 2.7);
+        state.lookingAtBus = !state.rideDone && ok(2.2, 7.6, 2.7);
         state.lookingAtMetro = ok(-5.0, -8.2, 3.4, 0.15);
         state.lookingAtPathEnd = ok(30.5, 6.2, 2.4);
         state.lookingAtHomeDoor = ok(15.5, -9.6, 2.4, 0.15);
@@ -4905,7 +4907,8 @@
         const busD = Math.hypot(pos.x + 2.6, busDz);
         state.lookingAtBus = commute.mode === 'marshrutka' && !state.rideDone && busD < 2.3 && facingXZ(pos, -2.6, busZ, 0.1);
         state.lookingAtGate = commute.dir === 'morning' && (commute.mode === 'walk' || commute.mode === 'marshrutka' || commute.mode === 'metro') && d(28.5, -9.6) < 2.8 && facingXZ(pos, 28.5, -12.4, 0.2);
-        state.lookingAtHomeDoor = commute.dir === 'evening' && (commute.mode === 'walk' || commute.mode === 'marshrutka' || commute.mode === 'metro') && d(-5.0, 18.5) < 3.2 && facingXZ(pos, -2.6, 18.5, 0.1);
+        state.lookingAtHomeDoor = false;
+        state.lookingAtPathEnd = commute.dir === 'evening' && d(-1.2, 41.6) < 3.4 && facingXZ(pos, -1.2, 46.0, 0.05);
         state.lookingAtMetro = commute.dir === 'evening' && d(-12, -21.5) < 3.4 && facingXZ(pos, -12, -24, 0.15);
       } else if (state.sceneId === 'metro') {
         state.lookingAtTrain = commute.mode === 'metro' && !!state.metroTrainArrived && pos.x > -0.6 && facingDotXZ(pos, TRAIN_X, pos.z) > 0.15;
@@ -4963,7 +4966,20 @@
       }
       if (state.sceneId === 'street-office') {
         if (state.lookingAtBus) { startRide(); return; }
-        if (state.lookingAtGate || state.lookingAtHomeDoor) { AudioSys.tick(); arriveFromCommute(); return; }
+        if (state.lookingAtGate) { AudioSys.tick(); arriveFromCommute(); return; }
+        if (state.lookingAtPathEnd) {
+          AudioSys.tick();
+          fadeTo(650, () => {
+            if (!homeStreetScene) createHomeStreet();
+            if (bus1) bus1.visible = false;
+            setScene('street');
+            teleport(30.5, 5.0, 0.05);
+            setLocation('Конец улицы · домой');
+            tryRelock();
+            updateInteractPrompt();
+          });
+          return;
+        }
         if (state.lookingAtMetro && commute.dir === 'evening') {
           AudioSys.tick();
           commute.mode = 'metro';
@@ -5002,11 +5018,18 @@
       if (state.sceneId !== 'marshrutka') return;
       AudioSys.engineStop();
       state.rideDone = true;
-      const arriveKind = commute.dir === 'morning' ? 'arriveOffice' : 'arriveHome';
+      if (commute.dir === 'evening') {
+        fadeTo(550, () => {
+          if (!homeStreetScene) createHomeStreet();
+          setScene('street');
+          beginBusCutscene('arriveHomeX');
+        });
+        return;
+      }
       fadeTo(550, () => {
         if (!streetScene) createStreet();
         setScene('street-office');
-        beginBusCutscene(arriveKind);
+        beginBusCutscene('arriveOffice');
       });
     }
     // Кино на улице: ПАЗ выезжает с остановки или причаливает к ней
@@ -5017,7 +5040,6 @@
       if (kind === 'departHome') placeBus(BUS_STOP_Z);
       else if (kind === 'departOffice') placeBus(BUS_STOP_Z);
       else if (kind === 'arriveOffice') placeBus(BUS_STOP_Z + 24);
-      else if (kind === 'arriveHome') placeBus(-46);
       else if (kind === 'arriveHomeX') placeBusX(-46);
       else if (kind === 'departHomeX') placeBusX(2.0);
       setLocation(kind.startsWith('depart') ? 'Маршрутка №61 · выезд с остановки' : 'Маршрутка №61 · прибывает на остановку');
@@ -5044,9 +5066,6 @@
       if (kind === 'arriveOffice') {
         teleport(-5.0, 18.5, 0.1);
         setLocation('Остановка · №61');
-      } else if (kind === 'arriveHome') {
-        teleport(-5.0, 18.5, 0.4);
-        setLocation('Остановка · №61 · дом');
       } else if (kind === 'arriveHomeX') {
         state.busArrived = true;
         setLocation('Остановка · №61 · дом');
@@ -5063,7 +5082,6 @@
       if (cs.kind === 'departHome') { placeBus(lerp(BUS_STOP_Z, -34, easeInCubic(k))); camera.position.set(-2.3, 1.7, BUS_STOP_Z + 8); camera.lookAt(-2.6, 1.15, busZ); }
       else if (cs.kind === 'departOffice') { placeBus(lerp(BUS_STOP_Z, 47, easeInCubic(k))); camera.position.set(1.6, 1.7, BUS_STOP_Z + 5.5); camera.lookAt(-2.6, 1.15, busZ); }
       else if (cs.kind === 'arriveOffice') { placeBus(lerp(BUS_STOP_Z + 24, BUS_STOP_Z, easeOutCubic(k))); camera.position.set(-1.2, 1.65, BUS_STOP_Z - 8.5); camera.lookAt(-2.6, 1.15, busZ); }
-      else if (cs.kind === 'arriveHome') { placeBus(lerp(-46, BUS_STOP_Z, easeOutCubic(k))); camera.position.set(0.6, 1.6, BUS_STOP_Z + 9); camera.lookAt(-2.6, 1.15, busZ); }
       else if (cs.kind === 'arriveHomeX') { placeBusX(lerp(-46, 2.0, easeOutCubic(k))); camera.position.set(8.3, 1.7, 8.9); camera.lookAt(bus1X, 1.1, 2.0); }
       else if (cs.kind === 'departHomeX') { placeBusX(lerp(2.0, 46, easeInCubic(k))); camera.position.set(-3.2, 1.7, 9.1); camera.lookAt(bus1X, 1.1, 2.0); }
       updateSnow(delta, state.sceneId === 'street' ? homeStreetSnow : streetSnow);
@@ -7391,7 +7409,7 @@ Northbridge Systems.
       if (state.sceneId === 'street-office') {
         if (state.lookingAtBus) prompt.textContent = 'E — сесть в маршрутку';
         else if (state.lookingAtGate) prompt.textContent = 'E — войти в офис (Northbridge Systems)';
-        else if (state.lookingAtHomeDoor) prompt.textContent = 'E — пойти домой';
+        else if (state.lookingAtPathEnd) prompt.textContent = 'E — пойти домой (пешком)';
         else if (state.lookingAtMetro && commute.dir === 'evening') prompt.textContent = 'E — спуститься в метро («Тупиковая»)';
         else { prompt.style.display = 'none'; return; }
         prompt.style.display = 'block';
