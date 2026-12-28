@@ -4348,14 +4348,14 @@
       if (k >= 1) endBusCutscene();
     }
     function startTunnel() {
-      AudioSys.trainRumble();
+      const rumble = AudioSys.trainRumble() || 6.2;
       const fade = document.getElementById('fade');
       fade.classList.add('active');
       setLocation('Метро · перегон');
       setTimeout(() => {
         arriveFromCommute();
         setTimeout(() => fade.classList.remove('active'), 150);
-      }, 6100);
+      }, Math.round(rumble * 1000));
     }
     function arriveHome() {
       setScene('apartment');
@@ -4445,7 +4445,6 @@
       ]);
     }
     function serverDenied() {
-      AudioSys.denied();
       showDialogue('Дверь в серверную не поддаётся.\n\nСтекло чистое — видно стойки и зелёный/жёлтый рой светодиодов.\n\nНа ручке — табличка: «НЕ ОТКРЫВАТЬ. ОБРАЩАЙТЕСЬ ПО ЗАЯВКЕ. ЗАЯВКУ НЕ ПРИНИМАЕМ».', [
         { text: 'Отойти', action: hideDialogue }
       ]);
@@ -4758,7 +4757,6 @@
           saveGame();
         }
       } else {
-        AudioSys.denied();
         state.office.mistakes = (state.office.mistakes || 0) + 1;
         renderTicketDetail(opt.hint || 'Не вышло. Попробуй другой вариант.');
       }
@@ -5632,10 +5630,10 @@
     function setFinderStatus(text) { document.getElementById('finder-status').textContent = text; }
     function handleFinderOpen(row) {
       if (row.t === 'dir' && row.to) { renderFinder(row.to); return; }
-      if (row.t === 'locked') { AudioSys.denied(); setFinderStatus('Отказано в доступе — нужны права администратора'); return; }
+      if (row.t === 'locked') { setFinderStatus('Отказано в доступе — нужны права администратора'); return; }
       if (row.t === 'readme') { openReadme(); return; }
       if (row.t === 'html') { setFinderStatus('index.html — откроется сам. Двойной клик не нужен.'); return; }
-      if (row.t === 'suspicious') { AudioSys.denied(); setFinderStatus('Предпросмотр недоступен: файл повреждён… или так кажется'); return; }
+      if (row.t === 'suspicious') { setFinderStatus('Предпросмотр недоступен: файл повреждён… или так кажется'); return; }
       if (row.t === 'app') { setFinderStatus(row.n + (pcMode === 'mac' ? ' — уже закреплено в Dock' : ' — уже закреплено на панели задач')); return; }
       setFinderStatus(`«${row.n}» — предпросмотр недоступен`);
     }
@@ -5962,7 +5960,6 @@
         eatCrunch:   'sounds/eatCrunch.mp3',
         fridgeDoor:  'sounds/fridgeDoor%20.mp3',   // в репозитории файл с пробелом: "fridgeDoor .mp3"
         snore:       'sounds/snore.mp3',
-        switchClick: 'sounds/switchClick.mp3',
         macOpen:     'sounds/macOpen.mp3',
         mailDing:    'sounds/mailDing.mp3',
         engineStart: 'sounds/engineStart.mp3',
@@ -6051,7 +6048,8 @@
           setTimeout(() => { try { o.stop(); l.stop(); } catch (e) {} }, 1400);
         },
         trainRumble() {
-          if (playSample('trainRumble', { gain: 0.9 })) return;
+          const dur = samples.trainRumble ? samples.trainRumble.duration : 6.2;
+          if (playSample('trainRumble', { gain: 1.5 })) return dur;
           play((c, out) => {
             const dur = 6.2;
             const src = c.createBufferSource(); src.buffer = noiseBuffer(c, dur);
@@ -6078,6 +6076,7 @@
               w.connect(wg); wg.connect(out); w.start(t0() + at); w.stop(t0() + at + 0.22);
             });
           });
+          return 6.2;
         },
         unlock, setVolume,
         footstep(alt) {
@@ -6131,7 +6130,8 @@
           });
         },
         snore() {
-          if (playSample('snore', { gain: 0.95 })) return;
+          const dur = samples.snore ? samples.snore.duration : 3.0;
+          if (playSample('snore', { gain: 0.95 })) return dur;
           play((c, out) => {
             for (let i = 0; i < 2; i++) {
               const start = t0() + 0.15 + i * 1.35;
@@ -6149,9 +6149,9 @@
               });
             }
           });
+          return 3.0;
         },
         switchClick() {
-          if (playSample('switchClick', { gain: 0.9 })) return;
           play((c, out) => {
             [[1250, 0], [720, 0.045]].forEach(([f, at]) => {
               const o = c.createOscillator(); o.type = 'square'; o.frequency.value = f;
@@ -6247,18 +6247,6 @@
             g.gain.exponentialRampToValueAtTime(0.05, t0() + 0.004);
             g.gain.exponentialRampToValueAtTime(0.001, t0() + 0.03);
             o.connect(g); g.connect(out); o.start(t0()); o.stop(t0() + 0.035);
-          });
-        },
-        denied() {
-          play((c, out) => {
-            [140, 110].forEach((f, i) => {
-              const o = c.createOscillator(); o.type = 'square'; o.frequency.value = f;
-              const g = c.createGain(); const at = t0() + i * 0.09;
-              g.gain.setValueAtTime(0.0001, at);
-              g.gain.exponentialRampToValueAtTime(0.08, at + 0.008);
-              g.gain.exponentialRampToValueAtTime(0.001, at + 0.08);
-              o.connect(g); g.connect(out); o.start(at); o.stop(at + 0.085);
-            });
           });
         }
       };
@@ -6589,7 +6577,6 @@ Northbridge Systems.
 
     function doEat() {
       if (state.foodLeft <= 0) {
-        AudioSys.denied();
         showDialogue('Холодильник пуст.\nТолько банка маринованных огурцов 2019 года.\nТы закрываешь дверцу.');
         return;
       }
@@ -6606,8 +6593,8 @@ Northbridge Systems.
     }
 
     function doNap() {
-      AudioSys.snore();
-      fadeAction(800, () => {
+      const sno = AudioSys.snore() || 3;
+      fadeAction(Math.round(sno * 1000) + 150, () => {
         advanceTime(1);
         state.energy = Math.min(100, state.energy + 15);
         state.hunger = Math.min(100, state.hunger + 8);
@@ -6630,8 +6617,9 @@ Northbridge Systems.
     }
 
     function doSleep() {
-      AudioSys.snore();
-      fadeAction(1200, () => {
+      const sno = AudioSys.snore() || 3;
+      const fadeMs = Math.round(sno * 1000) + 150;
+      fadeAction(fadeMs, () => {
         // Sleep until ~8:00 next day if evening/night, else +6h
         if (state.hour >= 17 || state.hour < 6) {
           if (state.hour >= 17) state.day += 1;
@@ -6649,7 +6637,7 @@ Northbridge Systems.
       }, 'Ты просыпаешься.\nГолова тяжёлая, но хоть что-то.');
       setTimeout(() => {
         if (state.pendingWeekFinale) { state.pendingWeekFinale = false; showWeekFinale(); }
-      }, 2100);
+      }, fadeMs + 600);
     }
 
     function updateInteractPrompt() {
