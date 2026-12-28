@@ -5956,6 +5956,47 @@
         for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
         return buf;
       }
+      // ---- file-based samples (sounds/), procedural fallback if missing/broken ----
+      const sampleDefs = {
+        footstep:    'sounds/footstep.mp3',
+        eatCrunch:   'sounds/eatCrunch.mp3',
+        fridgeDoor:  'sounds/fridgeDoor%20.mp3',   // в репозитории файл с пробелом: "fridgeDoor .mp3"
+        snore:       'sounds/snore.mp3',
+        switchClick: 'sounds/switchClick.mp3',
+        macOpen:     'sounds/macOpen.mp3',
+        mailDing:    'sounds/mailDing.mp3',
+        engineStart: 'sounds/engineStart.mp3',
+        trainRumble: 'sounds/trainRumble.mp3',
+      };
+      const samples = {};
+      let samplesRequested = false;
+      function preloadSamples() {
+        if (samplesRequested) return; samplesRequested = true;
+        const c = ensure(); if (!c) return;
+        for (const [key, url] of Object.entries(sampleDefs)) {
+          fetch(url)
+            .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.arrayBuffer(); })
+            .then(ab => c.decodeAudioData(ab))
+            .then(buf => { samples[key] = buf; })
+            .catch(e => console.warn('[audio] sample не загружен, останется процедурный:', url, e && e.message ? e.message : e));
+        }
+      }
+      function playSample(key, opts = {}) {
+        const c = ctx; if (!c) return false;
+        const buf = samples[key]; if (!buf) return false;
+        const src = c.createBufferSource(); src.buffer = buf;
+        if (opts.rate) src.playbackRate.value = opts.rate;
+        const g = c.createGain(); g.gain.value = opts.gain ?? 1;
+        src.connect(g);
+        if (opts.pan && c.createStereoPanner) {
+          const p = c.createStereoPanner(); p.pan.value = opts.pan;
+          g.connect(p); p.connect(master);
+        } else {
+          g.connect(master);
+        }
+        src.start(t0());
+        return true;
+      }
       function startRoomTone() {
         // Ultra-quiet room tone: brown-ish noise + 50Hz hum
         const c = ctx;
@@ -5991,10 +6032,11 @@
         engineStart() {
           const c = ensure(); if (!c) return;
           if (engineOsc) return;
+          const sampled = playSample('engineStart', { gain: 0.9 });
           engineOsc = c.createOscillator(); engineOsc.type = 'sawtooth'; engineOsc.frequency.value = 54;
           const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 215;
           engineGain = c.createGain(); engineGain.gain.value = 0.0001;
-          engineGain.gain.setTargetAtTime(0.24, t0(), 0.7);
+          engineGain.gain.setTargetAtTime(sampled ? 0.07 : 0.24, t0(), 0.7);
           engineOsc.connect(lp); lp.connect(engineGain); engineGain.connect(master);
           engineLfo = c.createOscillator(); engineLfo.type = 'sine'; engineLfo.frequency.value = 11;
           const lfoGain = c.createGain(); lfoGain.gain.value = 0.06;
@@ -6009,6 +6051,7 @@
           setTimeout(() => { try { o.stop(); l.stop(); } catch (e) {} }, 1400);
         },
         trainRumble() {
+          if (playSample('trainRumble', { gain: 0.9 })) return;
           play((c, out) => {
             const dur = 6.2;
             const src = c.createBufferSource(); src.buffer = noiseBuffer(c, dur);
@@ -6038,6 +6081,7 @@
         },
         unlock, setVolume,
         footstep(alt) {
+          if (playSample('footstep', { rate: alt ? 1.08 : 0.93, gain: 0.8, pan: alt ? -0.35 : 0.35 })) return;
           play((c, out) => {
             const dur = 0.09;
             const src = c.createBufferSource(); src.buffer = noiseBuffer(c, dur + 0.02);
@@ -6057,6 +6101,7 @@
           });
         },
         eatCrunch() {
+          if (playSample('eatCrunch', { gain: 0.9, rate: 0.97 + Math.random() * 0.06 })) return;
           play((c, out) => {
             for (let i = 0; i < 3; i++) {
               const start = t0() + 0.05 + i * 0.24;
@@ -6073,6 +6118,7 @@
           });
         },
         fridgeDoor() {
+          if (playSample('fridgeDoor', { gain: 0.95 })) return;
           play((c, out) => {
             const o = c.createOscillator(); o.type = 'sawtooth';
             o.frequency.setValueAtTime(95, t0()); o.frequency.exponentialRampToValueAtTime(58, t0() + 0.22);
@@ -6085,6 +6131,7 @@
           });
         },
         snore() {
+          if (playSample('snore', { gain: 0.95 })) return;
           play((c, out) => {
             for (let i = 0; i < 2; i++) {
               const start = t0() + 0.15 + i * 1.35;
@@ -6104,6 +6151,7 @@
           });
         },
         switchClick() {
+          if (playSample('switchClick', { gain: 0.9 })) return;
           play((c, out) => {
             [[1250, 0], [720, 0.045]].forEach(([f, at]) => {
               const o = c.createOscillator(); o.type = 'square'; o.frequency.value = f;
@@ -6115,6 +6163,7 @@
           });
         },
         macOpen() {
+          if (playSample('macOpen', { gain: 0.9 })) return;
           play((c, out) => {
             [523.25, 783.99].forEach((f, i) => {
               const o = c.createOscillator(); o.type = 'sine'; o.frequency.value = f;
@@ -6155,6 +6204,7 @@
           });
         },
         mailDing() {
+          if (playSample('mailDing', { gain: 0.9 })) return;
           play((c, out) => {
             [880, 1174.66].forEach((f, i) => {
               const o = c.createOscillator(); o.type = 'sine'; o.frequency.value = f;
@@ -6212,6 +6262,7 @@
           });
         }
       };
+      preloadSamples();
       return api;
     })();
     ['keydown', 'pointerdown'].forEach(evt => {
