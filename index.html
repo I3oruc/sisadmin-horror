@@ -1935,27 +1935,8 @@
       return makeUrlTex('textures/wallpaper.webp', 4, 2);
     }
     function makeCeilingTex() {
-      return makeCanvasTex(512, (ctx, s) => {
-        // slightly dirty off-white ceiling
-        ctx.fillStyle = '#e4dfd4';
-        ctx.fillRect(0, 0, s, s);
-        for (let i = 0; i < 10000; i++) {
-          const x = Math.random() * s, y = Math.random() * s;
-          const v = 200 + Math.random() * 40;
-          ctx.fillStyle = `rgba(${v},${v - 4},${v - 12},${0.06 + Math.random() * 0.1})`;
-          ctx.fillRect(x, y, 1, 1);
-        }
-        // faint water stain
-        for (let i = 0; i < 5; i++) {
-          const x = Math.random() * s, y = Math.random() * s;
-          const r = 20 + Math.random() * 40;
-          const g = ctx.createRadialGradient(x, y, 0, x, y, r);
-          g.addColorStop(0, 'rgba(160,150,130,0.12)');
-          g.addColorStop(1, 'rgba(160,150,130,0)');
-          ctx.fillStyle = g;
-          ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
-        }
-      }, 3);
+      // старая «жесть»: кроп 2×2 плитки по центрам швов, бесшовный тайлинг
+      return makeUrlTex('textures/ceiling.webp', 6, 5);
     }
     function makeCardboardTex() {
       return makeCanvasTex(256, (ctx, s) => {
