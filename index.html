@@ -1703,7 +1703,7 @@
       lookingAtBus: false,
       lookingAtGate: false,
       lookingAtHomeDoor: false,
-      lookingAtTunnel: false,
+      lookingAtTrain: false,
       rideT: 0,
       rideDone: false,
       switchPos: new THREE.Vector3(-3.3, 1.4, 0.35),
@@ -1781,6 +1781,7 @@
       if (state.sceneId === 'street-office' && streetScene) return streetScene;
       if (state.sceneId === 'metro' && metroScene) return metroScene;
       if (state.sceneId === 'marshrutka' && busScene) return busScene;
+      if (state.sceneId === 'trainRide' && trainRideScene) return trainRideScene;
       return scene;
     }
 
@@ -3014,12 +3015,13 @@
 
 
     // ===================== COMMUTE SCENES =====================
-    let streetScene = null, metroScene = null, busScene = null;
+    let streetScene = null, metroScene = null, busScene = null, trainRideScene = null;
     let homeStreetScene = null, bus1 = null, bus1X = -46, bus1OffsetX = 0, bus1BaseY = 0;
     let snowPoints = null;
     let homeStreetSnow = null, streetSnow = null;
     // Маршрутка №61: ПАЗ ездит по одному и тому же куску улицы
     const BUS_HOME_Z = 1.2, BUS_OFFICE_Z = -16.2;
+    const TRAIN_X = 2.45, TRAIN_Z_START = -76, TRAIN_STOP_Z = -8;   // поезд в метро: x в рельсах, старт из тоннеля → стоянка у платформы
     let busObj = null, busBaseY = 0, busOffsetZ = 0, busZ = BUS_HOME_Z, busPendingZ = null;
     function placeBus(z) {
       busZ = z; busPendingZ = z;
@@ -3822,66 +3824,149 @@
     function createMetro() {
       metroScene = new THREE.Scene();
       metroScene.background = new THREE.Color(0x05070c);
-      metroScene.fog = new THREE.FogExp2(0x05070c, 0.045);
+      metroScene.fog = new THREE.FogExp2(0x05070c, 0.04);
 
-      metroScene.add(new THREE.HemisphereLight(0x9fb2cc, 0x181b22, 1.35));
-      metroScene.add(new THREE.AmbientLight(0x8a94ac, 0.45));
-      const lamp = new THREE.PointLight(0xd8e2f5, 15, 18);
-      lamp.position.set(0, 2.6, 0); metroScene.add(lamp);
-      const lamp2 = new THREE.PointLight(0xd8e2f5, 11, 16);
-      lamp2.position.set(0, 2.6, -8); metroScene.add(lamp2);
-
-      const wallTex = makeTileTex();
-      wallTex.repeat.set(10, 2);
-      const wallMat = new THREE.MeshStandardMaterial({ map: wallTex, color: 0x8fa0a8, roughness: 0.85 });
-      const mkWall = (w, h, x, y, z, ry = 0) => {
-        const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), wallMat);
-        m.position.set(x, y, z); m.rotation.y = ry; metroScene.add(m);
-      };
-      mkWall(24, 3.2, 0, 1.6, -12, 0);
-      mkWall(24, 3.2, 0, 1.6, 12, Math.PI);
-      mkWall(24, 3.2, -2.6, 1.6, 0, Math.PI / 2);
-      mkWall(24, 3.2, 2.6, 1.6, 0, -Math.PI / 2);
-      // Пол и потолок
-      const floor = new THREE.Mesh(new THREE.PlaneGeometry(5.2, 24), new THREE.MeshStandardMaterial({ map: makeSpeckleTex('#1f232b', [['rgba(255,255,255,0.06)', 200, 2]], 256, [1, 6]), roughness: 0.6, metalness: 0.15 }));
-      floor.rotation.x = -Math.PI / 2; metroScene.add(floor);
-      const ceil = new THREE.Mesh(new THREE.PlaneGeometry(5.2, 24), new THREE.MeshBasicMaterial({ color: 0x101319 }));
-      ceil.rotation.x = Math.PI / 2; ceil.position.y = 3.2; metroScene.add(ceil);
-      // Колонны
-      const pillarMat = new THREE.MeshStandardMaterial({ color: 0x3a4048, roughness: 0.5, metalness: 0.35 });
-      for (const z of [-7.5, -2.5, 2.5, 7.5]) {
-        [-2.0, 2.0].forEach(x => {
-          const p = new THREE.Mesh(new THREE.BoxGeometry(0.42, 3.2, 0.42), pillarMat);
-          p.position.set(x, 1.6, z); metroScene.add(p);
-        });
+      metroScene.add(new THREE.HemisphereLight(0x9fb2cc, 0x14161d, 1.5));
+      metroScene.add(new THREE.AmbientLight(0x8a94ac, 0.5));
+      for (const z of [0, -10, 10]) {
+        const lamp = new THREE.PointLight(0xd8e2f5, 17, 19);
+        lamp.position.set(-2.15, 2.72, z); metroScene.add(lamp);
       }
-      // Скамейка
-      const bench = new THREE.Mesh(new THREE.BoxGeometry(2.0, 0.12, 0.45), new THREE.MeshStandardMaterial({ color: 0x51352a, roughness: 0.7 }));
-      bench.position.set(-1.9, 0.52, 0); metroScene.add(bench);
-      const benchLegs = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.45, 0.36), new THREE.MeshStandardMaterial({ color: 0x2a2d34, roughness: 0.6 }));
-      benchLegs.position.set(-1.9, 0.24, 0); metroScene.add(benchLegs);
-      // Плакаты
+
+      const HALF_W = 4.6, EDGE_X = 0.3, H = 3.2, LEN = 32;
+      const tileTex = makeTileTex(); tileTex.repeat.set(20, 2);
+      const wallMat = new THREE.MeshStandardMaterial({ map: tileTex, color: 0x9aa8b2, roughness: 0.85 });
+      const darkTileMat = new THREE.MeshStandardMaterial({ map: tileTex, color: 0x596270, roughness: 0.9 });
+      const mkPlane = (w, h, x, y, z, ry, mat) => {
+        const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat || wallMat);
+        m.position.set(x, y, z); m.rotation.y = ry; metroScene.add(m); return m;
+      };
+      const mkBox = (w, h, d, x, y, z, mat) => {
+        const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat || wallMat);
+        m.position.set(x, y, z); metroScene.add(m); return m;
+      };
+
+      // ===== Полы: платформа (y=0) и пути в выемке (y=-1.32) =====
+      const platFloor = new THREE.Mesh(
+        new THREE.PlaneGeometry(HALF_W + EDGE_X, LEN * 2),
+        new THREE.MeshStandardMaterial({ map: makeSpeckleTex('#23262c', [['rgba(255,255,255,0.06)', 200, 2]], 256, [2, 8]), roughness: 0.55, metalness: 0.12 })
+      );
+      platFloor.rotation.x = -Math.PI / 2; platFloor.position.set(-(HALF_W - (HALF_W + EDGE_X) / 2), 0, 0);
+      metroScene.add(platFloor);
+      const ballast = new THREE.Mesh(
+        new THREE.PlaneGeometry(HALF_W - EDGE_X + 0.05, LEN * 2 + 26),
+        new THREE.MeshStandardMaterial({ map: makeSpeckleTex('#101216', [['rgba(255,255,255,0.04)', 120, 1]], 256, [2, 12]), roughness: 0.95 })
+      );
+      ballast.rotation.x = -Math.PI / 2; ballast.position.set(TRAIN_X, -1.32, 0);
+      metroScene.add(ballast);
+      // стенка выемки (лицом к платформе)
+      mkBox(0.14, 1.32, LEN * 2, EDGE_X + 0.07, -0.66, 0, new THREE.MeshStandardMaterial({ map: tileTex, color: 0x3f464f, roughness: 0.9 }));
+      // жёлтая линия безопасности вдоль края платформы (пунктир)
+      const dashC = document.createElement('canvas'); dashC.width = 16; dashC.height = 64;
+      const dg = dashC.getContext('2d'); dg.fillStyle = '#c8a53a'; dg.fillRect(0, 0, 16, 38);
+      const dashTex = new THREE.CanvasTexture(dashC); dashTex.wrapS = dashTex.wrapT = THREE.RepeatWrapping; dashTex.repeat.set(1, 48);
+      const safetyLine = new THREE.Mesh(new THREE.PlaneGeometry(0.22, LEN * 2), new THREE.MeshStandardMaterial({ map: dashTex, emissive: 0x8a6f1a, emissiveIntensity: 0.35, roughness: 0.6 }));
+      safetyLine.rotation.x = -Math.PI / 2; safetyLine.position.set(0.12, 0.012, 0);
+      metroScene.add(safetyLine);
+
+      // ===== Стены =====
+      mkPlane(LEN * 2, H, -HALF_W, H / 2, 0, Math.PI / 2);                       // западная (платформенная)
+      mkPlane(LEN * 2, H, HALF_W, H / 2, 0, -Math.PI / 2, darkTileMat);           // восточная (за путями)
+      const ceil = new THREE.Mesh(new THREE.PlaneGeometry(HALF_W * 2, LEN * 2), new THREE.MeshBasicMaterial({ color: 0x101319 }));
+      ceil.rotation.x = Math.PI / 2; ceil.position.y = H; metroScene.add(ceil);
+
+      // ===== Торцы с порталами тоннелей =====
+      for (const zEnd of [-LEN, LEN]) {
+        const s = Math.sign(zEnd);
+        // платформенная часть торца
+        mkBox(HALF_W + EDGE_X, H, 0.35, -(HALF_W - (HALF_W + EDGE_X) / 2), H / 2, zEnd);
+        // перемычка над порталом (y 2.1..3.2)
+        mkBox(HALF_W - EDGE_X, H - 2.1, 0.35, (EDGE_X + HALF_W) / 2, 2.1 + (H - 2.1) / 2, zEnd, darkTileMat);
+        // закрытый чёрный короб тоннеля (глушит прибытие поезда)
+        const tube = new THREE.Mesh(
+          new THREE.BoxGeometry(HALF_W - EDGE_X + 0.05, 4.6, 60),
+          new THREE.MeshBasicMaterial({ color: 0x04060a })
+        );
+        tube.position.set((EDGE_X + HALF_W) / 2, 0.55, zEnd + s * 30.2);
+        metroScene.add(tube);
+      }
+
+      // ===== Колонны вдоль края платформы =====
+      const pillarMat = new THREE.MeshStandardMaterial({ map: tileTex, color: 0x76828e, roughness: 0.55, metalness: 0.25 });
+      const pillarColliderZ = [];
+      for (const z of [-26, -19, -12, -5, 2, 9, 16, 23]) {
+        mkBox(0.42, H, 0.42, -0.55, H / 2, z, pillarMat);
+        pillarColliderZ.push(z);
+      }
+
+      // ===== Скамейки =====
+      const benchMat = new THREE.MeshStandardMaterial({ color: 0x51352a, roughness: 0.7 });
+      const benchLegMat = new THREE.MeshStandardMaterial({ color: 0x2a2d34, roughness: 0.6 });
+      const benchZ = [];
+      for (const z of [-6, 5.5, 17]) {
+        const bench = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.12, 2.0), benchMat);
+        bench.position.set(-3.9, 0.52, z); metroScene.add(bench);
+        const legs = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.45, 1.8), benchLegMat);
+        legs.position.set(-3.9, 0.24, z); metroScene.add(legs);
+        benchZ.push(z);
+      }
+
+      // ===== Плакаты =====
       const adTex = makeAdTex();
-      [[-2.56, 1.5, -5, Math.PI / 2], [2.56, 1.5, 4.8, -Math.PI / 2], [-2.56, 1.5, 8.6, Math.PI / 2]].forEach(([x, y, z, ry]) => {
-        const ad = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 0.85), new THREE.MeshStandardMaterial({ map: adTex, emissive: 0xffffff, emissiveMap: adTex, emissiveIntensity: 0.4 }));
+      [[-4.55, 1.55, -16, Math.PI / 2], [-4.55, 1.55, -4.5, Math.PI / 2], [-4.55, 1.55, 8, Math.PI / 2], [-4.55, 1.55, 20, Math.PI / 2]].forEach(([x, y, z, ry]) => {
+        const ad = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 0.92), new THREE.MeshStandardMaterial({ map: adTex, emissive: 0xffffff, emissiveMap: adTex, emissiveIntensity: 0.38 }));
         ad.position.set(x, y, z); ad.rotation.y = ry; metroScene.add(ad);
       });
-      // Табличка станции
+
+      // ===== Таблички станции =====
       const stTex = makeSignTex(['СТАНЦИЯ', 'ТУПИКОВАЯ'], '#7fd0a0', 512, 256);
-      const stSign = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 0.85), new THREE.MeshStandardMaterial({ map: stTex, emissive: 0xffffff, emissiveMap: stTex, emissiveIntensity: 0.75 }));
-      stSign.position.set(0, 2.35, -11.9); metroScene.add(stSign);
-      // Лампы-трубки
-      const tubeMat = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xeef1ff, emissiveIntensity: 1.35 });
-      for (const z of [-8, -3, 2, 7]) {
-        const tube = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 0.24), tubeMat);
-        tube.rotation.x = Math.PI / 2; tube.position.set(0, 3.14, z); metroScene.add(tube);
+      const stSign = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 0.95), new THREE.MeshStandardMaterial({ map: stTex, emissive: 0xffffff, emissiveMap: stTex, emissiveIntensity: 0.75 }));
+      stSign.position.set(-2.15, 2.32, -LEN + 0.22); metroScene.add(stSign);
+      const exTex = makeSignTex(['ВЫХОД В ГОРОД'], '#d8c47a', 512, 128);
+      const exSign = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 0.48), new THREE.MeshStandardMaterial({ map: exTex, emissive: 0xffffff, emissiveMap: exTex, emissiveIntensity: 0.7 }));
+      exSign.position.set(-2.15, 2.35, LEN - 0.22); exSign.rotation.y = Math.PI; metroScene.add(exSign);
+
+      // ===== Лампы-трубки (свечение на потолке) =====
+      const tubeMat = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xeef1ff, emissiveIntensity: 1.5 });
+      for (const z of [-28, -22, -16, -10, -4, 2, 8, 14, 20, 26]) {
+        const tube = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 0.26), tubeMat);
+        tube.rotation.x = Math.PI / 2; tube.position.set(-2.15, H - 0.06, z); metroScene.add(tube);
       }
+
+      // ===== Поезд (models/tangara_sydney_trains_t_set.glb, с рельсами) =====
+      state.metroTrainArrived = false;
+      state.metroRumbled = false;
+      gltfLoader.load('models/tangara_sydney_trains_t_set.glb', (gltf) => {
+        const root = gltf.scene;
+        root.updateMatrixWorld(true);
+        // Рельсы — статичная часть путы, отцепляем от поезда и ставим навсегда
+        let rails = null;
+        root.traverse(o => {
+          if (o.isMesh && ((o.material && o.material.name === 'tracks') || o.name === 'Object_19')) rails = rails || o;
+        });
+        if (rails) {
+          rails.removeFromParent();
+          rails.position.set(TRAIN_X, 0, TRAIN_STOP_Z);
+          rails.traverse(m => { if (m.isMesh) { m.castShadow = false; m.receiveShadow = false; } });
+          metroScene.add(rails);
+        }
+        const CAR_START = TRAIN_Z_START;
+        root.position.set(TRAIN_X, 0, CAR_START);
+        root.traverse(m => {
+          if (!m.isMesh) return;
+          m.castShadow = false; m.receiveShadow = false;
+          const matName = (m.material && m.material.name) || '';
+          if (matName === 'TrainHead') { m.material = m.material.clone(); m.material.emissive = new THREE.Color(0xffe9b0); m.material.emissiveIntensity = 0.55; }
+          else if (matName === 'Windows') { m.material = m.material.clone(); m.material.emissive = new THREE.Color(0xffe2b8); m.material.emissiveIntensity = 0.3; }
+        });
+        metroScene.add(root);
+        state.metroTrain = root;
+        console.log('Metro train loaded');
+      }, undefined, (e) => console.warn('GLB FAIL', 'models/tangara_sydney_trains_t_set.glb', e));
+
       state.metroColliders = [
-        { x: -2.0, z: -7.5, r: 0.38 }, { x: 2.0, z: -7.5, r: 0.38 },
-        { x: -2.0, z: -2.5, r: 0.38 }, { x: 2.0, z: -2.5, r: 0.38 },
-        { x: -2.0, z: 2.5, r: 0.38 }, { x: 2.0, z: 2.5, r: 0.38 },
-        { x: -2.0, z: 7.5, r: 0.38 }, { x: 2.0, z: 7.5, r: 0.38 },
-        { x: -1.9, z: 0, r: 0.95 }
+        ...pillarColliderZ.map(z => ({ x: -0.55, z, r: 0.38 })),
+        ...benchZ.map(z => ({ x: -3.9, z, r: 0.9 }))
       ];
       console.log('Metro built');
     }
@@ -3936,6 +4021,75 @@
       console.log('Bus interior built');
     }
 
+    function createTrainRide() {
+      trainRideScene = new THREE.Scene();
+      trainRideScene.background = new THREE.Color(0x05070c);
+      trainRideScene.fog = new THREE.FogExp2(0x05070c, 0.03);
+
+      trainRideScene.add(new THREE.HemisphereLight(0xcfd6ea, 0x14161e, 2.0));
+      trainRideScene.add(new THREE.AmbientLight(0xb9c0d4, 0.5));
+      const light1 = new THREE.PointLight(0xffe8c4, 20, 9); light1.position.set(0, 2.1, 0); trainRideScene.add(light1);
+      const light2 = new THREE.PointLight(0xffe8c4, 13, 9); light2.position.set(0, 2.1, -6); trainRideScene.add(light2);
+      const light3 = new THREE.PointLight(0xffe8c4, 13, 9); light3.position.set(0, 2.1, 6); trainRideScene.add(light3);
+
+      const streak = makeStreakTex();
+      streak.repeat.set(2, 1);
+      const winMat = new THREE.MeshStandardMaterial({ map: streak, emissive: 0xffffff, emissiveMap: streak, emissiveIntensity: 1.15, side: THREE.DoubleSide });
+      const floorTex = makeSpeckleTex('#23262c', [['rgba(255,255,255,0.05)', 150, 2]], 256, [1, 7]);
+      const floor = new THREE.Mesh(new THREE.PlaneGeometry(2.5, 17), new THREE.MeshStandardMaterial({ map: floorTex, roughness: 0.7 }));
+      floor.rotation.x = -Math.PI / 2; trainRideScene.add(floor);
+      const ceil = new THREE.Mesh(new THREE.PlaneGeometry(2.5, 17), new THREE.MeshStandardMaterial({ color: 0xa8a294, roughness: 0.85 }));
+      ceil.rotation.x = Math.PI / 2; ceil.position.y = 2.3; trainRideScene.add(ceil);
+
+      const sideMat = new THREE.MeshStandardMaterial({ color: 0x5c4a2e, roughness: 0.72, metalness: 0.08 });
+      const lowMat = new THREE.MeshStandardMaterial({ color: 0x33302a, roughness: 0.65, metalness: 0.15 });
+      for (const sx of [1.25, -1.25]) {
+        const ry = sx > 0 ? -Math.PI / 2 : Math.PI / 2;
+        const low = new THREE.Mesh(new THREE.PlaneGeometry(17, 1.05), lowMat);
+        low.position.set(sx, 0.52, 0); low.rotation.y = ry; trainRideScene.add(low);
+        const top = new THREE.Mesh(new THREE.PlaneGeometry(17, 0.32), sideMat);
+        top.position.set(sx, 2.14, 0); top.rotation.y = ry; trainRideScene.add(top);
+        // окно — стрик-огни мимо
+        const win = new THREE.Mesh(new THREE.PlaneGeometry(12.8, 1.02), winMat);
+        win.position.set(sx, 1.55, 0); win.rotation.y = ry; trainRideScene.add(win);
+        // окантовка окна — стойки
+        for (const wz of [-6.4, -3.2, 0, 3.2, 6.4]) {
+          const pillar = new THREE.Mesh(new THREE.BoxGeometry(0.06, 1.05, 0.14), sideMat);
+          pillar.position.set(sx, 1.55, wz); trainRideScene.add(pillar);
+        }
+      }
+      // Торцы: двери тамбура
+      const endMat = new THREE.MeshStandardMaterial({ color: 0x4a3d26, roughness: 0.75 });
+      for (const ez of [8.5, -8.5]) {
+        const ry = ez > 0 ? Math.PI : 0;
+        const end = new THREE.Mesh(new THREE.PlaneGeometry(2.5, 2.3), endMat);
+        end.position.set(0, 1.15, ez); end.rotation.y = ry; trainRideScene.add(end);
+        const door = new THREE.Mesh(new THREE.PlaneGeometry(1.05, 1.9), new THREE.MeshStandardMaterial({ color: 0x6b5836, roughness: 0.6, metalness: 0.2 }));
+        door.position.set(0, 0.98, ez - Math.sign(ez) * 0.03); door.rotation.y = ry; trainRideScene.add(door);
+      }
+      // Сиденья вдоль бортов (советский винил, тёмно-зелёные)
+      const seatMat = new THREE.MeshStandardMaterial({ color: 0x3d4a3a, roughness: 0.85 });
+      const seatBaseMat = new THREE.MeshStandardMaterial({ color: 0x2a2d26, roughness: 0.7 });
+      for (const sx of [0.88, -0.88]) {
+        for (const z of [-6.0, -3.6, -1.2, 1.2, 3.6, 6.0]) {
+          const seat = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.13, 1.5), seatMat);
+          seat.position.set(sx, 0.5, z); trainRideScene.add(seat);
+          const back = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.72, 1.5), seatMat);
+          back.position.set(sx + Math.sign(sx) * 0.32, 0.9, z); trainRideScene.add(back);
+          const legs = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.44, 1.35), seatBaseMat);
+          legs.position.set(sx, 0.22, z); trainRideScene.add(legs);
+        }
+      }
+      // Стойки поручней
+      const poleMat = new THREE.MeshStandardMaterial({ color: 0xc9cdd6, roughness: 0.25, metalness: 0.85 });
+      for (const z of [-4.8, 0, 4.8]) {
+        const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 2.26, 12), poleMat);
+        pole.position.set(0, 1.13, z); trainRideScene.add(pole);
+      }
+      trainRideScene.userData.streak = streak;
+      console.log('Train ride interior built');
+    }
+
     // ===================== CHOICE OVERLAY =====================
     function showChoice(text, options) {
       if (document.pointerLockElement) controls.unlock();
@@ -3983,15 +4137,16 @@
         : []).map(c => ({ ...c }));
       state.lookingAtPC = state.lookingAtSwitch = state.lookingAtBed = state.lookingAtFridge = state.lookingAtDoor = false;
       state.lookingAtDesk = state.lookingAtOleg = state.lookingAtMasha = state.lookingAtDenis = state.lookingAtMeeting = state.lookingAtServer = state.lookingAtExit = false;
-      state.lookingAtBus = state.lookingAtGate = state.lookingAtHomeDoor = state.lookingAtTunnel = false;
+      state.lookingAtBus = state.lookingAtGate = state.lookingAtHomeDoor = state.lookingAtTrain = false;
       state.lookingAtBusStop = state.lookingAtMetro = state.lookingAtPathEnd = false;
       const hint = document.getElementById('bottom-hint');
       const HINTS = {
         office: 'WASD — по офису · E — взаимодействие · тикеты — на своём рабочем месте',
         street: 'WASD — по улице · E — действие · маршрутка — остановка · метро — вход слева · пешком — тропинка вправо',
         'street-office': 'WASD — идти · E — действие',
-        metro: 'WASD — идти по переходу · E — у цели пути',
-        marshrutka: 'E — выйти на своей остановке (раньше времени)'
+        metro: 'WASD — по станции · E — когда поезд остановится',
+        marshrutka: 'E — выйти на своей остановке (раньше времени)',
+        trainRide: 'E — выйти на остановке (раньше времени)'
       };
       if (hint) hint.textContent = HINTS[name] || 'WASD — ходить · Мышь — смотреть · E — открыть MacBook · Esc — закрыть';
       updateInteractPrompt();
@@ -4117,8 +4272,8 @@
         evening: { pos: [4.5, -11.8], yaw: 0, label: 'Остановка · Northbridge' }
       },
       metro: {
-        morning: { pos: [0, 10.4], yaw: 0, label: 'Метро · переход «Тупиковая»' },
-        evening: { pos: [0, -10.4], yaw: Math.PI, label: 'Метро · переход «Тупиковая»' }
+        morning: { pos: [-2.1, 10.6], yaw: 0.04, label: 'Метро · станция «Тупиковая»' },
+        evening: { pos: [-2.1, -10.6], yaw: Math.PI - 0.04, label: 'Метро · станция «Тупиковая»' }
       }
     };
 
@@ -4167,7 +4322,13 @@
         if (!streetScene) createStreet();
         placeBus(mode === 'marshrutka' && dir === 'evening' ? BUS_OFFICE_Z : BUS_HOME_Z);
       }
-      else if (mode === 'metro') { if (!metroScene) createMetro(); }
+      else if (mode === 'metro') {
+        if (!metroScene) createMetro();
+        state.metroTrainArrived = false;
+        state.metroRumbled = false;
+        state.metroTrainSpawn = performance.now() + 900;
+        if (state.metroTrain) state.metroTrain.position.z = TRAIN_Z_START;
+      }
       const sceneId = mode === 'metro' ? 'metro' : 'street-office';
       setScene(sceneId);
       const cfg = COMMUTE_SPAWNS[mode][dir];
@@ -4189,6 +4350,59 @@
         arriveHome();
       }
     }
+
+    function updateMetro() {
+      if (!state.metroTrain || state.metroTrainArrived) return;
+      const spawn = state.metroTrainSpawn || 0;
+      const t = (performance.now() - spawn) / 1000;
+      if (t < 0) return;
+      if (!state.metroRumbled) { state.metroRumbled = true; AudioSys.trainRumble(); }
+      const DUR = 9.5;
+      if (t < DUR) {
+        const k = Math.min(t / DUR, 1);
+        const e = 1 - Math.pow(1 - k, 3);                            // easeOutCubic: врыв с торможением
+        state.metroTrain.position.z = TRAIN_Z_START + (TRAIN_STOP_Z - TRAIN_Z_START) * e;
+      } else {
+        state.metroTrain.position.z = TRAIN_STOP_Z;
+        state.metroTrainArrived = true;
+        const hint = document.getElementById('bottom-hint');
+        if (hint) hint.textContent = 'E — сесть в поезд';
+        updateInteractPrompt();
+      }
+    }
+    function boardTrain() {
+      if (commute.mode !== 'metro' || !state.metroTrainArrived) return;
+      AudioSys.tick();
+      fadeTo(350, () => {
+        if (!trainRideScene) createTrainRide();
+        setScene('trainRide');
+        state.rideT = 0;
+        state.rideStart = performance.now();
+        teleport(0, 0, 0, 1.6);
+        setLocation('Поезд · в пути');
+        AudioSys.trainRumble();
+        tryRelock();
+        updateInteractPrompt();
+      });
+    }
+    function finishTrainRide() {
+      if (state.sceneId !== 'trainRide') return;
+      state.rideDone = true;
+      fadeTo(550, () => {
+        if (commute.dir === 'evening') {
+          if (!streetScene) createStreet();
+          setScene('street-office');
+          teleport(2.4, 12.4, 0);
+          setLocation('Остановка · №61 · дом');
+        } else {
+          setScene('street-office');
+          teleport(4.3, -15.0, Math.PI / 2);
+          setLocation('Остановка · Northbridge');
+        }
+        tryRelock();
+        updateInteractPrompt();
+      });
+    }
     function computeCommuteLook(pos) {
       const d = (ax, az) => Math.hypot(pos.x - ax, pos.z - az);
       if (state.sceneId === 'street') {
@@ -4198,17 +4412,17 @@
         state.lookingAtPathEnd = ok(30.5, 6.2, 2.4);
         state.lookingAtHomeDoor = ok(15.5, -9.6, 2.4, 0.15);
         state.lookingAtBusStop = state.lookingAtBus;
-        state.lookingAtGate = state.lookingAtTunnel = false;
+        state.lookingAtGate = state.lookingAtTrain = false;
         return;
       }
       if (state.sceneId === 'street-office') {
         const busDz = Math.max(0, Math.abs(pos.z - busZ) - 4.75);
         const busD = Math.hypot(pos.x - 2.6, busDz);
         state.lookingAtBus = commute.mode === 'marshrutka' && !state.rideDone && busD < 2.3 && facingXZ(pos, 2.6, busZ, 0.1);
-        state.lookingAtGate = commute.dir === 'morning' && (commute.mode === 'walk' || commute.mode === 'marshrutka') && d(3.8, -25.8) < 2.6 && facingXZ(pos, 3.8, -25.8, 0.25);
-        state.lookingAtHomeDoor = commute.dir === 'evening' && (commute.mode === 'walk' || commute.mode === 'marshrutka') && d(2.2, 32.6) < 2.4 && facingXZ(pos, 2.2, 32.6, 0.1);
+        state.lookingAtGate = commute.dir === 'morning' && (commute.mode === 'walk' || commute.mode === 'marshrutka' || commute.mode === 'metro') && d(3.8, -25.8) < 2.6 && facingXZ(pos, 3.8, -25.8, 0.25);
+        state.lookingAtHomeDoor = commute.dir === 'evening' && (commute.mode === 'walk' || commute.mode === 'marshrutka' || commute.mode === 'metro') && d(2.2, 32.6) < 2.4 && facingXZ(pos, 2.2, 32.6, 0.1);
       } else if (state.sceneId === 'metro') {
-        state.lookingAtTunnel = commute.dir === 'morning' ? pos.z < -10.9 : pos.z > 10.9;
+        state.lookingAtTrain = commute.mode === 'metro' && !!state.metroTrainArrived && pos.x > -0.6 && facingDotXZ(pos, TRAIN_X, pos.z) > 0.15;
       }
     }
     function commuteInteract() {
@@ -4264,7 +4478,9 @@
         if (state.lookingAtBus) { startRide(); return; }
         if (state.lookingAtGate || state.lookingAtHomeDoor) { AudioSys.tick(); arriveFromCommute(); return; }
       } else if (state.sceneId === 'metro') {
-        if (state.lookingAtTunnel) { startTunnel(); return; }
+        if (state.lookingAtTrain) { boardTrain(); return; }
+      } else if (state.sceneId === 'trainRide') {
+        finishTrainRide(); return;
       } else if (state.sceneId === 'marshrutka') {
         finishRide(); return;
       }
@@ -4346,16 +4562,6 @@
       else if (cs.kind === 'departHomeX') { placeBusX(lerp(2.0, 46, easeInCubic(k))); camera.position.set(-3.2, 1.7, 9.1); camera.lookAt(bus1X, 1.1, 2.0); }
       updateSnow(delta, state.sceneId === 'street' ? homeStreetSnow : streetSnow);
       if (k >= 1) endBusCutscene();
-    }
-    function startTunnel() {
-      const rumble = AudioSys.trainRumble() || 6.2;
-      const fade = document.getElementById('fade');
-      fade.classList.add('active');
-      setLocation('Метро · перегон');
-      setTimeout(() => {
-        arriveFromCommute();
-        setTimeout(() => fade.classList.remove('active'), 150);
-      }, Math.round(rumble * 1000));
     }
     function arriveHome() {
       setScene('apartment');
@@ -6661,8 +6867,13 @@ Northbridge Systems.
         return;
       }
       if (state.sceneId === 'metro') {
-        if (state.lookingAtTunnel) prompt.textContent = 'E — сесть в поезд';
+        if (state.lookingAtTrain) prompt.textContent = 'E — сесть в поезд';
         else { prompt.style.display = 'none'; return; }
+        prompt.style.display = 'block';
+        return;
+      }
+      if (state.sceneId === 'trainRide') {
+        prompt.textContent = 'E — выйти на остановке (раньше времени)';
         prompt.style.display = 'block';
         return;
       }
@@ -6762,7 +6973,7 @@ Northbridge Systems.
         case 'KeyE':
           if (state.atComputer) break;
           if (state.sceneId === 'office') { officeInteract(); break; }
-          if (state.sceneId === 'street-office' || state.sceneId === 'street' || state.sceneId === 'metro' || state.sceneId === 'marshrutka') { commuteInteract(); break; }
+          if (state.sceneId === 'street-office' || state.sceneId === 'street' || state.sceneId === 'metro' || state.sceneId === 'marshrutka' || state.sceneId === 'trainRide') { commuteInteract(); break; }
           if (state.sceneId !== 'office') computeApartmentLook(controls.object.position);
           if (state.lookingAtDoor) { leaveApartment(); break; }
           if (state.lookingAtSwitch) toggleLights();
@@ -6866,13 +7077,19 @@ Northbridge Systems.
         state.rideT = state.rideStart ? (performance.now() - state.rideStart) / 1000 : (state.rideT || 0) + delta;
         if (busScene && busScene.userData.streak) busScene.userData.streak.offset.x -= delta * 0.55;
         if (state.rideT > 11.5) finishRide();
+      } else if (state.sceneId === 'trainRide') {
+        state.rideT = state.rideStart ? (performance.now() - state.rideStart) / 1000 : (state.rideT || 0) + delta;
+        if (trainRideScene && trainRideScene.userData.streak) trainRideScene.userData.streak.offset.x -= delta * 0.6;
+        if (state.rideT > 11.5) finishTrainRide();
+      } else if (state.sceneId === 'metro') {
+        updateMetro();
       } else if (state.sceneId === 'street-office') {
         updateSnow(delta, streetSnow);
       } else if (state.sceneId === 'street') {
         updateSnow(delta, homeStreetSnow);
       }
 
-      if (controls.isLocked && !state.atComputer && state.sceneId !== 'marshrutka' && !state.cutscene) {
+      if (controls.isLocked && !state.atComputer && state.sceneId !== 'marshrutka' && state.sceneId !== 'trainRide' && !state.cutscene) {
         velocity.x -= velocity.x * 8.0 * delta;
         velocity.z -= velocity.z * 8.0 * delta;
 
@@ -6911,8 +7128,10 @@ Northbridge Systems.
           : state.sceneId === 'street-office'
           ? { xMin: -6.6, xMax: 6.6, zMin: -27.2, zMax: 31.6 }
           : state.sceneId === 'metro'
-          ? { xMin: -2.25, xMax: 2.25, zMin: -11.3, zMax: 11.3 }
+          ? { xMin: -4.3, xMax: 0.24, zMin: -31.2, zMax: 31.2 }
           : state.sceneId === 'marshrutka'
+          ? { xMin: 0.39, xMax: 0.41, zMin: 0.35, zMax: 0.36 }
+          : state.sceneId === 'trainRide'
           ? { xMin: 0.39, xMax: 0.41, zMin: 0.35, zMax: 0.36 }
           : { xMin: -3.05, xMax: 3.05, zMin: -2.7, zMax: 2.7 };
         pos.x = Math.max(B.xMin, Math.min(B.xMax, pos.x));
