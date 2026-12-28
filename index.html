@@ -2090,37 +2090,35 @@
       ceil.position.y = H;
       scene.add(ceil);
 
-      // ============ WINDOWS (procedural frames + glass) ============
-      function addWindow(cx, cy, cz, w, h, rotY) {
+      // ============ ОКНА (единая модель window.glb) ============
+      function addWindowModel(cx, cy, cz, w, h, rotY) {
         const g = new THREE.Group();
-        const ft = 0.07, depth = 0.13;
-        const addFrame = (bw, bh, x, y) => {
-          const m = new THREE.Mesh(new THREE.BoxGeometry(bw, bh, depth), darkWood);
-          m.position.set(x, y, 0); g.add(m);
-        };
-        addFrame(w + 0.16, ft + 0.05, 0, h / 2 + 0.01);
-        addFrame(w + 0.16, ft + 0.05, 0, -h / 2 - 0.01);
-        addFrame(ft, h, -w / 2 - 0.01, 0);
-        addFrame(ft, h, w / 2 + 0.01, 0);
-        const mullV = new THREE.Mesh(new THREE.BoxGeometry(0.05, h, depth * 0.62), darkWood);
-        g.add(mullV);
-        const mullH = new THREE.Mesh(new THREE.BoxGeometry(w, 0.05, depth * 0.62), darkWood);
-        mullH.position.y = h * 0.1; g.add(mullH);
-        const glass = new THREE.Mesh(
-          new THREE.PlaneGeometry(w - 0.02, h - 0.02),
-          new THREE.MeshStandardMaterial({ color: 0x1a2433, roughness: 0.07, metalness: 0.55 })
-        );
-        glass.position.z = 0.012; g.add(glass);
-        const sill = new THREE.Mesh(new THREE.BoxGeometry(w + 0.28, 0.055, 0.2), darkWood);
-        sill.position.set(0, -h / 2 - 0.06, 0.055); g.add(sill);
         g.position.set(cx, cy, cz);
         g.rotation.y = rotY;
         scene.add(g);
+        gltfLoader.load('models/window.glb', (gltf) => {
+          const obj = gltf.scene;
+          obj.rotation.x = -Math.PI / 2;   // модель лежит — поднимаем
+          obj.updateMatrixWorld(true);
+          let box = new THREE.Box3().setFromObject(obj);
+          const size = new THREE.Vector3();
+          box.getSize(size);
+          const s = Math.min(w / Math.max(size.x, 0.001), h / Math.max(size.y, 0.001));
+          obj.scale.setScalar(s);
+          obj.updateMatrixWorld(true);
+          box.setFromObject(obj);
+          const center = new THREE.Vector3();
+          box.getCenter(center);
+          obj.position.set(-center.x, -center.y, -center.z);
+          obj.traverse((c) => { if (c.isMesh) { c.castShadow = false; c.receiveShadow = true; } });
+          g.add(obj);
+          console.log('Window placed', w.toFixed(2), h.toFixed(2));
+        }, undefined, (e) => console.warn('window fail', e));
         return g;
       }
-      addWindow(-1.705, 1.3, Z0, 1.81, 2.24, 0);        // французское окно — гостиная
-      addWindow(2.075, 1.75, Z0, 1.49, 1.3, 0);         // окно кухни
-      addWindow(X0, 1.7, -0.655, 1.39, 1.3, Math.PI / 2); // окно гостиной слева
+      addWindowModel(-1.705, 1.3, Z0, 1.81, 2.24, 0);          // французское окно — гостиная
+      addWindowModel(2.075, 1.75, Z0, 1.49, 1.3, 0);           // окно кухни
+      addWindowModel(X0, 1.7, -0.655, 1.39, 1.3, Math.PI / 2); // окно гостиной слева
 
       // Тьма за окнами (ночь) и за дверью
       const voidMat = new THREE.MeshBasicMaterial({ color: 0x05070c });
@@ -2246,40 +2244,63 @@
         }, undefined, (err) => console.warn('MacBook load failed', err));
       }
 
-      // ============ Кухня ============
-      const counterMat = new THREE.MeshStandardMaterial({ color: 0x3e3a35, roughness: 0.7, metalness: 0.05 });
-      const worktopMat = new THREE.MeshStandardMaterial({ color: 0x8a857c, roughness: 0.38, metalness: 0.12 });
-      const burnerMat = new THREE.MeshStandardMaterial({ color: 0x17181c, roughness: 0.5, metalness: 0.4 });
-      // гарнитур вдоль правой стены (z -2.5..-0.6)
-      const cBase = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.88, 1.9), counterMat);
-      cBase.position.set(3.17, 0.44, -1.55); scene.add(cBase);
-      const cTop = new THREE.Mesh(new THREE.BoxGeometry(0.66, 0.06, 1.96), worktopMat);
-      cTop.position.set(3.17, 0.91, -1.55); scene.add(cTop);
-      // варочная панель: 4 конфорки
-      for (const bx of [3.05, 3.29]) {
-        for (const bz of [-2.12, -1.76]) {
-          const burner = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.085, 0.02, 20), burnerMat);
-          burner.position.set(bx, 0.95, bz); scene.add(burner);
-        }
-      }
-      // духовка — тёмная панель + ручка
-      const oven = new THREE.Mesh(new THREE.PlaneGeometry(0.52, 0.5), darkGlass);
-      oven.position.set(2.856, 0.46, -1.94); oven.rotation.y = -Math.PI / 2; scene.add(oven);
-      const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 0.5, 12), chrome);
-      handle.rotation.x = Math.PI / 2; handle.position.set(2.845, 0.74, -1.94); scene.add(handle);
-      // мойка + смеситель
-      const basin = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.06, 0.34), new THREE.MeshStandardMaterial({ color: 0x23262c, roughness: 0.3, metalness: 0.7 }));
-      basin.position.set(3.17, 0.925, -1.0); scene.add(basin);
-      const faucet = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.3, 12), chrome);
-      faucet.position.set(3.41, 1.07, -1.0); scene.add(faucet);
-      const spout = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 0.3, 12), chrome);
-      spout.rotation.z = Math.PI / 2; spout.position.set(3.28, 1.21, -1.0); scene.add(spout);
-      // фартук из плитки
-      const splash = new THREE.Mesh(
-        new THREE.PlaneGeometry(1.96, 0.55),
-        new THREE.MeshStandardMaterial({ map: bathTileMap, color: 0xffffff, roughness: 0.4 })
-      );
-      splash.position.set(3.475, 1.22, -1.55); splash.rotation.y = -Math.PI / 2; scene.add(splash);
+      // ============ Кухня (модели) ============
+      // Гарнитур с раковиной — у восточной стены, фронтом в кухню
+      gltfLoader.load('models/kitchen_counter_with_sink.glb', (gltf) => {
+        const obj = gltf.scene;
+        obj.updateMatrixWorld(true);
+        obj.rotation.y = -Math.PI / 2;   // +z модели → -x (фронтом в кухню)
+        obj.updateMatrixWorld(true);
+        obj.scale.setScalar(0.48);       // высота столешницы ~0.75 м
+        obj.updateMatrixWorld(true);
+        const box = new THREE.Box3().setFromObject(obj);
+        const center = new THREE.Vector3();
+        box.getCenter(center);
+        const min = box.min;
+        const kw = box.max.x - box.min.x;
+        obj.position.set((3.48 - kw / 2 - 0.01) - center.x, 0 - min.y, -1.35 - center.z);
+        obj.traverse((c) => { if (c.isMesh) { c.receiveShadow = true; } });
+        scene.add(obj);
+        console.log('Kitchen counter placed');
+      }, undefined, (e) => console.warn('kitchen counter fail', e));
+      // Плита — рядом, у дальней стены
+      gltfLoader.load('models/stove.glb', (gltf) => {
+        const obj = gltf.scene;
+        obj.updateMatrixWorld(true);
+        obj.rotation.y = -Math.PI / 2;   // фронтом в кухню
+        obj.updateMatrixWorld(true);
+        const box = new THREE.Box3().setFromObject(obj);
+        const center = new THREE.Vector3();
+        box.getCenter(center);
+        const min = box.min;
+        const w = box.max.x - box.min.x;
+        obj.position.set((3.48 - w / 2 - 0.01) - center.x, 0 - min.y, -2.28 - center.z);
+        obj.traverse((c) => { if (c.isMesh) { c.receiveShadow = true; } });
+        scene.add(obj);
+        console.log('Stove placed');
+      }, undefined, (e) => console.warn('stove fail', e));
+      // Подвесной светильник над кухней
+      gltfLoader.load('models/lamp.glb', (gltf) => {
+        const obj = gltf.scene;
+        obj.updateMatrixWorld(true);
+        let box = new THREE.Box3().setFromObject(obj);
+        const size = new THREE.Vector3();
+        box.getSize(size);
+        const s = 0.55 / Math.max(size.y, size.x, size.z, 0.001);
+        obj.scale.setScalar(s);
+        obj.updateMatrixWorld(true);
+        box.setFromObject(obj);
+        obj.position.set(2.46 - (box.min.x + box.max.x) / 2, H - 0.02 - box.max.y, -1.5 - (box.min.z + box.max.z) / 2);
+        scene.add(obj);
+        console.log('Kitchen lamp hung');
+      }, undefined, (e) => console.warn('kitchen lamp fail', e));
+      const kitchenLampLight = new THREE.PointLight(0xffe2b8, 0.55, 5.5);
+      kitchenLampLight.position.set(2.46, 1.95, -1.5);
+      scene.add(kitchenLampLight);
+      // Подсветка рабочей зоны под верхними шкафами
+      const kitchenWorkLight = new THREE.PointLight(0xffd9a8, 0.4, 3.2);
+      kitchenWorkLight.position.set(3.0, 1.6, -1.7);
+      scene.add(kitchenWorkLight);
 
       // Холодильник — у дальней стены слева от кухонного окна
       gltfLoader.load('models/fridge.glb', (gltf) => {
@@ -2290,7 +2311,7 @@
         box.getSize(size);
         const s = 1.85 / Math.max(size.y, 0.001);
         obj.scale.setScalar(s);
-        obj.rotation.y = 0;
+        obj.rotation.y = Math.PI;   // развёрнут на 180°
         obj.updateMatrixWorld(true);
         box.setFromObject(obj);
         const center = new THREE.Vector3();
@@ -2318,37 +2339,76 @@
       bathWall(1.82, H, 1.567, H / 2, 0.53, Math.PI / 2);    // западная
       bathWall(1.82, H, 3.473, H / 2, 0.53, -Math.PI / 2);   // восточная
       bathWall(0.9, H, 3.03, H / 2, 1.433, Math.PI);         // южная (справа от двери)
-      // Унитаз (у восточной стены)
-      const tank = new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.44, 0.46), whiteCeramic);
-      tank.position.set(3.36, 0.82, 0.35); scene.add(tank);
-      const tankLid = new THREE.Mesh(new THREE.BoxGeometry(0.21, 0.05, 0.5), whiteCeramic);
-      tankLid.position.set(3.36, 1.06, 0.35); scene.add(tankLid);
-      const bowl = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.16, 0.4, 18), whiteCeramic);
-      bowl.position.set(3.13, 0.2, 0.35); scene.add(bowl);
-      const seat = new THREE.Mesh(new THREE.CylinderGeometry(0.23, 0.23, 0.07, 18), whiteCeramic);
-      seat.position.set(3.13, 0.44, 0.35); scene.add(seat);
-      // Раковина (у северной стены) + зеркало
-      const pedestal = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.09, 0.72, 14), whiteCeramic);
-      pedestal.position.set(2.05, 0.36, -0.2); scene.add(pedestal);
-      const basinM = new THREE.Mesh(new THREE.CylinderGeometry(0.235, 0.19, 0.14, 18), whiteCeramic);
-      basinM.position.set(2.05, 0.78, -0.2); scene.add(basinM);
-      const faucet2 = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.18, 12), chrome);
-      faucet2.position.set(2.05, 0.97, -0.33); scene.add(faucet2);
+      // Унитаз — PSX-модель, у восточной стены
+      gltfLoader.load('models/psx_toilet_dirty.glb', (gltf) => {
+        const obj = gltf.scene;
+        obj.updateMatrixWorld(true);
+        let box = new THREE.Box3().setFromObject(obj);
+        const size = new THREE.Vector3();
+        box.getSize(size);
+        const s = 0.72 / Math.max(size.y, 0.001);   // ~0.7 м высотой
+        obj.scale.setScalar(s);
+        obj.rotation.y = -Math.PI / 2;              // фронтом на -x (в ванную)
+        obj.updateMatrixWorld(true);
+        box.setFromObject(obj);
+        const center = new THREE.Vector3();
+        box.getCenter(center);
+        const min = box.min;
+        obj.position.set(3.0 - center.x, 0 - min.y, 0.35 - center.z);
+        obj.traverse((c) => { if (c.isMesh) { c.receiveShadow = true; } });
+        scene.add(obj);
+        console.log('Toilet placed');
+      }, undefined, (e) => console.warn('toilet fail', e));
+      // Раковина — модель Sink (с пьедесталом) на полу, у северной стены, под зеркалом
+      gltfLoader.load('models/sink.glb', (gltf) => {
+        const obj = gltf.scene;
+        obj.updateMatrixWorld(true);
+        let box = new THREE.Box3().setFromObject(obj);
+        const size = new THREE.Vector3();
+        box.getSize(size);
+        const s = 0.5 / Math.max(size.x, size.z, 0.001);   // ~0.5 м в поперечнике
+        obj.scale.setScalar(s);
+        obj.updateMatrixWorld(true);
+        box.setFromObject(obj);
+        const center = new THREE.Vector3();
+        box.getCenter(center);
+        const min = box.min;
+        obj.position.set(2.05 - center.x, 0 - min.y, -0.19 - center.z);
+        obj.traverse((c) => { if (c.isMesh) { c.receiveShadow = true; } });
+        scene.add(obj);
+        console.log('Sink placed');
+      }, undefined, (e) => console.warn('sink fail', e));
       const mirror = new THREE.Mesh(new THREE.PlaneGeometry(0.52, 0.64), mirrorMat);
       mirror.position.set(2.05, 1.62, -0.365); scene.add(mirror);
 
       // ============ ПРИХОЖАЯ ============
-      const benchSeat = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.1, 0.36), darkWood);
-      benchSeat.position.set(1.15, 0.44, 2.83); scene.add(benchSeat);
-      const benchLegL = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.4, 0.33), darkWood);
-      benchLegL.position.set(0.74, 0.2, 2.83); scene.add(benchLegL);
-      const benchLegR = benchLegL.clone(); benchLegR.position.set(1.56, 0.2, 2.83); scene.add(benchLegR);
+      // Обувница — модель Low Poly Shoe Rack #5
+      gltfLoader.load('models/low_poly_shoe_rack_5.glb', (gltf) => {
+        const obj = gltf.scene;
+        obj.updateMatrixWorld(true);
+        let box = new THREE.Box3().setFromObject(obj);
+        const size = new THREE.Vector3();
+        box.getSize(size);
+        // Модель в сантиметрах — приводим к ~0.85 м по ширине
+        const s = 0.85 / Math.max(size.x, size.z, 0.001);
+        obj.scale.setScalar(s);
+        obj.rotation.y = Math.PI;   // сиденьем в комнату
+        obj.updateMatrixWorld(true);
+        box.setFromObject(obj);
+        const center = new THREE.Vector3();
+        box.getCenter(center);
+        const min = box.min;
+        obj.position.set(1.15 - center.x, 0 - min.y, 2.82 - center.z);
+        obj.traverse((c) => { if (c.isMesh) { c.receiveShadow = true; } });
+        scene.add(obj);
+        console.log('Shoe rack placed');
+      }, undefined, (e) => console.warn('shoe rack fail', e));
       const shoeMatA = new THREE.MeshStandardMaterial({ color: 0x2c2c30, roughness: 0.6 });
       const shoeMatB = new THREE.MeshStandardMaterial({ color: 0x54452e, roughness: 0.6 });
       const shoe1 = new THREE.Mesh(new THREE.BoxGeometry(0.27, 0.1, 0.13), shoeMatA);
-      shoe1.position.set(1.02, 0.05, 2.66); shoe1.rotation.y = 0.15; scene.add(shoe1);
+      shoe1.position.set(0.95, 0.05, 2.36); shoe1.rotation.y = 0.15; scene.add(shoe1);
       const shoe2 = new THREE.Mesh(new THREE.BoxGeometry(0.27, 0.1, 0.13), shoeMatB);
-      shoe2.position.set(1.32, 0.05, 2.68); shoe2.rotation.y = -0.1; scene.add(shoe2);
+      shoe2.position.set(1.32, 0.05, 2.38); shoe2.rotation.y = -0.1; scene.add(shoe2);
       // зеркало у двери
       const mirror2 = new THREE.Mesh(new THREE.CircleGeometry(0.3, 28), mirrorMat);
       mirror2.position.set(2.3, 1.62, 3.005); mirror2.rotation.y = Math.PI; scene.add(mirror2);
@@ -2389,14 +2449,21 @@
         console.log('Lamp hung');
       }, undefined, (e) => console.warn('lamp fail', e));
 
-      // Санузел: панель + холодный свет
-      const bathPanel = new THREE.Mesh(
-        new THREE.PlaneGeometry(0.55, 0.4),
-        new THREE.MeshBasicMaterial({ color: 0xdfe8f2 })
-      );
-      bathPanel.rotation.x = Math.PI / 2;
-      bathPanel.position.set(2.52, 2.885, 0.53);
-      scene.add(bathPanel);
+      // Санузел: подвесной светильник (модель) + холодный свет
+      gltfLoader.load('models/lamp.glb', (gltf) => {
+        const obj = gltf.scene;
+        obj.updateMatrixWorld(true);
+        let box = new THREE.Box3().setFromObject(obj);
+        const size = new THREE.Vector3();
+        box.getSize(size);
+        const s = 0.34 / Math.max(size.y, size.x, size.z, 0.001);
+        obj.scale.setScalar(s);
+        obj.updateMatrixWorld(true);
+        box.setFromObject(obj);
+        obj.position.set(2.52 - (box.min.x + box.max.x) / 2, H - 0.02 - box.max.y, 0.53 - (box.min.z + box.max.z) / 2);
+        scene.add(obj);
+        console.log('Bath lamp hung');
+      }, undefined, (e) => console.warn('bath lamp fail', e));
       const bathLight = new THREE.PointLight(0xe8eef6, 0.6, 4.5);
       bathLight.position.set(2.52, 2.35, 0.53);
       scene.add(bathLight);
@@ -2420,7 +2487,7 @@
         { x: 0.88, z: -2.68, r: 0.6 },   // холодильник
         { x: 3.13, z: 0.35, r: 0.42 },   // унитаз
         { x: 2.05, z: -0.2, r: 0.38 },   // раковина
-        { x: 1.15, z: 2.83, r: 0.45 },   // скамья
+        { x: 1.15, z: 2.83, r: 0.45 },   // обувница
       ];
       // стены-прямоугольники (круг vs AABB решается в апдейте движения)
       state.aptWalls = [
@@ -2430,7 +2497,7 @@
         { minX: 1.46, maxX: 1.71, minZ: 1.43, maxZ: 1.57 },    // санузел низ-левый
         { minX: 2.59, maxX: 3.48, minZ: 1.43, maxZ: 1.57 },    // санузел низ-правый
         { minX: 0.30, maxX: 0.44, minZ: 1.44, maxZ: 3.01 },    // стенка С
-        { minX: 2.82, maxX: 3.48, minZ: -2.52, maxZ: -0.58 },  // кухонный гарнитур
+        { minX: 2.55, maxX: 3.48, minZ: -2.72, maxZ: -0.5 },   // кухонный гарнитур и плита
       ];
       state.apartmentColliders = state.colliders.slice();
 
@@ -2954,7 +3021,7 @@
     }
 
     // Апартаментная дверь — выход на работу
-    state.apartmentDoorPos = new THREE.Vector3(-3.4, 0, 1.0);
+    state.apartmentDoorPos = new THREE.Vector3(3.44, 0, 2.38);
 
 
     function showWeekFinale() {
@@ -3983,13 +4050,80 @@
 
     // ---------- Апартамент: look flags from position ----------
     function computeApartmentLook(pos) {
-      const distXZ = (ax, az) => Math.hypot(pos.x - ax, pos.z - az);
-      state.lookingAtPC = state.pcInteractPos
-        ? distXZ(state.pcInteractPos.x, state.pcInteractPos.z) < 1.7 : false;
-      state.lookingAtSwitch = distXZ(state.switchPos.x, state.switchPos.z) < 1.6;
-      state.lookingAtBed = distXZ(state.bedPos.x, state.bedPos.z) < 2.2;
-      state.lookingAtFridge = distXZ(state.fridgePos.x, state.fridgePos.z) < 1.9;
-      state.lookingAtDoor = distXZ(state.apartmentDoorPos.x, state.apartmentDoorPos.z) < 1.6;
+      const d = (ax, az) => Math.hypot(pos.x - ax, pos.z - az);
+      const cand = [];
+      if (state.pcInteractPos) {
+        const dd = d(state.pcInteractPos.x, state.pcInteractPos.z);
+        if (dd < 1.7) {
+          const dot = facingDotXZ(pos, state.pcInteractPos.x, state.pcInteractPos.z);
+          if (dot > 0.3 && clearAptWalls(pos, state.pcInteractPos.x, state.pcInteractPos.z)) cand.push({ id: 'pc', dot });
+        }
+      }
+      const others = [
+        ['switch', state.switchPos, 1.6, 0.25],
+        ['bed', state.bedPos, 2.2, 0.3],
+        ['fridge', state.fridgePos, 1.9, 0.3],
+        ['door', state.apartmentDoorPos, 1.6, 0.1]
+      ];
+      for (const [id, p, dist, dotMin] of others) {
+        const dd = d(p.x, p.z);
+        if (dd >= dist) continue;
+        const dot = facingDotXZ(pos, p.x, p.z);
+        if (dot > dotMin && clearAptWalls(pos, p.x, p.z)) cand.push({ id, dot });
+      }
+      let best = null;
+      for (const c of cand) if (!best || c.dot > best.dot) best = c;
+      state.lookingAtPC = !!best && best.id === 'pc';
+      state.lookingAtSwitch = !!best && best.id === 'switch';
+      state.lookingAtBed = !!best && best.id === 'bed';
+      state.lookingAtFridge = !!best && best.id === 'fridge';
+      state.lookingAtDoor = !!best && best.id === 'door';
+    }
+
+    // «Смотрим ли на цель» по направлению камеры (горизонтальный угол)
+    const _lookFwd = new THREE.Vector3();
+    function facingDotXZ(pos, tx, tz) {
+      const dx = tx - pos.x, dz = tz - pos.z;
+      const len = Math.hypot(dx, dz);
+      camera.getWorldDirection(_lookFwd);
+      const f = Math.hypot(_lookFwd.x, _lookFwd.z);
+      if (len < 1e-4 || f < 1e-4) return 1;   // вплотную/смотрим вверх — не отсекаем
+      return (_lookFwd.x * dx + _lookFwd.z * dz) / (f * len);
+    }
+    function facingXZ(pos, tx, tz, minDot) {
+      return facingDotXZ(pos, tx, tz) > (minDot === undefined ? 0.3 : minDot);
+    }
+    // сегмент (x0,z0)->(x1,z1) сквозь AABB (2D slab): false = отрезок упирается в стену
+    function segVsRectClear(x0, z0, x1, z1, w) {
+      // Liang–Barsky, 2D. true = отрезок НЕ проходит сквозь прямоугольник
+      let t0 = 0, t1 = 1;
+      const dx = x1 - x0, dz = z1 - z0;
+      const p = [-dx, dx, -dz, dz];
+      const q = [x0 - w.minX, w.maxX - x0, z0 - w.minZ, w.maxZ - z0];
+      for (let i = 0; i < 4; i++) {
+        if (Math.abs(p[i]) < 1e-9) {
+          if (q[i] < 0) return true;    // параллельная ось и отрезок вне плиты — стену не задевает
+          continue;                     // внутри плиты по этой оси — без ограничения
+        }
+        const t = q[i] / p[i];
+        if (p[i] < 0) {                 // вход
+          if (t > t1) return true;      // вход после выхода — пересечения нет
+          if (t > t0) t0 = t;
+        } else {                        // выход
+          if (t < t0) return true;      // выход до входа — пересечения нет
+          if (t < t1) t1 = t;
+        }
+      }
+      return t0 > t1;
+    }
+    function clearAptWalls(pos, tx, tz) {
+      if (state.sceneId !== 'apartment' || !state.aptWalls) return true;
+      for (const w of state.aptWalls) {
+        // сама цель вплотную к стене — не считаем блокировкой
+        if (tx >= w.minX - 0.05 && tx <= w.maxX + 0.05 && tz >= w.minZ - 0.05 && tz <= w.maxZ + 0.05) continue;
+        if (!segVsRectClear(pos.x, pos.z, tx, tz, w)) return false;
+      }
+      return true;
     }
 
     // ---------- Дорога: 3D-переход ----------
@@ -4085,10 +4219,11 @@
     function computeCommuteLook(pos) {
       const d = (ax, az) => Math.hypot(pos.x - ax, pos.z - az);
       if (state.sceneId === 'street') {
-        state.lookingAtBus = d(2.2, 7.6) < 2.7;
-        state.lookingAtMetro = d(-5.0, -8.2) < 3.4;
-        state.lookingAtPathEnd = d(30.5, 6.2) < 2.4;
-        state.lookingAtHomeDoor = d(15.5, -9.6) < 2.4;
+        const ok = (ax, az, dist, dot) => d(ax, az) < dist && facingXZ(pos, ax, az, dot);
+        state.lookingAtBus = ok(2.2, 7.6, 2.7);
+        state.lookingAtMetro = ok(-5.0, -8.2, 3.4, 0.15);
+        state.lookingAtPathEnd = ok(30.5, 6.2, 2.4);
+        state.lookingAtHomeDoor = ok(15.5, -9.6, 2.4, 0.15);
         state.lookingAtBusStop = state.lookingAtBus;
         state.lookingAtGate = state.lookingAtTunnel = false;
         return;
@@ -4096,9 +4231,9 @@
       if (state.sceneId === 'street-office') {
         const busDz = Math.max(0, Math.abs(pos.z - busZ) - 4.75);
         const busD = Math.hypot(pos.x - 2.6, busDz);
-        state.lookingAtBus = commute.mode === 'marshrutka' && !state.rideDone && busD < 2.3;
-        state.lookingAtGate = commute.dir === 'morning' && (commute.mode === 'walk' || commute.mode === 'marshrutka') && d(3.8, -25.8) < 2.6;
-        state.lookingAtHomeDoor = commute.dir === 'evening' && (commute.mode === 'walk' || commute.mode === 'marshrutka') && d(2.2, 32.6) < 2.4;
+        state.lookingAtBus = commute.mode === 'marshrutka' && !state.rideDone && busD < 2.3 && facingXZ(pos, 2.6, busZ, 0.1);
+        state.lookingAtGate = commute.dir === 'morning' && (commute.mode === 'walk' || commute.mode === 'marshrutka') && d(3.8, -25.8) < 2.6 && facingXZ(pos, 3.8, -25.8, 0.25);
+        state.lookingAtHomeDoor = commute.dir === 'evening' && (commute.mode === 'walk' || commute.mode === 'marshrutka') && d(2.2, 32.6) < 2.4 && facingXZ(pos, 2.2, 32.6, 0.1);
       } else if (state.sceneId === 'metro') {
         state.lookingAtTunnel = commute.dir === 'morning' ? pos.z < -10.9 : pos.z > 10.9;
       }
@@ -4411,13 +4546,14 @@
     // ---------- Взаимодействия ----------
     function computeOfficeLook(pos) {
       const d = (ax, az) => Math.hypot(pos.x - ax, pos.z - az);
-      state.lookingAtDesk = d(2.4, 1.9) < 1.7;
-      state.lookingAtExit = d(0, 4.75) < 1.05;
-      state.lookingAtOleg = d(-5.9, -8.4) < 1.6;
-      state.lookingAtMasha = d(-1.3, -8.45) < 1.6;
-      state.lookingAtDenis = d(3.3, -8.45) < 1.6;
-      state.lookingAtMeeting = d(10.0, -7.6) < 2.4;
-      state.lookingAtServer = d(11.0, 0.8) < 2.3;
+      const ok = (ax, az, dist, dot) => d(ax, az) < dist && facingXZ(pos, ax, az, dot);
+      state.lookingAtDesk = ok(2.4, 1.9, 1.7);
+      state.lookingAtExit = ok(0, 4.75, 1.05, 0.15);
+      state.lookingAtOleg = ok(-5.9, -8.4, 1.6);
+      state.lookingAtMasha = ok(-1.3, -8.45, 1.6);
+      state.lookingAtDenis = ok(3.3, -8.45, 1.6);
+      state.lookingAtMeeting = ok(10.0, -7.6, 2.4);
+      state.lookingAtServer = ok(11.0, 0.8, 2.3, 0.2);
     }
     function officeInteract() {
       computeOfficeLook(controls.object.position);
