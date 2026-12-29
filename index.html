@@ -1840,6 +1840,13 @@
         renderPass = new RenderPass(activeScene(), camera);
         composer.addPass(renderPass);
         composer.addPass(new UnrealBloomPass(new THREE.Vector2(window.innerWidth, window.innerHeight), 0.34, 0.6, 0.82));
+        try {
+          const { AfterimagePass } = await import('three/addons/postprocessing/AfterimagePass.js');
+          const afterimage = new AfterimagePass();
+          afterimage.uniforms.damp.value = 0.55;
+          composer.addPass(afterimage);
+          console.log('afterimage ready');
+        } catch (e2) { console.warn('afterimage unavailable, motion blur skipped', e2); }
         composer.addPass(new ShaderPass(gradeShader));
         composer.addPass(new OutputPass());
         bloomReady = true;
@@ -3439,11 +3446,41 @@
       glowTexCache = new THREE.CanvasTexture(c);
       return glowTexCache;
     }
+    // «Тень» в 14 м перед игроком: всё дальше затемнено (плоскость следует за взглядом)
+    function makeShadeTex() {
+      const c = document.createElement('canvas'); c.width = c.height = 256;
+      const g = c.getContext('2d');
+      const grad = g.createRadialGradient(128, 128, 8, 128, 128, 128);
+      grad.addColorStop(0.0, 'rgba(5,6,10,0.85)');
+      grad.addColorStop(0.70, 'rgba(5,6,10,0.85)');
+      grad.addColorStop(1.0, 'rgba(5,6,10,0)');
+      g.fillStyle = grad; g.fillRect(0, 0, 256, 256);
+      return new THREE.CanvasTexture(c);
+    }
+    let darkAhead = null;
+    const _darkFwd = new THREE.Vector3();
+    function updateDarkAhead() {
+      const cur = activeScene();
+      if (!darkAhead) {
+        darkAhead = new THREE.Mesh(
+          new THREE.PlaneGeometry(70, 46),
+          new THREE.MeshBasicMaterial({ map: makeShadeTex(), transparent: true, depthWrite: false, fog: false, toneMapped: false })
+        );
+        darkAhead.renderOrder = 40;
+      }
+      if (darkAhead.parent !== cur) cur.add(darkAhead);
+      camera.getWorldDirection(_darkFwd);
+      darkAhead.position.copy(camera.position).addScaledVector(_darkFwd, 14);
+      darkAhead.lookAt(camera.position);
+    }
+    // Киношный свет фонаря: яркое ядро + широкий слабый ореол + мягкое пятно на земле
     function addLampFx(scene, spots) {
       for (const [x, z] of spots) {
-        const spr = new THREE.Sprite(new THREE.SpriteMaterial({ map: makeGlowTex(), color: 0xffe0b0, transparent: true, opacity: 0.5, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }));
-        spr.position.set(x, 5.42, z); spr.scale.set(2.35, 2.35, 1); scene.add(spr);
-        const pool = new THREE.Mesh(new THREE.CircleGeometry(3.4, 26), new THREE.MeshBasicMaterial({ map: makeGlowTex(), color: 0xffc985, transparent: true, opacity: 0.5, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
+        const core = new THREE.Sprite(new THREE.SpriteMaterial({ map: makeGlowTex(), color: 0xffedc4, transparent: true, opacity: 0.9, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }));
+        core.position.set(x, 5.42, z); core.scale.set(0.68, 0.68, 1); scene.add(core);
+        const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: makeGlowTex(), color: 0xffc98a, transparent: true, opacity: 0.15, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }));
+        halo.position.set(x, 5.42, z); halo.scale.set(1.55, 1.55, 1); scene.add(halo);
+        const pool = new THREE.Mesh(new THREE.CircleGeometry(2.6, 26), new THREE.MeshBasicMaterial({ map: makeGlowTex(), color: 0xffc282, transparent: true, opacity: 0.33, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
         pool.rotation.x = -Math.PI / 2; pool.position.set(x, 0.055, z); scene.add(pool);
       }
     }
@@ -7903,8 +7940,10 @@ Northbridge Systems.
         if (dyaw > Math.PI) dyaw = Math.PI * 2 - dyaw;
         lastYawSample = yawNow;
         edgeBlurVel = edgeBlurVel * 0.90 + dyaw * 0.10;
+        const spdNow = Math.hypot(velocity.x, velocity.z);
+        const moveBlur = Math.min(0.38, Math.max(0, spdNow - 1.1) * 0.075);
         const edgeEl = document.getElementById('edge-blur');
-        if (edgeEl) edgeEl.style.opacity = Math.min(0.9, edgeBlurVel * 22).toFixed(3);
+        if (edgeEl) edgeEl.style.opacity = Math.min(0.9, edgeBlurVel * 22 + moveBlur).toFixed(3);
       }
 
       if (state.cutscene) {
@@ -7962,7 +8001,7 @@ Northbridge Systems.
         }
         const bobAmp = state.bobAmp || 0, bobPhase = state.bobPhase || 0;
         pos.y = 1.55 + Math.abs(Math.sin(bobPhase)) * 0.055 * bobAmp;
-        camera.rotation.z = Math.sin(bobPhase) * 0.011 * bobAmp;
+        // Ролл камеры убран: взгляд строго yaw/pitch (PointerLockControls), никакого крена
         const B = state.sceneId === 'office'
           ? (state.office.flags.serverDoorOpen
               ? { xMin: -7.8, xMax: 16.0, zMin: -9.75, zMax: 4.85 }
@@ -8089,6 +8128,7 @@ Northbridge Systems.
       }
 
       camera.updateMatrixWorld();
+      updateDarkAhead();
       if (bloomReady && !bloomFailed && composer && renderPass) {
         renderPass.scene = activeScene();
         try { composer.render(); } catch (e) { bloomFailed = true; console.warn('bloom failed mid-run, fallback to plain render', e); renderer.render(activeScene(), camera); }
