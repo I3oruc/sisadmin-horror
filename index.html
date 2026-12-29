@@ -2607,15 +2607,18 @@
       const key = new THREE.DirectionalLight(0xfff3e0, 0.6);
       key.position.set(2, 6, 3);
       officeScene.add(key);
-      const fill = new THREE.PointLight(0xc3d3ee, 0.55, 26);
-      fill.position.set(0, 2.6, 0);
+      const fill = new THREE.PointLight(0xc3d3ee, 0.55, 25);
+      fill.position.set(0.5, 2.6, -1.3);
       officeScene.add(fill);
-      const fill2 = new THREE.PointLight(0xc3d3ee, 0.45, 24);
-      fill2.position.set(-6, 2.6, -2);
+      const fill2 = new THREE.PointLight(0xc3d3ee, 0.5, 25);
+      fill2.position.set(9.5, 2.6, -0.8);
       officeScene.add(fill2);
-      const fill3 = new THREE.PointLight(0xc3d3ee, 0.4, 22);
-      fill3.position.set(5, 2.6, 2.5);
+      const fill3 = new THREE.PointLight(0xc3d3ee, 0.45, 25);
+      fill3.position.set(-4.9, 2.6, 0.5);
       officeScene.add(fill3);
+      const fill4 = new THREE.PointLight(0xfff0d8, 0.4, 16);
+      fill4.position.set(14.0, 2.6, -1.3);
+      officeScene.add(fill4);
 
       // Floor — серый ковролин
       const floorC = document.createElement('canvas'); floorC.width = floorC.height = 256;
@@ -2657,70 +2660,229 @@
       mkWall(24.6, 3.0, 4.1, 1.5, -10.2, 0);                 // north shell (за кабинетами)
       mkWall(15.4, 3.0, -8.2, 1.5, -2.5, Math.PI / 2);       // west shell
       mkWall(15.4, 3.0, 16.4, 1.5, -2.5, -Math.PI / 2, wallMatDark); // east shell
-      mkWall(24.6, 3.0, 4.1, 1.5, 5.2, Math.PI);             // south shell (вход)
-      // Стеклянный фасад крыла кабинетов (z = -5), 4 дверных проёма (0.62 полуширины)
-      const glassMatShell = new THREE.MeshStandardMaterial({ color: 0x9fc4d8, transparent: true, opacity: 0.18, roughness: 0.08, metalness: 0.1, side: THREE.DoubleSide });
-      const mkGlass = (w, h, x, y, z, ry = 0) => {
-        const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), glassMatShell);
-        m.position.set(x, y, z); m.rotation.y = ry; officeScene.add(m);
-      };
-      const glassSegs = [[-8.2, -6.52], [-5.28, -1.92], [-0.68, 2.68], [3.92, 9.38]];
-      glassSegs.forEach(([a, b]) => mkGlass(b - a, 3.0, (a + b) / 2, 1.5, -5, 0));
-      // Трансомы (стекло над проёмами, высота 2.24..3.0)
-      [[-5.9], [-1.3], [3.3], [10.0]].forEach(([x]) => mkGlass(1.24, 0.76, x, 2.62, -5, 0));
-      // Муллионы (вертикальные стойки фасада)
-      const mullMat = new THREE.MeshStandardMaterial({ color: 0x2e333d, roughness: 0.5, metalness: 0.45 });
-      [-8.2, -6.52, -5.28, -3.9, -2.9, -1.92, -0.68, 0.6, 1.7, 2.68, 3.92, 5.3, 6.9, 8.5, 9.38, 10.62, 16.4].forEach((x) => {
-        const m = new THREE.Mesh(new THREE.BoxGeometry(0.09, 3.0, 0.09), mullMat);
-        m.position.set(x, 1.5, -5); officeScene.add(m);
-      });
-      // Поручень вдоль фасада (с разрывами в дверных проёмах)
-      [[-8.2, -6.52], [-5.28, -1.92], [-0.68, 2.68], [3.92, 9.38], [10.62, 16.4]].forEach(([a, b]) => {
-        const w = b - a;
-        if (w <= 0.05) return;
-        const rail = new THREE.Mesh(new THREE.BoxGeometry(w, 0.07, 0.07), mullMat);
-        rail.position.set((a + b) / 2, 1.0, -5); officeScene.add(rail);
-      });
-      // Глухая стена между переговоркой и серверной (z = -5, x 10.62..16.4)
-      mkWall(5.78, 3.0, 13.51, 1.5, -5, 0, wallMatDark);
-      // Перегородки между кабинетами (глухие)
-      mkWall(5.2, 3.0, -3.6, 1.5, -7.6, Math.PI / 2);
-      mkWall(5.2, 3.0, 1.0, 1.5, -7.6, Math.PI / 2);
-      mkWall(5.2, 3.0, 5.6, 1.5, -7.6, Math.PI / 2);
-      // Стена серверной (x = 11.2): дверь (z=0.8, замкнута) + окно на стойки (z -2.9..-0.9)
-      mkWall(2.1, 3.0, 11.2, 1.5, -3.95, Math.PI / 2, wallMatDark);  // z -5 .. -2.9
-      mkWall(2.0, 0.7, 11.2, 2.65, -1.9, Math.PI / 2, wallMatDark);  // над окном (2.3..3.0)
-      mkWall(2.0, 0.9, 11.2, 0.45, -1.9, Math.PI / 2, wallMatDark);  // под окном (0..0.9)
-      mkWall(1.15, 3.0, 11.2, 1.5, -0.325, Math.PI / 2, wallMatDark);// z -0.9 .. 0.25 (до двери)
-      mkWall(3.85, 3.0, 11.2, 1.5, 3.275, Math.PI / 2, wallMatDark); // z 1.35 .. 5.2 (после двери)
-      // Окно в серверную (стекло, стойки видно)
-      mkGlass(2.0, 1.4, 11.2, 1.6, -1.9, Math.PI / 2);
+      mkWall(10.7, 3.0, -2.85, 1.5, 5.2, Math.PI);          // south shell (слева от входа)
+      mkWall(11.7, 3.0, 10.15, 1.5, 5.2, Math.PI);          // south shell (справа от входа)
+      mkWall(2.2, 0.76, 3.6, 2.62, 5.2, Math.PI);           // над входом
+      // ===== Перепланировка по плану: 3 кабинета + серверная (север), переговорная (юго-запад), кухня+санузел (восток), ресепшн (юг) =====
+      // Перегородки между кабинетами и серверной (глухие, z -10.2 .. -4.4)
+      mkWall(5.8, 3.0, -1.7, 1.5, -7.3, Math.PI / 2, wallMatDark);
+      mkWall(5.8, 3.0, 4.5, 1.5, -7.3, Math.PI / 2, wallMatDark);
+      mkWall(5.8, 3.0, 10.5, 1.5, -7.3, Math.PI / 2, wallMatDark);
+      // Южная стена северного крыла (z = -4.4): 4 дверных проёма
+      [[-8.2, -2.55], [-1.75, 3.6], [4.4, 5.0], [5.8, 11.6], [12.5, 16.4]].forEach(([a, b]) => mkWall(b - a, 3.0, (a + b) / 2, 1.5, -4.4, 0, wallMatDark));
+      [[-2.15, 0.94], [4.0, 0.94], [5.4, 0.94], [12.05, 1.0]].forEach(([x, w]) => mkWall(w, 0.76, x, 2.62, -4.4, 0, wallMatDark));
+      // Переговорная: восточная стена (x = -1.7) с дверью (z -3.6 .. -2.7)
+      mkWall(0.8, 3.0, -1.7, 1.5, -4.0, Math.PI / 2, wallMatDark);
+      mkWall(7.9, 3.0, -1.7, 1.5, 1.25, Math.PI / 2, wallMatDark);
+      mkWall(0.9, 0.76, -1.7, 2.62, -3.15, Math.PI / 2, wallMatDark);
+      // Санузел: западная стена (x = 11.8) и северная (z = 0.8) с дверью (x 11.8 .. 12.8)
+      mkWall(4.4, 3.0, 11.8, 1.5, 3.0, Math.PI / 2, wallMatDark);
+      mkWall(3.6, 3.0, 14.6, 1.5, 0.8, 0, wallMatDark);
+      mkWall(1.0, 0.76, 12.3, 2.62, 0.8, 0, wallMatDark);
       // Потолочные световые панели
       const panelMat = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xf4f6ff, emissiveIntensity: 0.9 });
-      [[-5, -2.2], [0, -2.2], [5, -2.2], [9, 2.2], [-5, 2.2], [0, 2.2], [5, 2.2], [-5.9, -7.6], [-1.3, -7.6], [3.3, -7.6], [11.0, -7.6]].forEach(([x, z]) => {
+      [[-0.2, -1.3], [5.2, -1.3], [9.7, -1.3], [-0.2, 2.2], [5.2, 2.2], [9.7, 2.2], [-4.95, -7.3], [1.4, -7.3], [7.5, -7.3], [13.45, -7.3], [-4.95, 0.5], [14.0, -1.5], [14.1, 3.0], [3.6, 4.0]].forEach(([x, z]) => {
         const p = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 1.0), panelMat);
         p.rotation.x = Math.PI / 2; p.position.set(x, 2.96, z);
         officeScene.add(p);
       });
 
-      // ===== Рабочие места: 2 ряда по 4 кубикла (GLB models/office_desk.glb) =====
-      const deskSlots = [
-        [-4.6, -2.2], [-2.2, -2.2], [0.2, -2.2], [2.6, -2.2],
-        [-4.6, 1.9], [-2.2, 1.9], [0.2, 1.9], [2.4, 1.9] // последний — стол игрока
-      ];
-      gltfLoader.load('models/office_desk.glb', (gltf) => {
-        const proto = gltf.scene;
-        proto.updateMatrixWorld(true);
-        deskSlots.forEach(([x, z]) => {
-          const inst = proto.clone(true);
-          inst.rotation.y = Math.PI / 2; // вход в кубикл — со стороны двери (+z)
-          inst.updateMatrixWorld(true);
-          const b = new THREE.Box3().setFromObject(inst);
-          const c = b.getCenter(new THREE.Vector3());
-          inst.position.set(x - c.x, -b.min.y, z - c.z);
-          officeScene.add(softenMetal(inst));
+      // ===== Окна (имитация): тёмная рама + сумеречное стекло =====
+      const winC = document.createElement('canvas'); winC.width = 256; winC.height = 160;
+      const wg = winC.getContext('2d');
+      const wgrad = wg.createLinearGradient(0, 0, 0, 160);
+      wgrad.addColorStop(0.0, '#232c42');
+      wgrad.addColorStop(0.55, '#3c3a52');
+      wgrad.addColorStop(0.82, '#71584e');
+      wgrad.addColorStop(1.0, '#a8765a');
+      wg.fillStyle = wgrad; wg.fillRect(0, 0, 256, 160);
+      wg.fillStyle = 'rgba(255,214,160,0.55)'; wg.fillRect(0, 118, 256, 5);
+      const windowTex = new THREE.CanvasTexture(winC);
+      const winFrameMat = new THREE.MeshStandardMaterial({ color: 0x2e333d, roughness: 0.5, metalness: 0.45 });
+      const mkWindow = (w, h, x, y, z, ry = 0, dim = 0.62) => {
+        const frame = new THREE.Mesh(new THREE.BoxGeometry(w + 0.14, h + 0.14, 0.08), winFrameMat);
+        frame.position.set(x, y, z); frame.rotation.y = ry; officeScene.add(frame);
+        const pane = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: windowTex, emissive: 0xffffff, emissiveMap: windowTex, emissiveIntensity: dim, roughness: 0.4 }));
+        pane.position.set(x, y, z); pane.rotation.y = ry; pane.translateZ(0.048); officeScene.add(pane);
+        const imp = new THREE.Mesh(new THREE.BoxGeometry(0.055, h, 0.03), winFrameMat);
+        imp.position.copy(pane.position); imp.rotation.y = ry; officeScene.add(imp);
+      };
+      mkWindow(2.3, 1.15, -4.95, 2.0, -10.14, 0);
+      mkWindow(2.3, 1.15, 1.4, 2.0, -10.14, 0);
+      mkWindow(2.3, 1.15, 7.5, 2.0, -10.14, 0);
+      mkWindow(2.3, 1.15, 13.45, 2.0, -10.14, 0, 0.28);
+      mkWindow(1.7, 1.15, -8.14, 2.0, -7.0, Math.PI / 2);
+      mkWindow(1.7, 1.15, -8.14, 2.0, 1.8, Math.PI / 2);
+      mkWindow(2.4, 1.15, -5.2, 2.0, 5.16, Math.PI);
+      mkWindow(1.7, 1.15, -0.9, 2.0, 5.16, Math.PI);
+      mkWindow(1.9, 1.15, 9.0, 2.0, 5.16, Math.PI);
+      mkWindow(1.7, 1.15, 16.35, 2.0, -1.7, -Math.PI / 2);
+
+      // ===== Общая мебельная база =====
+      const bx = (w, h, d, x, y, z, mat) => {
+        const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+        m.position.set(x, y, z); officeScene.add(m); return m;
+      };
+      const cyl = (rTop, rBot, h, x, y, z, mat, seg = 18) => {
+        const m = new THREE.Mesh(new THREE.CylinderGeometry(rTop, rBot, h, seg), mat);
+        m.position.set(x, y, z); officeScene.add(m); return m;
+      };
+      const furnTopMat = new THREE.MeshStandardMaterial({ color: 0x5d5346, roughness: 0.55 });
+      const furnOakMat = new THREE.MeshStandardMaterial({ color: 0xb59a72, roughness: 0.6 });
+      const furnDarkMat = new THREE.MeshStandardMaterial({ color: 0x23262c, roughness: 0.55, metalness: 0.35 });
+      const furnSofaMat = new THREE.MeshStandardMaterial({ color: 0x3f4a56, roughness: 0.9 });
+      const furnPaper = new THREE.MeshStandardMaterial({ color: 0xf2efe6, roughness: 0.9 });
+      const spineMat = new THREE.MeshStandardMaterial({ color: 0x23262c, roughness: 0.6 });
+      const potMat2 = new THREE.MeshStandardMaterial({ color: 0x9a4632, roughness: 0.6 });
+      const leafMat2 = new THREE.MeshStandardMaterial({ color: 0x3e6b3a, roughness: 0.9 });
+      const mkChair = (x, z, yaw) => {
+        const g = new THREE.Group();
+        const seat = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.26, 0.07, 14), furnDarkMat);
+        seat.position.set(0, 0.47, 0); g.add(seat);
+        const back = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.56, 0.07), furnDarkMat);
+        back.position.set(0, 0.8, -0.22); g.add(back);
+        const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.43, 8), furnDarkMat);
+        pole.position.set(0, 0.225, 0); g.add(pole);
+        const base = new THREE.Mesh(new THREE.CylinderGeometry(0.29, 0.29, 0.035, 12), furnDarkMat);
+        base.position.set(0, 0.018, 0); g.add(base);
+        g.position.set(x, 0, z); g.rotation.y = yaw; officeScene.add(g);
+      };
+      const mkMonitor = (x, z, yaw, on) => {
+        const g = new THREE.Group();
+        const scr = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.35, 0.045),
+          on ? new THREE.MeshStandardMaterial({ color: 0x10131c, emissive: 0x2a3552, emissiveIntensity: 1.2, roughness: 0.35 })
+             : new THREE.MeshStandardMaterial({ color: 0x14161a, roughness: 0.5 }));
+        scr.position.set(0, 0.325, 0); g.add(scr);
+        const stand = new THREE.Mesh(new THREE.CylinderGeometry(0.033, 0.055, 0.24, 8), furnDarkMat);
+        stand.position.set(0, 0.13, 0); g.add(stand);
+        const foot = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.024, 0.17), furnDarkMat);
+        foot.position.set(0, 0.012, 0); g.add(foot);
+        g.position.set(x, 0.775, z); g.rotation.y = yaw; officeScene.add(g);
+      };
+
+      // ===== Опенспейс: 3 кластера по 6 рабочих мест (18 мест) =====
+      const ROWZ = [-2.6, -1.0, 0.6];
+      const bench = (cx, ci) => {
+        bx(0.22, 0.72, 4.9, cx, 0.36, -1.0, spineMat);
+        ROWZ.forEach((z, ri) => {
+          [cx - 0.52, cx + 0.52].forEach(x => bx(0.78, 0.055, 1.5, x, 0.735, z, furnOakMat));
+          bx(0.055, 0.72, 1.5, cx - 0.955, 0.36, z, furnOakMat);
+          bx(0.055, 0.72, 1.5, cx + 0.955, 0.36, z, furnOakMat);
+          [[-1, -Math.PI / 2], [1, Math.PI / 2]].forEach(([side, yaw], si) => {
+            const x = cx + side * 0.52;
+            const on = (ri + ci + si) % 3 !== 0;
+            mkMonitor(x, z, yaw, on);
+            if ((ri + ci) % 2 === 0) mkMonitor(x, z + (side < 0 ? 0.37 : -0.37), yaw + (side < 0 ? 0.24 : -0.24), on);
+            const kb = bx(0.4, 0.024, 0.15, x - side * 0.13, 0.776, z, furnDarkMat);
+            kb.rotation.y = yaw;
+            if ((ri * 7 + ci * 3 + si) % 5 === 0) {
+              cyl(0.05, 0.04, 0.09, x + side * 0.17, 0.815, z + 0.5, potMat2, 8);
+              const bud = new THREE.Mesh(new THREE.SphereGeometry(0.075, 8, 6), leafMat2);
+              bud.scale.set(1, 0.75, 1); bud.position.set(x + side * 0.17, 0.885, z + 0.5); officeScene.add(bud);
+            }
+          });
+          mkChair(cx - 1.36, z, Math.PI / 2);
+          mkChair(cx + 1.36, z, -Math.PI / 2);
         });
-      }, undefined, (e) => console.warn('office_desk fail', e));
+      };
+      bench(0.7, 0);
+      bench(5.2, 1);
+      bench(9.7, 2);
+
+      // ===== Переговорная =====
+      bx(1.5, 0.08, 3.4, -4.95, 0.75, 0.5, furnTopMat);
+      bx(0.3, 0.72, 1.2, -4.95, 0.36, -0.9, furnDarkMat);
+      bx(0.3, 0.72, 1.2, -4.95, 0.36, 1.9, furnDarkMat);
+      [[-5.95, -0.6], [-5.95, 0.5], [-5.95, 1.6], [-3.95, -0.6], [-3.95, 0.5], [-3.95, 1.6]].forEach(([x, z]) => mkChair(x, z, x < -4.95 ? Math.PI / 2 : -Math.PI / 2));
+      mkChair(-4.95, -1.75, 0);
+      mkChair(-4.95, 2.75, Math.PI);
+      bx(0.1, 1.35, 2.3, -8.12, 1.65, 0.5, furnDarkMat);
+      const tvPlane = new THREE.Mesh(new THREE.PlaneGeometry(2.1, 1.15), new THREE.MeshStandardMaterial({ color: 0x0b0d12, emissive: 0x11182a, emissiveIntensity: 0.5, roughness: 0.4 }));
+      tvPlane.position.set(-8.06, 1.65, 0.5); tvPlane.rotation.y = Math.PI / 2; officeScene.add(tvPlane);
+
+      // ===== Кухня / зона отдыха =====
+      cyl(0.62, 0.62, 0.06, 13.9, 0.74, -1.4, furnOakMat, 26);
+      cyl(0.09, 0.13, 0.71, 13.9, 0.365, -1.4, furnDarkMat, 14);
+      [[13.0, -1.4, Math.PI / 2], [14.8, -1.4, -Math.PI / 2], [13.9, -2.45, 0]].forEach(([x, z, yaw]) => mkChair(x, z, yaw));
+      gltfLoader.load('models/kitchen_counter_with_sink.glb', (gltf) => {
+        const obj = gltf.scene; obj.updateMatrixWorld(true);
+        const b0 = new THREE.Box3().setFromObject(obj); const s0 = b0.getSize(new THREE.Vector3());
+        obj.scale.setScalar(0.92 / (s0.y || 1));
+        obj.rotation.y = -Math.PI / 2;
+        obj.updateMatrixWorld(true);
+        const b = new THREE.Box3().setFromObject(obj); const c = b.getCenter(new THREE.Vector3());
+        obj.position.set(15.82 - c.x, -b.min.y, -1.85 - c.z);
+        officeScene.add(softenMetal(obj));
+      }, undefined, (e) => console.warn('kitchen counter fail', e));
+      bx(0.52, 0.3, 0.38, 15.88, 1.1, -2.55, furnDarkMat);
+      bx(0.36, 0.42, 0.36, 15.88, 1.16, -1.15, new THREE.MeshStandardMaterial({ color: 0x1a1c22, roughness: 0.4, metalness: 0.3 }));
+      bx(0.38, 0.75, 2.3, 16.14, 2.18, -1.85, new THREE.MeshStandardMaterial({ color: 0x3a3f4a, roughness: 0.6 }));
+      gltfLoader.load('models/fridge.glb', (gltf) => {
+        const obj = gltf.scene; obj.updateMatrixWorld(true);
+        const b0 = new THREE.Box3().setFromObject(obj); const s0 = b0.getSize(new THREE.Vector3());
+        obj.scale.setScalar(1.85 / (s0.y || 1));
+        obj.rotation.y = -Math.PI / 2;
+        obj.updateMatrixWorld(true);
+        const b = new THREE.Box3().setFromObject(obj); const c = b.getCenter(new THREE.Vector3());
+        obj.position.set(15.88 - c.x, -b.min.y, -0.02 - c.z);
+        officeScene.add(softenMetal(obj));
+      }, undefined, (e) => console.warn('fridge fail', e));
+      // кулер у двери серверной
+      bx(0.46, 1.04, 0.46, 13.15, 0.52, -3.35, new THREE.MeshStandardMaterial({ color: 0xe8e8ea, roughness: 0.5 }));
+      bx(0.3, 0.42, 0.03, 13.15, 0.6, -3.1, new THREE.MeshStandardMaterial({ color: 0x14161a, emissive: 0x223344, emissiveIntensity: 0.7 }));
+      cyl(0.225, 0.225, 0.55, 13.15, 1.32, -3.35, new THREE.MeshStandardMaterial({ color: 0x7fb8e8, roughness: 0.12, transparent: true, opacity: 0.72 }), 18);
+      cyl(0.13, 0.13, 0.07, 13.15, 1.63, -3.35, furnDarkMat, 12);
+
+      // ===== Санузел =====
+      gltfLoader.load('models/psx_toilet_dirty.glb', (gltf) => {
+        const obj = gltf.scene; obj.updateMatrixWorld(true);
+        const b0 = new THREE.Box3().setFromObject(obj); const s0 = b0.getSize(new THREE.Vector3());
+        obj.scale.setScalar(0.78 / (s0.y || 1));
+        obj.rotation.y = Math.PI;
+        obj.updateMatrixWorld(true);
+        const b = new THREE.Box3().setFromObject(obj); const c = b.getCenter(new THREE.Vector3());
+        obj.position.set(15.3 - c.x, -b.min.y, 3.65 - c.z);
+        officeScene.add(obj);
+      }, undefined, (e) => console.warn('toilet fail', e));
+      gltfLoader.load('models/sink.glb', (gltf) => {
+        const obj = gltf.scene; obj.updateMatrixWorld(true);
+        const b0 = new THREE.Box3().setFromObject(obj); const s0 = b0.getSize(new THREE.Vector3());
+        obj.scale.setScalar(0.85 / (s0.y || 1));
+        obj.rotation.y = Math.PI;
+        obj.updateMatrixWorld(true);
+        const b = new THREE.Box3().setFromObject(obj); const c = b.getCenter(new THREE.Vector3());
+        obj.position.set(12.55 - c.x, -b.min.y, 4.6 - c.z);
+        officeScene.add(softenMetal(obj));
+      }, undefined, (e) => console.warn('sink fail', e));
+      bx(0.32, 0.5, 0.32, 16.05, 0.25, 4.9, furnDarkMat);
+
+      // ===== Ресепшн и вход =====
+      const mat2 = new THREE.Mesh(new THREE.PlaneGeometry(2.9, 1.65), new THREE.MeshStandardMaterial({ color: 0x14161c, roughness: 1 }));
+      mat2.rotation.x = -Math.PI / 2; mat2.position.set(3.6, 0.013, 3.9); officeScene.add(mat2);
+      bx(2.7, 0.78, 0.62, 7.3, 0.39, 3.98, new THREE.MeshStandardMaterial({ color: 0xb8ac92, roughness: 0.6 }));
+      bx(2.7, 0.72, 0.16, 7.3, 1.14, 4.24, new THREE.MeshStandardMaterial({ color: 0x1c1e24, roughness: 0.7 }));
+      const scrR = new THREE.Mesh(new THREE.PlaneGeometry(0.55, 0.34), new THREE.MeshStandardMaterial({ color: 0x10131c, emissive: 0x27324f, emissiveIntensity: 1.2 }));
+      scrR.position.set(6.75, 1.21, 3.945); scrR.rotation.y = Math.PI; officeScene.add(scrR);
+      bx(0.09, 0.14, 0.09, 6.75, 0.99, 4.0, furnDarkMat);
+      cyl(0.05, 0.04, 0.1, 8.28, 0.85, 3.98, potMat2, 8);
+      const budR = new THREE.Mesh(new THREE.SphereGeometry(0.08, 8, 6), leafMat2);
+      budR.scale.set(1, 0.75, 1); budR.position.set(8.28, 0.93, 3.98); officeScene.add(budR);
+      bx(0.28, 0.48, 0.42, 6.28, 1.02, 4.2, furnDarkMat);
+      // вешалка
+      cyl(0.32, 0.32, 0.045, 8.62, 0.023, 4.55, furnDarkMat, 16);
+      cyl(0.035, 0.04, 1.78, 8.62, 0.89, 4.55, new THREE.MeshStandardMaterial({ color: 0x2a2c33, roughness: 0.35, metalness: 0.6 }), 10);
+      const hookMat = furnDarkMat;
+      [[0, 0], [Math.PI / 2, 0.09], [Math.PI, -0.09], [3 * Math.PI / 2, 0]].forEach(([a]) => {
+        const hook = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.36, 6), hookMat);
+        hook.position.set(8.62 + Math.sin(a) * 0.16, 1.58, 4.55 + Math.cos(a) * 0.16);
+        hook.rotation.z = Math.PI / 2.7; hook.rotation.y = a; officeScene.add(hook);
+      });
+      // двустворчатая дверь входа (примитивы, открыта внутрь)
+      const doorLeafMat = new THREE.MeshStandardMaterial({ color: 0x23262c, roughness: 0.6, metalness: 0.2 });
+      bx(1.02, 2.28, 0.07, 2.6, 1.14, 4.62, doorLeafMat).rotation.y = 0.78;
+      bx(1.02, 2.28, 0.07, 4.6, 1.14, 4.62, doorLeafMat).rotation.y = -0.78;
+      // таблички у входа — FINDING: уже есть знак ВЫХОД выше
+
 
       // ===== Двери офиса — GLB models/metal_door__game_ready.glb =====
       gltfLoader.load('models/metal_door__game_ready.glb', (gltf) => {
@@ -2740,8 +2902,7 @@
           officeScene.add(softenMetal(inst));
           if (keepRef) state.officeServerDoor = inst;
         };
-        placeDoor(11.17, 0.8, -Math.PI / 2, 2.15, true);  // СЕРВЕРНАЯ (пока замкнута)
-        placeDoor(0, 5.13, Math.PI, 2.3);                  // ВЫХОД
+        placeDoor(12.05, -4.4, Math.PI, 2.02, true);      // СЕРВЕРНАЯ (пока замкнута)
       }, undefined, (e) => console.warn('metal_door fail', e));
 
       const mkDoor = (x, nameText, subText) => {
@@ -2750,12 +2911,14 @@
           new THREE.PlaneGeometry(0.72, 0.36),
           new THREE.MeshStandardMaterial({ map: signTex, emissive: 0xffffff, emissiveMap: signTex, emissiveIntensity: 0.35, roughness: 0.6 })
         );
-        sign.position.set(x, 2.42, -4.88); officeScene.add(sign);
+        sign.position.set(x, 2.44, -4.32); officeScene.add(sign);
       };
-      mkDoor(-5.9, 'О. СЕРГЕЕВ', 'тимлид · кабинет 204');
-      mkDoor(-1.3, 'М. КОВАЛЁВА', 'HR · кабинет 202');
-      mkDoor(3.3, 'Д. АРТЕМЬЕВ', 'системный администратор · кабинет 201');
-      mkDoor(10.0, 'ПЕРЕГОВОРНАЯ', 'только по заявке');
+      mkDoor(-2.15, 'КАБ. №1', 'кабинет начальника');
+      mkDoor(4.0, 'КАБ. №2', 'кабинет начальника');
+      mkDoor(5.4, 'КАБ. №3', 'кабинет начальника');
+      const meetSignTex = makeLabelTex('ПЕРЕГОВОРНАЯ', '', '#d8c47a');
+      const meetSign = new THREE.Mesh(new THREE.PlaneGeometry(0.72, 0.36), new THREE.MeshStandardMaterial({ map: meetSignTex, emissive: 0xffffff, emissiveMap: meetSignTex, emissiveIntensity: 0.4 }));
+      meetSign.position.set(-1.66, 2.42, -3.15); meetSign.rotation.y = Math.PI / 2; officeScene.add(meetSign);
 
       // Стойки внутри серверной — GLB models/server_box.glb
       gltfLoader.load('models/server_box.glb', (gltf) => {
@@ -2765,63 +2928,52 @@
         const pSize = pBox.getSize(new THREE.Vector3());
         const k = 2.15 / pSize.y; // стойка ~2.15 м высотой
         proto.scale.setScalar(k);
-        const rackPos = [[12.2, -2.4], [13.3, -2.4], [14.4, -2.4], [12.2, -4.05], [13.3, -4.05]];
-        const ledMats = [0x39ff88, 0xffb340, 0x39ff88, 0x39ff88, 0xff5a5a];
-        rackPos.forEach(([x, z], i) => {
+        const rackPos = [[10.95, -7.2, Math.PI / 2], [15.9, -7.2, -Math.PI / 2]];
+        rackPos.forEach(([x, z, ry], i) => {
           const inst = proto.clone(true);
-          inst.rotation.y = -Math.PI / 2; // дверка стойки — к двери/окну (на запад)
+          inst.rotation.y = ry; // дверка внутрь комнаты
           inst.updateMatrixWorld(true);
           const b = new THREE.Box3().setFromObject(inst);
           const c = b.getCenter(new THREE.Vector3());
           inst.position.set(x - c.x, -b.min.y, z - c.z);
           officeScene.add(softenMetal(inst));
-          // светодиодная полоса на передней панели стойки (мигает зелёным/янтарным)
           const led = new THREE.Mesh(
             new THREE.BoxGeometry(0.05, 0.035, 0.9),
-            new THREE.MeshStandardMaterial({ color: ledMats[i % ledMats.length], emissive: ledMats[i % ledMats.length], emissiveIntensity: 2.4 })
+            new THREE.MeshStandardMaterial({ color: 0x39ff88, emissive: 0x39ff88, emissiveIntensity: 2.4 })
           );
-          led.position.set(x - 0.62, 1.55 + (i % 3) * 0.18, z);
+          led.position.set(x + (i === 0 ? 0.6 : -0.6), 1.55 + i * 0.18, z);
           officeScene.add(led);
         });
-        // тестовый стенд Д. Артемьева в его кабинете (201)
+        // тестовый стенд в кабинете №3
         const testRack = proto.clone(true);
         testRack.rotation.y = Math.PI * 0.75;
         testRack.updateMatrixWorld(true);
         const tb = new THREE.Box3().setFromObject(testRack);
         const tc = tb.getCenter(new THREE.Vector3());
-        testRack.position.set(1.62 - tc.x, -tb.min.y, -9.5 - tc.z);
+        testRack.position.set(9.35 - tc.x, -tb.min.y, -9.45 - tc.z);
         officeScene.add(softenMetal(testRack));
       }, undefined, (e) => console.warn('server_box fail', e));
-      const srvGlow = new THREE.PointLight(0x86c8ff, 55, 10);
-      const ledGlow = new THREE.PointLight(0x5aff8a, 18, 7);
-      ledGlow.position.set(13.3, 1.5, -0.6); officeScene.add(ledGlow);
-      srvGlow.position.set(13.3, 2.2, -3.2); officeScene.add(srvGlow);
+      const srvGlow = new THREE.PointLight(0x86c8ff, 55, 11);
+      const ledGlow = new THREE.PointLight(0x5aff8a, 18, 8);
+      ledGlow.position.set(13.4, 1.5, -6.2); officeScene.add(ledGlow);
+      srvGlow.position.set(13.4, 2.2, -7.3); officeScene.add(srvGlow);
       // Дверь серверной — GLB (ставится выше в блоке дверей)
       const srvSignTex = makeLabelTex('СЕРВЕРНАЯ', 'только по заявке', '#e06c5a');
       const srvSign = new THREE.Mesh(
         new THREE.PlaneGeometry(0.8, 0.4),
         new THREE.MeshStandardMaterial({ map: srvSignTex, emissive: 0xffffff, emissiveMap: srvSignTex, emissiveIntensity: 0.4 })
       );
-      srvSign.position.set(11.13, 2.36, 0.8); srvSign.rotation.y = -Math.PI / 2; officeScene.add(srvSign);
+      srvSign.position.set(12.05, 2.33, -4.32); srvSign.rotation.y = 0; officeScene.add(srvSign);
 
       // ===== Растения и плакат =====
       const potMat = new THREE.MeshStandardMaterial({ color: 0x9a4632, roughness: 0.6 });
       const leafMat = new THREE.MeshStandardMaterial({ color: 0x2e5d33, roughness: 0.9 });
-      [[5.6, -4.2], [-7.3, -4.2]].forEach(([x, z]) => {
+      [[-7.55, -9.55], [4.05, -9.55], [5.4, -9.55], [-7.6, -3.65], [-7.6, 4.55], [10.85, -3.4], [16.0, 0.35]].forEach(([x, z]) => {
         const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.17, 0.42, 14), potMat);
         pot.position.set(x, 0.21, z); officeScene.add(pot);
         const leaves = new THREE.Mesh(new THREE.ConeGeometry(0.38, 0.95, 10), leafMat);
         leaves.position.set(x, 0.92, z); officeScene.add(leaves);
       });
-      const posterTex = makePosterTex();
-      const poster = new THREE.Mesh(
-        new THREE.PlaneGeometry(1.5, 1.85),
-        new THREE.MeshStandardMaterial({ map: posterTex, emissive: 0xffffff, emissiveMap: posterTex, emissiveIntensity: 0.25, roughness: 0.8 })
-      );
-      poster.position.set(16.33, 1.55, -1.0); poster.rotation.y = -Math.PI / 2; officeScene.add(poster);
-      const clockTex = makeClockTex();
-      const clockMesh = new THREE.Mesh(new THREE.CircleGeometry(0.32, 32), new THREE.MeshStandardMaterial({ map: clockTex, roughness: 0.5 }));
-      clockMesh.position.set(0, 2.4, -10.13); officeScene.add(clockMesh);
 
       // ===== Выход (юг, центр); дверь — GLB models/metal_door__game_ready.glb =====
       const exitSignTex = makeLabelTex('ВЫХОД', '', '#7fd0a0');
@@ -2829,138 +2981,81 @@
         new THREE.PlaneGeometry(0.6, 0.3),
         new THREE.MeshStandardMaterial({ map: exitSignTex, emissive: 0xffffff, emissiveMap: exitSignTex, emissiveIntensity: 0.7 })
       );
-      exitSign.position.set(0, 2.46, 4.90); exitSign.rotation.y = Math.PI; officeScene.add(exitSign);
+      exitSign.position.set(3.6, 2.46, 5.12); exitSign.rotation.y = Math.PI; officeScene.add(exitSign);
 
-      // ===== Кабинеты за стеклом =====
-      const furnTopMat = new THREE.MeshStandardMaterial({ color: 0x5d5346, roughness: 0.55 });
-      const furnDarkMat = new THREE.MeshStandardMaterial({ color: 0x23262c, roughness: 0.55, metalness: 0.35 });
-      const furnGreenMat = new THREE.MeshStandardMaterial({ color: 0x2e4636, roughness: 0.55, metalness: 0.3 });
-      const furnScreenOn = new THREE.MeshStandardMaterial({ color: 0x10131c, roughness: 0.2, emissive: 0x27324f, emissiveIntensity: 1.35 });
-      const paperMat = new THREE.MeshStandardMaterial({ color: 0xf2efe6, roughness: 0.9 });
-      const bx = (w, h, d, x, y, z, mat) => {
-        const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
-        m.position.set(x, y, z); officeScene.add(m); return m;
-      };
-      const cyl = (rTop, rBot, h, x, y, z, mat, seg = 18) => {
-        const m = new THREE.Mesh(new THREE.CylinderGeometry(rTop, rBot, h, seg), mat);
-        m.position.set(x, y, z); officeScene.add(m); return m;
-      };
-      const mkBoardTex = (strokes) => {
-        const c = document.createElement('canvas'); c.width = 512; c.height = 288;
-        const g = c.getContext('2d');
-        g.fillStyle = '#eef0ee'; g.fillRect(0, 0, 512, 288);
-        g.strokeStyle = '#3a4152'; g.lineWidth = 3; g.lineCap = 'round';
-        strokes(g);
-        const t = new THREE.CanvasTexture(c); return t;
-      };
-      const boardTexA = mkBoardTex(g => {
-        g.strokeRect(30, 30, 140, 90); g.strokeRect(30, 150, 100, 90);
-        g.beginPath(); g.moveTo(210, 60); g.bezierCurveTo(280, 20, 330, 110, 470, 70); g.stroke();
-        g.font = 'bold 26px Arial'; g.fillStyle = '#3a4152'; g.fillText('Q1?!', 300, 210);
+      // ===== Кабинеты начальников =====
+      // --- Кабинет №1 ---
+      bx(2.15, 0.07, 0.95, -4.95, 0.75, -8.8, furnOakMat);          // стол
+      bx(0.08, 0.72, 0.85, -5.95, 0.38, -8.8, furnTopMat);
+      bx(0.08, 0.72, 0.85, -2.95, 0.38, -8.8, furnTopMat);
+      bx(0.45, 0.55, 0.6, -3.4, 0.28, -8.78, furnDarkMat);          // тумба
+      mkMonitor(-4.95, -8.83, 0, true);
+      bx(0.3, 0.04, 0.2, -5.6, 0.795, -8.75, furnPaper);            // бумаги
+      bx(0.34, 0.13, 0.05, -5.15, 0.86, -9.0, furnDarkMat);         // телефон
+      mkChair(-4.95, -9.62, 0);                                     // кресло руководителя
+      bx(1.9, 0.42, 0.85, -6.9, 0.32, -5.3, furnSofaMat);           // диван
+      bx(1.9, 0.5, 0.18, -6.9, 0.68, -5.68, furnSofaMat);           // спинка дивана
+      cyl(0.3, 0.3, 0.05, -5.3, 0.42, -5.35, furnTopMat, 16);       // столик
+      cyl(0.07, 0.09, 0.4, -5.3, 0.2, -5.35, furnDarkMat, 12);
+      bx(0.62, 0.42, 0.62, -2.75, 0.26, -5.35, furnSofaMat);        // кресло
+      bx(0.48, 0.82, 2.5, -2.12, 0.41, -8.3, furnTopMat);           // credenza
+      bx(0.1, 0.3, 0.34, -2.12, 0.97, -9.15, furnPaper);            // папки
+      // --- Кабинет №2 ---
+      bx(2.1, 0.07, 0.9, 1.4, 0.75, -8.8, furnOakMat);
+      bx(0.07, 0.72, 0.8, 0.42, 0.37, -8.8, furnTopMat);
+      bx(0.07, 0.72, 0.8, 2.38, 0.37, -8.8, furnTopMat);
+      mkMonitor(1.4, -8.83, 0, true);
+      bx(0.3, 0.035, 0.22, 0.82, 0.795, -8.78, furnPaper);
+      const urgent2 = bx(0.26, 0.055, 0.18, 1.95, 0.8, -8.72, new THREE.MeshStandardMaterial({ color: 0xb03030, roughness: 0.6 }));
+      urgent2.rotation.y = 0.3;
+      mkChair(1.4, -9.62, 0);
+      cyl(0.5, 0.5, 0.05, 1.0, 0.42, -5.5, furnTopMat, 22);         // круглый стол
+      cyl(0.09, 0.11, 0.4, 1.0, 0.21, -5.5, furnDarkMat, 12);
+      bx(0.6, 0.42, 0.6, -0.7, 0.26, -5.42, furnSofaMat);           // кресла
+      bx(0.6, 0.42, 0.6, 2.7, 0.26, -5.42, furnSofaMat);
+      [-1.25, -0.68].forEach((x) => bx(0.55, 1.26, 0.5, x, 0.63, -6.28, new THREE.MeshStandardMaterial({ color: 0x33503f, roughness: 0.5, metalness: 0.4 })));
+      bx(0.48, 0.82, 2.3, 4.0, 0.41, -8.55, furnTopMat);            // credenza
+      // --- Кабинет №3 ---
+      bx(2.1, 0.07, 0.9, 7.5, 0.75, -8.8, furnDarkMat);             // верстак
+      bx(0.07, 0.72, 0.85, 6.5, 0.37, -8.8, furnDarkMat);
+      bx(0.07, 0.72, 0.85, 8.5, 0.37, -8.8, furnDarkMat);
+      mkMonitor(6.95, -8.83, 0, true);
+      mkMonitor(8.05, -8.83, 0, true);
+      bx(0.42, 0.025, 0.16, 7.5, 0.78, -8.52, new THREE.MeshStandardMaterial({ color: 0x2f333c, roughness: 0.6 }));
+      mkChair(7.5, -9.62, 0);
+      bx(1.9, 0.42, 0.85, 5.7, 0.32, -5.35, furnSofaMat);           // диван
+      bx(1.9, 0.5, 0.17, 5.7, 0.68, -5.69, furnSofaMat);
+      cyl(0.52, 0.52, 0.05, 7.3, 0.42, -5.4, furnTopMat, 22);       // круглый стол
+      cyl(0.09, 0.11, 0.4, 7.3, 0.21, -5.4, furnDarkMat, 12);
+      bx(0.48, 0.82, 2.4, 10.0, 0.41, -8.5, furnTopMat);            // credenza
+      [1.5, 1.9].forEach((y) => bx(1.6, 0.05, 0.36, 9.95, y, -6.32, furnTopMat));
+      [[0x39424e, 0], [0x513b3b, 1]].forEach(([col, k2], i) => {
+        bx(0.18, 0.23, 0.3, 9.6 + k2 * 0.5, 1.65, -6.32, new THREE.MeshStandardMaterial({ color: col, roughness: 0.5, metalness: 0.4 }));
       });
-      const boardTexD = mkBoardTex(g => {
-        g.font = 'bold 30px Arial'; g.fillStyle = '#33415c'; g.fillText('ПЛАН', 30, 50);
-        [70, 120, 170, 220].forEach((y, i) => { g.beginPath(); g.moveTo(30, y); g.lineTo(480, y); g.stroke(); g.fillText(String(i + 1) + '.', 30, y - 8); });
-      });
-      const patternTex = (() => {
-        const c = document.createElement('canvas'); c.width = 256; c.height = 144;
-        const g = c.getContext('2d');
-        const bars = ['#c0c0c0', '#c0c000', '#00c0c0', '#00c000', '#c000c0', '#c00000', '#0000c0'];
-        bars.forEach((col, i) => { g.fillStyle = col; g.fillRect(Math.floor(i * 256 / 7), 0, Math.ceil(256 / 7), 144); });
-        return new THREE.CanvasTexture(c);
-      })();
-      // --- Кабинет 204 · О. Сергеев (тимлид) ---
-      bx(1.9, 0.06, 0.95, -5.9, 0.74, -9.15, furnTopMat);            // столешница
-      bx(0.06, 0.72, 0.85, -6.78, 0.37, -9.15, furnTopMat);          // боковина
-      bx(0.4, 0.55, 0.6, -5.25, 0.28, -9.1, furnDarkMat);            // тумба с выдвижными
-      bx(0.6, 0.36, 0.05, -5.9, 1.06, -9.38, furnScreenOn);          // монитор
-      bx(0.09, 0.16, 0.09, -5.9, 0.83, -9.36, furnDarkMat);          // ножка монитора
-      cyl(0.26, 0.26, 0.07, -5.9, 0.49, -8.32, furnDarkMat);         // сиденье
-      bx(0.4, 0.55, 0.07, -5.9, 0.82, -8.12, furnDarkMat);           // спинка
-      cyl(0.035, 0.035, 0.42, -5.9, 0.23, -8.32, furnDarkMat, 10);   // стойка стула
-      const boardA = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 0.95), new THREE.MeshStandardMaterial({ map: boardTexA, roughness: 0.6 }));
-      boardA.position.set(-6.4, 1.75, -10.16); officeScene.add(boardA);
-      bx(1.5, 0.05, 0.32, -4.35, 2.05, -10.0, furnTopMat);           // полка
-      ['#7a3b3b', '#3b5a7a', '#3b7a4d', '#6b6b2e', '#54406e'].forEach((col, i) => {
-        bx(0.09, 0.34, 0.22, -4.95 + i * 0.17, 2.24, -10.0, new THREE.MeshStandardMaterial({ color: col, roughness: 0.7 }));
-      });
-      cyl(0.2, 0.15, 0.4, -3.95, 0.2, -9.6, new THREE.MeshStandardMaterial({ color: 0x9a4632, roughness: 0.6 }), 14);
-      const leafA = new THREE.Mesh(new THREE.ConeGeometry(0.36, 0.9, 10), leafMat); leafA.position.set(-3.95, 0.88, -9.6); officeScene.add(leafA);
-      // --- Кабинет 202 · М. Ковалёва (HR) ---
-      bx(1.7, 0.06, 0.85, -1.3, 0.74, -9.15, furnTopMat);
-      bx(0.06, 0.72, 0.8, -2.12, 0.37, -9.15, furnTopMat);
-      bx(0.06, 0.72, 0.8, -0.48, 0.37, -9.15, furnTopMat);
-      bx(0.55, 0.4, 0.35, -1.85, 0.97, -9.1, furnDarkMat);           // монитор-стойка (без)
-      bx(0.56, 0.34, 0.05, -1.3, 1.05, -9.34, furnScreenOn);
-      bx(0.09, 0.15, 0.09, -1.3, 0.83, -9.32, furnDarkMat);
-      cyl(0.26, 0.26, 0.07, -1.3, 0.49, -8.38, furnDarkMat);
-      bx(0.4, 0.52, 0.07, -1.3, 0.8, -8.18, furnDarkMat);
-      cyl(0.035, 0.035, 0.42, -1.3, 0.23, -8.38, furnDarkMat, 10);
-      // стопки бумаг и «СРОЧНО»
-      [[-1.75, 0.80], [-1.62, 0.78], [-1.7, 0.84]].forEach(([x, y]) => bx(0.3, 0.035, 0.22, x, y, -9.05, paperMat));
-      const urgent = bx(0.24, 0.05, 0.17, -0.95, 0.79, -9.02, new THREE.MeshStandardMaterial({ color: 0xb03030, roughness: 0.6 }));
-      urgent.rotation.y = 0.3;
-      // картотеки
-      const cabMat = new THREE.MeshStandardMaterial({ color: 0x33503f, roughness: 0.5, metalness: 0.4 });
-      [-3.28, -2.62].forEach((x) => {
-        bx(0.56, 1.28, 0.5, x, 0.64, -6.35, cabMat);
-        [0.32, 0.64, 0.96].forEach((y) => bx(0.5, 0.02, 0.52, x, y, -6.34, furnDarkMat));
-      });
-      cyl(0.2, 0.15, 0.4, 0.5, 0.2, -9.6, new THREE.MeshStandardMaterial({ color: 0x9a4632, roughness: 0.6 }), 14);
-      const leafB = new THREE.Mesh(new THREE.ConeGeometry(0.36, 0.9, 10), leafMat); leafB.position.set(0.5, 0.88, -9.6); officeScene.add(leafB);
-      const certTex = makeLabelTex('ДИПЛОМ', 'HR · 2024', '#d8c47a');
-      const cert = new THREE.Mesh(new THREE.PlaneGeometry(0.55, 0.4), new THREE.MeshStandardMaterial({ map: certTex, roughness: 0.6, emissive: 0xffffff, emissiveMap: certTex, emissiveIntensity: 0.25 }));
-      cert.position.set(-1.3, 1.78, -10.16); officeScene.add(cert);
-      // --- Кабинет 201 · Д. Артемьев (сисадмин) ---
-      bx(2.0, 0.07, 0.9, 3.3, 0.78, -9.2, furnDarkMat);              // верстак
-      bx(0.08, 0.74, 0.85, 2.38, 0.38, -9.2, furnDarkMat);
-      bx(0.08, 0.74, 0.85, 4.22, 0.38, -9.2, furnDarkMat);
-      bx(0.5, 0.3, 0.05, 2.92, 1.12, -9.38, furnScreenOn);           // монитор 1
-      bx(0.5, 0.3, 0.05, 3.68, 1.12, -9.38, furnScreenOn);           // монитор 2
-      bx(0.42, 0.025, 0.16, 3.3, 0.845, -9.12, new THREE.MeshStandardMaterial({ color: 0x2f333c, roughness: 0.6 })); // клавиатура
-      cyl(0.24, 0.24, 0.07, 3.3, 0.5, -8.42, furnDarkMat);
-      cyl(0.035, 0.035, 0.42, 3.3, 0.25, -8.42, furnDarkMat, 10);
-      // полки с «железом»
-      [1.55, 1.95, 2.35].forEach((y) => bx(1.5, 0.05, 0.38, 4.72, y, -10.0, furnTopMat));
-      const equipCols = [0x39424e, 0x39424e, 0x513b3b, 0x3b513b, 0x2e333d, 0x39424e, 0x513b3b];
-      equipCols.forEach((col, i) => {
-        const shelf = i < 3 ? 1.55 : i < 6 ? 1.95 : 2.35;
-        bx(0.16, 0.22, 0.3, 4.22 + (i % 3) * 0.32, shelf + 0.14, -10.0, new THREE.MeshStandardMaterial({ color: col, roughness: 0.5, metalness: 0.4 }));
-      });
-      bx(0.3, 0.16, 0.28, 4.72, 2.47, -10.0, new THREE.MeshStandardMaterial({ color: 0xb03030, roughness: 0.5 })); // ИБП (красный)
+      bx(0.18, 0.23, 0.3, 9.85, 2.05, -6.32, new THREE.MeshStandardMaterial({ color: 0x3b513b, roughness: 0.5, metalness: 0.4 }));
+      bx(0.28, 0.15, 0.27, 10.05, 2.37, -6.32, new THREE.MeshStandardMaterial({ color: 0xb03030, roughness: 0.5 })); // ИБП
       // коробки
       gltfLoader.load('models/boxes.glb', (gltf) => {
         const o = gltf.scene; o.updateMatrixWorld(true);
         const b = new THREE.Box3().setFromObject(o); const s = new THREE.Vector3(); b.getSize(s);
-        const k = 1.0 / Math.max(s.x, s.y, s.z, 0.001);
-        o.scale.setScalar(k); o.position.set(4.95, 0.02 - b.min.y * k, -8.35);
+        const k = 0.9 / Math.max(s.x, s.y, s.z, 0.001);
+        o.scale.setScalar(k); o.position.set(5.3, 0.02 - b.min.y * k, -9.3);
         o.rotation.y = 0.5; officeScene.add(o);
       }, undefined, (e) => console.warn('boxes fail', e));
-      // --- ПЕРЕГОВОРНАЯ ---
-      bx(3.8, 0.07, 1.5, 10.0, 0.76, -7.6, furnTopMat);              // длинный стол
-      bx(0.35, 0.72, 1.1, 8.5, 0.37, -7.6, furnDarkMat);
-      bx(0.35, 0.72, 1.1, 11.5, 0.37, -7.6, furnDarkMat);
-      const chairAt = (x, z, facing) => {
-        cyl(0.25, 0.25, 0.07, x, 0.48, z, furnDarkMat);
-        const back = bx(0.38, 0.5, 0.06, x, 0.78, z + (facing === '+z' ? -0.21 : 0.21), furnDarkMat);
-        cyl(0.032, 0.032, 0.43, x, 0.23, z, furnDarkMat, 10);
-      };
-      [8.8, 9.7, 10.6, 11.5].forEach((x) => chairAt(x, -6.55, '+z'));
-      [8.8, 9.7, 10.6, 11.5].forEach((x) => chairAt(x, -8.65, '-z'));
-      // экран на стене + тест-плашка
-      bx(2.1, 1.25, 0.08, 10.0, 1.78, -10.1, furnDarkMat);
-      const screen = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 1.05), new THREE.MeshStandardMaterial({ map: patternTex, emissive: 0xffffff, emissiveMap: patternTex, emissiveIntensity: 0.35 }));
-      screen.position.set(10.0, 1.78, -10.05); officeScene.add(screen);
-      // маркерная доска на восточной стене
-      const boardD = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 1.05), new THREE.MeshStandardMaterial({ map: boardTexD, roughness: 0.6 }));
-      boardD.position.set(16.34, 1.7, -7.6); boardD.rotation.y = -Math.PI / 2; officeScene.add(boardD);
-      bx(2.0, 0.62, 0.45, 6.35, 0.31, -9.85, furnTopMat);            // credenza
-      bx(0.16, 0.05, 0.16, 5.9, 0.65, -9.85, paperMat);
-      bx(0.16, 0.05, 0.16, 6.75, 0.65, -9.85, paperMat);
-      cyl(0.2, 0.15, 0.4, 6.1, 0.2, -5.6, new THREE.MeshStandardMaterial({ color: 0x9a4632, roughness: 0.6 }), 14);
-      const leafD = new THREE.Mesh(new THREE.ConeGeometry(0.36, 0.9, 10), leafMat); leafD.position.set(6.1, 0.88, -5.6); officeScene.add(leafD);
-      cyl(0.2, 0.15, 0.4, 15.9, 0.2, -9.9, new THREE.MeshStandardMaterial({ color: 0x9a4632, roughness: 0.6 }), 14);
-      const leafE = new THREE.Mesh(new THREE.ConeGeometry(0.36, 0.9, 10), leafMat); leafE.position.set(15.9, 0.88, -9.9); officeScene.add(leafE);
+      // --- Серверная ---
+      const srvC = document.createElement('canvas'); srvC.width = srvC.height = 128;
+      const sgr = srvC.getContext('2d');
+      sgr.fillStyle = '#20242c'; sgr.fillRect(0, 0, 128, 128);
+      sgr.strokeStyle = '#2c313c'; sgr.lineWidth = 2;
+      sgr.strokeRect(0, 0, 64, 64); sgr.strokeRect(64, 0, 64, 64);
+      sgr.strokeRect(64, 64, 64, 64); sgr.strokeRect(0, 64, 64, 64);
+      const srvFloorTex = new THREE.CanvasTexture(srvC);
+      srvFloorTex.wrapS = srvFloorTex.wrapT = THREE.RepeatWrapping; srvFloorTex.repeat.set(3, 3);
+      const srvFloor = new THREE.Mesh(new THREE.PlaneGeometry(5.8, 5.7), new THREE.MeshStandardMaterial({ map: srvFloorTex, roughness: 0.7 }));
+      srvFloor.rotation.x = -Math.PI / 2; srvFloor.position.set(13.45, 0.009, -7.3); officeScene.add(srvFloor);
+      bx(0.72, 1.6, 0.72, 11.0, 0.8, -9.55, new THREE.MeshStandardMaterial({ color: 0xd8d8d2, roughness: 0.4 }));
+      bx(0.72, 1.6, 0.72, 15.9, 0.8, -9.55, new THREE.MeshStandardMaterial({ color: 0xd8d8d2, roughness: 0.4 }));
+
       // --- Люди (персонажи офиса) ---
       const mkPerson = (o) => {
         const g = new THREE.Group();
@@ -2996,19 +3091,19 @@
         state.npcs.push({ root: g, baseY: 0, phase: Math.random() * 6.28 });
         return g;
       };
-      // О. Сергеев · тимлид — за своим столом
-      mkPerson({ x: -5.9, z: -8.32, yaw: Math.PI, sitting: true, skin: 0xe8b58e, shirt: 0x2e4a68, pants: 0x2a2d34, hair: 0x2b2118 });
-      // М. Ковалёва · HR — за столом
-      mkPerson({ x: -1.3, z: -8.38, yaw: Math.PI, sitting: true, skin: 0xf0c8a8, shirt: 0x8a3b62, pants: 0x3a3540, hair: 0xc9a44a });
-      // Д. Артемьев · сисадмин — за верстаком
-      mkPerson({ x: 3.3, z: -8.42, yaw: Math.PI, sitting: true, skin: 0xd9a376, shirt: 0x3a3d44, pants: 0x23262c, hair: 0x111111 });
-      // Лена · бухгалтерия — в open-space
-      mkPerson({ x: -4.6, z: -1.42, yaw: Math.PI, sitting: true, skin: 0xe8b58e, shirt: 0x2e5d33, pants: 0x33383f, hair: 0x402b1d });
+      // О. Сергеев · тимлид — кабинет №1
+      mkPerson({ x: -4.95, z: -9.66, yaw: 0, sitting: true, skin: 0xe8b58e, shirt: 0x2e4a68, pants: 0x2a2d34, hair: 0x2b2118 });
+      // М. Ковалёва · HR — кабинет №2
+      mkPerson({ x: 1.4, z: -9.66, yaw: 0, sitting: true, skin: 0xf0c8a8, shirt: 0x8a3b62, pants: 0x3a3540, hair: 0xc9a44a });
+      // Д. Артемьев · сисадмин — кабинет №3
+      mkPerson({ x: 7.5, z: -9.66, yaw: 0, sitting: true, skin: 0xd9a376, shirt: 0x3a3d44, pants: 0x23262c, hair: 0x111111 });
+      // Лена · бухгалтерия — open-space (кластер 2)
+      mkPerson({ x: 3.6, z: -1.0, yaw: Math.PI / 2, sitting: true, skin: 0xe8b58e, shirt: 0x2e5d33, pants: 0x33383f, hair: 0x402b1d });
       // Тим · стажёр — ходит по опенспейсу (маршрут закольцован)
-      const tim = mkPerson({ x: 2.6, z: -0.4, yaw: 0, sitting: false, skin: 0xf0c8a8, shirt: 0xb87a26, pants: 0x2a2d34, hair: 0x6e4a1f });
+      const tim = mkPerson({ x: 2.7, z: 2.3, yaw: 0, sitting: false, skin: 0xf0c8a8, shirt: 0xb87a26, pants: 0x2a2d34, hair: 0x6e4a1f });
       state.npcs[state.npcs.length - 1].walkPath = [
-        { x: 2.6, z: -0.4 }, { x: 4.8, z: 0.7 }, { x: 3.4, z: 3.4 }, { x: 0.2, z: 4.1 },
-        { x: -3.0, z: 3.5 }, { x: -5.2, z: 0.8 }, { x: -3.2, z: -3.1 }, { x: 0.6, z: -0.7 }
+        { x: 2.7, z: 2.3 }, { x: 7.3, z: 1.9 }, { x: 10.4, z: 0.2 }, { x: 9.4, z: -3.3 },
+        { x: 5.0, z: -3.35 }, { x: 0.7, z: -3.3 }, { x: -1.2, z: -1.4 }, { x: -1.2, z: 2.4 }
       ];
       state.npcs[state.npcs.length - 1].walkIdx = 0;
       state.npcs[state.npcs.length - 1].pauseT = 0;
@@ -3023,37 +3118,62 @@
           col.push({ x: x0 + (x1 - x0) * t, z: z0 + (z1 - z0) * t, r });
         }
       };
-      // рабочие места open-space
-      [[-4.6, -2.2], [-2.2, -2.2], [0.2, -2.2], [2.6, -2.2], [-4.6, 1.9], [-2.2, 1.9], [0.2, 1.9], [2.4, 1.9]]
-        .forEach(([x, z]) => col.push({ x, z, r: 1.15 }));
-      // стеклянный фасад z=-5 (Segments между дверными проёмами)
-      [[-8.2, -6.52], [-5.28, -1.92], [-0.68, 2.68], [3.92, 9.38], [10.62, 16.4]]
-        .forEach(([a, b]) => chain(a, -5, b, -5, 0.8, 0.55));
-      // перегородки кабинетов
-      chain(-3.6, -5, -3.6, -10.2, 0.8, 0.55);
-      chain(1.0, -5, 1.0, -10.2, 0.8, 0.55);
-      chain(5.6, -5, 5.6, -10.2, 0.8, 0.55);
-      // стена серверной (x=11.2) — с разрывом в дверном проёме
-      chain(11.2, -4.8, 11.2, 0.25, 0.8, 0.55);
-      chain(11.2, 1.35, 11.2, 5.1, 0.8, 0.55);
+      // рабочие места open-space (6 на кластер, всего 18)
+      [0.7, 5.2, 9.7].forEach((cx) => {
+        [-2.6, -1.0, 0.6].forEach((z) => {
+          col.push({ x: cx - 0.52, z, r: 0.95 });
+          col.push({ x: cx + 0.52, z, r: 0.95 });
+        });
+      });
+      // южная стена северного крыла (z=-4.4) с разрывами под двери
+      chain(-8.2, -4.4, -2.55, -4.4, 0.8, 0.55);
+      chain(-1.75, -4.4, 3.6, -4.4, 0.8, 0.55);
+      chain(4.4, -4.4, 5.0, -4.4, 0.8, 0.55);
+      chain(5.8, -4.4, 11.6, -4.4, 0.8, 0.55);
+      chain(12.5, -4.4, 16.4, -4.4, 0.8, 0.55);
+      // перегородки между кабинетами и серверной
+      chain(-1.7, -4.4, -1.7, -10.2, 0.8, 0.55);
+      chain(4.5, -4.4, 4.5, -10.2, 0.8, 0.55);
+      chain(10.5, -4.4, 10.5, -10.2, 0.8, 0.55);
+      // переговорная: восточная стена с дверью (z=-3.6..-2.7)
+      chain(-1.7, -4.4, -1.7, -3.6, 0.8, 0.55);
+      chain(-1.7, -2.7, -1.7, 5.2, 0.8, 0.55);
+      // санузел: западная и северная стены с дверью (x=11.8..12.8)
+      chain(11.8, 0.8, 11.8, 5.2, 0.8, 0.55);
+      chain(12.8, 0.8, 16.4, 0.8, 0.8, 0.55);
       // дверь серверной — отдельный коллайдер (убираем при открытии)
-      col.push({ x: 11.2, z: 0.8, r: 0.78, serverDoor: true });
+      col.push({ x: 12.05, z: -4.4, r: 0.78, serverDoor: true });
       // стойки в серверной
-      [[12.2, -2.4], [13.3, -2.4], [14.4, -2.4], [12.2, -4.05], [13.3, -4.05]]
-        .forEach(([x, z]) => col.push({ x, z, r: 0.72 }));
+      col.push({ x: 10.95, z: -7.2, r: 0.78 });
+      col.push({ x: 15.9, z: -7.2, r: 0.78 });
       // мебель кабинетов
-      col.push({ x: -5.9, z: -9.2, r: 1.05 });   // стол О. Сергеева
-      col.push({ x: -1.3, z: -9.2, r: 1.05 });   // стол М. Ковалёвой
-      col.push({ x: 3.3, z: -9.2, r: 1.15 });    // верстак Д. Артемьева
-      col.push({ x: 1.62, z: -9.45, r: 0.85 });  // тестовый стенд (стойка)
-      col.push({ x: 10.0, z: -7.6, r: 2.1 });    // стол переговорки
-      col.push({ x: -2.95, z: -6.35, r: 0.95 }); // картотеки
-      col.push({ x: 4.95, z: -8.35, r: 0.85 });  // коробки Артемьева
-      col.push({ x: 6.35, z: -9.85, r: 0.85 });  // credenza переговорки
+      col.push({ x: -4.95, z: -8.8, r: 1.15 });  // стол №1
+      col.push({ x: 1.4, z: -8.8, r: 1.15 });    // стол №2
+      col.push({ x: 7.5, z: -8.8, r: 1.25 });    // верстак №3
+      col.push({ x: 9.35, z: -9.45, r: 0.8 });   // тестовый стенд
+      col.push({ x: 5.3, z: -9.3, r: 0.8 });     // коробки
+      col.push({ x: -4.95, z: 0.5, r: 2.15 });   // стол переговорной
+      col.push({ x: -2.12, z: -8.3, r: 0.9 });   // credenza №1
+      col.push({ x: 4.0, z: -8.55, r: 0.9 });    // credenza №2
+      col.push({ x: 10.0, z: -8.5, r: 0.9 });    // credenza №3
+      col.push({ x: -0.97, z: -6.28, r: 0.95 }); // картотеки №2
+      col.push({ x: -6.9, z: -5.4, r: 0.95 });   // диван №1
+      col.push({ x: -2.75, z: -5.35, r: 0.55 }); // кресло №1
+      col.push({ x: -0.7, z: -5.42, r: 0.55 });  // кресло №2л
+      col.push({ x: 2.7, z: -5.42, r: 0.55 });   // кресло №2п
+      col.push({ x: 1.0, z: -5.5, r: 0.8 });     // круглый стол №2
+      col.push({ x: 5.7, z: -5.35, r: 0.95 });   // диван №3
+      col.push({ x: 7.3, z: -5.4, r: 0.8 });     // круглый стол №3
+      col.push({ x: 15.85, z: -1.85, r: 0.85 }); // стойка с раковиной
+      col.push({ x: 15.85, z: -0.05, r: 0.8 });  // холодильник
+      col.push({ x: 13.9, z: -1.4, r: 0.85 });   // круглый стол (кухня)
+      col.push({ x: 13.15, z: -3.35, r: 0.4 });  // кулер
+      col.push({ x: 7.3, z: 4.05, r: 1.55 });    // ресепшн
+      col.push({ x: 8.62, z: 4.55, r: 0.35 });   // вешалка
+      col.push({ x: 15.3, z: 3.65, r: 0.62 });   // унитаз
+      col.push({ x: 12.55, z: 4.6, r: 0.5 });    // раковина
       // растения
-      col.push({ x: 5.6, z: -4.2, r: 0.4 }); col.push({ x: -7.3, z: -4.2, r: 0.4 });
-      col.push({ x: -3.95, z: -9.6, r: 0.4 }); col.push({ x: 0.5, z: -9.6, r: 0.4 });
-      col.push({ x: 6.1, z: -5.6, r: 0.4 }); col.push({ x: 15.9, z: -9.9, r: 0.4 });
+      [[-7.55, -9.55], [4.05, -9.55], [5.4, -9.55], [-7.6, -3.65], [-7.6, 4.55], [10.85, -3.4], [16.0, 0.35]].forEach(([x, z]) => col.push({ x, z, r: 0.4 }));
       state.officeColliders = col;
       state.officeCollidersNote = true;
 
@@ -3722,7 +3842,7 @@
       streetScene.environmentIntensity = 0.65;
       pmrem.dispose();
       applyHdriSky(streetScene);
-      streetScene.fog = new THREE.FogExp2(0x71636c, 0.046);
+      streetScene.fog = new THREE.Fog(0x71636c, 22, 55);
       streetScene.add(new THREE.HemisphereLight(0xf3ddd2, 0x4d4046, 1.5));
       // Солнца в сцене больше нет — его роль играет HDRI-небо
       const cool = new THREE.DirectionalLight(0x8fa4cf, 0.35);
@@ -4157,7 +4277,7 @@
       homeStreetScene.environmentIntensity = 0.65;
       pmrem.dispose();
       applyHdriSky(homeStreetScene);
-      homeStreetScene.fog = new THREE.FogExp2(0x71636c, 0.055);
+      homeStreetScene.fog = new THREE.Fog(0x71636c, 15, 36);
 
       // Свет: низкое зимнее солнце (сумерки-рассвет) + холодный отскок
       homeStreetScene.add(new THREE.HemisphereLight(0xf3ddd2, 0x4d4046, 1.5));
@@ -4919,7 +5039,7 @@
     function setScene(name) {
       state.sceneId = name;
       state.colliders = (name === 'office'
-        ? state.officeColliders
+        ? (state.officeColliders || [])
         : name === 'apartment' ? state.apartmentColliders
         : name === 'metro' ? (state.metroColliders || [])
         : name === 'street' ? (state.homeStreetStatic || []).concat(bus1Circles())
@@ -5435,7 +5555,7 @@
       if (!officeScene) createOffice();
       setScene('office');
       state.hunger = Math.max(0, state.hunger - 3);
-      teleport(0.4, 2.6, 0);
+      teleport(3.6, 3.1, Math.PI);
       setLocation('Northbridge Systems · Офис');
       state.atComputer = false;
       officeArriveBeat();
@@ -5563,13 +5683,13 @@
     function computeOfficeLook(pos) {
       const d = (ax, az) => Math.hypot(pos.x - ax, pos.z - az);
       const ok = (ax, az, dist, dot) => d(ax, az) < dist && facingXZ(pos, ax, az, dot);
-      state.lookingAtDesk = ok(2.4, 1.9, 1.7);
-      state.lookingAtExit = ok(0, 4.75, 1.05, 0.15);
-      state.lookingAtOleg = ok(-5.9, -8.4, 1.6);
-      state.lookingAtMasha = ok(-1.3, -8.45, 1.6);
-      state.lookingAtDenis = ok(3.3, -8.45, 1.6);
-      state.lookingAtMeeting = ok(10.0, -7.6, 2.4);
-      state.lookingAtServer = ok(11.0, 0.8, 2.3, 0.2);
+      state.lookingAtDesk = ok(1.22, 0.6, 1.7);
+      state.lookingAtExit = ok(3.6, 4.65, 1.2, 0.15);
+      state.lookingAtOleg = ok(-4.95, -8.9, 1.8);
+      state.lookingAtMasha = ok(1.4, -8.9, 1.8);
+      state.lookingAtDenis = ok(7.5, -8.9, 1.8);
+      state.lookingAtMeeting = ok(-4.95, 0.5, 2.4);
+      state.lookingAtServer = ok(12.05, -4.1, 2.4, 0.2);
     }
     function officeInteract() {
       computeOfficeLook(controls.object.position);
@@ -8014,9 +8134,7 @@ Northbridge Systems.
         pos.y = 1.55 + Math.abs(Math.sin(bobPhase)) * 0.055 * bobAmp;
         // Ролл камеры убран: взгляд строго yaw/pitch (PointerLockControls), никакого крена
         const B = state.sceneId === 'office'
-          ? (state.office.flags.serverDoorOpen
-              ? { xMin: -7.8, xMax: 16.0, zMin: -9.75, zMax: 4.85 }
-              : { xMin: -7.8, xMax: 10.85, zMin: -9.75, zMax: 4.85 })
+          ? { xMin: -7.8, xMax: 16.0, zMin: -9.75, zMax: 4.85 }
           : state.sceneId === 'street'
           ? { xMin: -31, xMax: 35, zMin: -13.2, zMax: 10.9 }
           : state.sceneId === 'street-office'
