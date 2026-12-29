@@ -1703,6 +1703,8 @@
       lookingAtOleg: false,
       lookingAtMasha: false,
       lookingAtDenis: false,
+      lookingAtLena: false,
+      lookingAtTim: false,
       lookingAtMeeting: false,
       lookingAtServer: false,
       npcs: [],
@@ -1783,6 +1785,7 @@
     scene.background = new THREE.Color(0x0b0c10);
     scene.fog = new THREE.FogExp2(0x0b0c10, 0.045);
     let officeScene = null; // строится лениво в createOffice()
+    let timNpc = null;      // ссылка на NPC Тима (для диалога в движении)
     function activeScene() {
       if (state.sceneId === 'office' && officeScene) return officeScene;
       if (state.sceneId === 'street' && homeStreetScene) return homeStreetScene;
@@ -2752,14 +2755,15 @@
       const ROWZ = [-2.6, -1.0, 0.6];
       const CLUSTERS = [0.7, 5.2, 9.7];
       const DESK_SCALE = 1.15;
+      // все кубиклы лицом на юг (yaw 0); кресла — часть модели (Officechair в GLB)
       gltfLoader.load('models/office_desk.glb', (gltf) => {
         const proto = gltf.scene;
         proto.updateMatrixWorld(true);
         ROWZ.forEach((z) => CLUSTERS.forEach((cx) => {
-          [cx - 0.52, cx + 0.52].forEach((x, di) => {
+          [cx - 1.0, cx + 1.0].forEach((x) => {
             const inst = proto.clone(true);
             inst.scale.setScalar(DESK_SCALE);
-            inst.rotation.y = (di === 0 ? -1 : 1) * Math.PI / 2;
+            inst.rotation.y = 0;
             inst.updateMatrixWorld(true);
             const b = new THREE.Box3().setFromObject(inst);
             const c = b.getCenter(new THREE.Vector3());
@@ -2767,12 +2771,8 @@
             officeScene.add(softenMetal(inst));
           });
         }));
-        console.log('GLB loaded models/office_desk.glb ×18');
+        console.log('GLB loaded models/office_desk.glb ×18 (все лицом на юг)');
       }, undefined, (e) => console.warn('office_desk fail', e));
-      ROWZ.forEach((z) => CLUSTERS.forEach((cx) => {
-        mkChair(cx - 1.36, z, Math.PI / 2);
-        mkChair(cx + 1.36, z, -Math.PI / 2);
-      }));
 
       // ===== Переговорная =====
       bx(1.5, 0.08, 3.4, -4.95, 0.75, 0.5, furnTopMat);
@@ -3082,14 +3082,15 @@
       mkPerson({ x: 1.4, z: -9.66, yaw: 0, sitting: true, skin: 0xf0c8a8, shirt: 0x8a3b62, pants: 0x3a3540, hair: 0xc9a44a });
       // Д. Артемьев · сисадмин — кабинет №3
       mkPerson({ x: 7.5, z: -9.66, yaw: 0, sitting: true, skin: 0xd9a376, shirt: 0x3a3d44, pants: 0x23262c, hair: 0x111111 });
-      // Лена · бухгалтерия — open-space (кластер 2)
-      mkPerson({ x: 3.6, z: -1.0, yaw: Math.PI / 2, sitting: true, skin: 0xe8b58e, shirt: 0x2e5d33, pants: 0x33383f, hair: 0x402b1d });
+      // Лена · бухгалтерия — open-space (кластер 2, левый стол), лицом на север
+      mkPerson({ x: 4.2, z: -0.32, yaw: Math.PI, sitting: true, skin: 0xe8b58e, shirt: 0x2e5d33, pants: 0x33383f, hair: 0x402b1d });
       // Тим · стажёр — ходит по опенспейсу (маршрут закольцован)
       const tim = mkPerson({ x: 2.7, z: 2.3, yaw: 0, sitting: false, skin: 0xf0c8a8, shirt: 0xb87a26, pants: 0x2a2d34, hair: 0x6e4a1f });
       state.npcs[state.npcs.length - 1].walkPath = [
-        { x: 2.7, z: 2.3 }, { x: 7.3, z: 1.9 }, { x: 10.4, z: 0.2 }, { x: 9.4, z: -3.3 },
-        { x: 5.0, z: -3.35 }, { x: 0.7, z: -3.3 }, { x: -1.2, z: -1.4 }, { x: -1.2, z: 2.4 }
+        { x: 2.7, z: 2.35 }, { x: 7.45, z: 2.0 }, { x: 7.45, z: -1.0 }, { x: 7.45, z: -3.35 },
+        { x: 5.2, z: -3.4 }, { x: 0.7, z: -3.4 }, { x: -1.2, z: -1.4 }, { x: -1.2, z: 2.4 }
       ];
+      timNpc = state.npcs[state.npcs.length - 1];
       state.npcs[state.npcs.length - 1].walkIdx = 0;
       state.npcs[state.npcs.length - 1].pauseT = 0;
 
@@ -3106,8 +3107,8 @@
       // рабочие места open-space (6 на кластер, всего 18)
       [0.7, 5.2, 9.7].forEach((cx) => {
         [-2.6, -1.0, 0.6].forEach((z) => {
-          col.push({ x: cx - 0.52, z, r: 0.95 });
-          col.push({ x: cx + 0.52, z, r: 0.95 });
+          col.push({ x: cx - 1.0, z, r: 0.75 });
+          col.push({ x: cx + 1.0, z, r: 0.75 });
         });
       });
       // южная стена северного крыла (z=-4.4) с разрывами под двери
@@ -5031,7 +5032,7 @@
         : name === 'street-office' ? (state.streetStatic || []).concat(busCircles())
         : []).map(c => ({ ...c }));
       state.lookingAtPC = state.lookingAtSwitch = state.lookingAtBed = state.lookingAtFridge = state.lookingAtDoor = false;
-      state.lookingAtDesk = state.lookingAtOleg = state.lookingAtMasha = state.lookingAtDenis = state.lookingAtMeeting = state.lookingAtServer = state.lookingAtExit = false;
+      state.lookingAtDesk = state.lookingAtOleg = state.lookingAtMasha = state.lookingAtDenis = state.lookingAtLena = state.lookingAtTim = state.lookingAtMeeting = state.lookingAtServer = state.lookingAtExit = false;
       state.lookingAtBus = state.lookingAtGate = state.lookingAtHomeDoor = state.lookingAtTrain = false;
       state.lookingAtBusStop = state.lookingAtMetro = state.lookingAtPathEnd = false;
       const hint = document.getElementById('bottom-hint');
@@ -5621,11 +5622,67 @@
         ['Вчера кто-то перезагрузил сервер в 03:33. Я видел в логе. Никто не входил.', 'Кто-то входил?', 'Входили. Все и никто.'],
         ['Дежурство 29-го — не ходи. Если можешь — не ходи.', 'Почему?', 'Потому что я вчера в логе видел твой логин. Но тебя не было.'],
         ['Неделя прошла. Ты ещё тут. Значит, всё пока хорошо.', 'А дальше?', 'Дальше… дальше ты увидишь.']
+      ],
+      lena: [
+        ['Лена. Бухгалтерия. Считаем дважды. Машину — ни разу.', 'Что значит «дважды»?', 'Первый раз — цифры. Второй — строки внизу.'],
+        ['Твою выписку вчера видели все. Ничего страшного.', 'Кто все?', 'Все. Так, переводим тему.'],
+        ['Если принесут твою подпись без тебя — это нормально.', 'Для кого нормально?', 'Для нас. У нас своя юрисконсультация. Её тоже нет.'],
+        ['Ты когда-нибудь слышал слово «ведомость» шёпотом?', 'Нет.', 'И не надо. Тихо — надёжнее.'],
+        ['Декабрь закрыт. Январь открыт в черновик.', 'Что в черновике?', 'Твоё имя. Везде твоё имя.']
+      ],
+      tim: [
+        ['Я Тим. Стажёр. Первый месяц. Пока ничего не спрашиваю.', 'А потом?', 'Потом, наверное, тоже немного.'],
+        ['Меня взяли вместо кого-то. Я не спрашивал, кого.', 'Правильно.', 'Теперь спрашиваю. Все молчат.'],
+        ['Олег сказал, что я быстро схватываю.', 'Это хорошо?', 'Он не сказал, что именно. Но звучит как комплимент.'],
+        ['В пятницу я остался в офисе один. Меня не просили.', 'И что было?', 'Тишина. Которая тоже… просила.'],
+        ['Знаешь, кто тут главный?', 'Олег?', 'Было бы так просто.']
+      ]
+    };
+    // Общий пул: показывается при повторных разговорах (первый раз — сюжетная реплика дня)
+    const PERSON_TALKS_EXTRA = {
+      oleg: [
+        ['Третий день подряд глаза текут. Это не кондиционер. Просто тикеты.', 'А что с кондиционером?', 'С кондиционером всё в порядке. Почти всегда.'],
+        ['Если кто спросит — у нас всё стабильно.', 'А что нестабильно?', 'Приоритеты. Иногда — люди. Работаем.'],
+        ['По пятницам в офисе лучше не носить яркую одежду.', 'Почему?', 'Традиция. Просто традиция.'],
+        ['Турникет считает минуты точнее меня.', 'Опоздал сегодня?', 'Ровно на минуту. Он иногда прощает минуту. Иногда.'],
+        ['Картотеку в переговорке не открывай.', 'Я не собирался.', 'Вот и умница.'],
+        ['Тебе уже давали бумаги в бухгалтерии?', 'Нет.', 'Дадут. Подпишешь. Все подписывают.']
+      ],
+      masha: [
+        ['Я сегодня положу тебе конфетку на стол. Не ешь до 16:00.', 'Почему?', 'До 16:00 — «наше». После — твоё. Не спрашивай.'],
+        ['В пятницу вместо оперативки все стоят тихо.', 'Молча?', 'Минут десять. Потом расходимся. Наверное.'],
+        ['Ты слышал в лифте песню?', 'Я мужчина.', 'Ну значит, не песню. Или не в лифте.'],
+        ['HR отвечает за подписи. Но не за то, что в них написано.', 'А что написано?', 'Обычное. Подпиши и живи спокойно.'],
+        ['Олег сегодня не спал. Все делают вид, что выспались.', 'А ты?', 'Я по пятницам не сплю. По субботам — тоже.']
+      ],
+      denis: [
+        ['Маршруты резервного питания проверил. Всё ровно.', 'А если не ровно?', 'Тогда тебе звонит не телефон. Тебя зовут. Голосом.'],
+        ['С 20:00 мониторы гаснут сами. Кроме одного.', 'Какого?', 'Того, который смотрит на твоё место.'],
+        ['Ты сегодня заходил на сервер?', 'Нет.', 'Хорошо. Значит — точно не ты.'],
+        ['В логе сегодня на две строки больше, чем вчера.', 'Мог быть сбой?', 'Может. Я так думаю каждую субботу.'],
+        ['Если увидишь, что мой стол открыт — не подходи.', 'Там выключенный монитор?', 'Ты уже увидел, да? Значит, не подходи.']
+      ],
+      lena: [
+        ['Принтер печатает сам в 03:30. Я видела в очереди задания.', 'И что ты сделала?', 'Закрыла дверь переговорки. Он не любит, когда смотрят.'],
+        ['Зарплата приходит в пятницу. Иногда чуть раньше. Кому-то.', 'Не мне?', 'Всем одинаково. Почти.'],
+        ['Счета-фактуры раскладывай по папкам. Синяя — срочная.', 'А красная?', 'Красной нет. Синюю просто не трогай.'],
+        ['Сегодня у Олега премию лучше не просить.', 'Почему?', 'Не тот день недели. Совсем не тот.']
+      ],
+      tim: [
+        ['Хочешь покажу базу знаний? Она очень большая.', 'Покажи.', 'Видишь — не открывается. Зато большая.'],
+        ['Все тут ходят одним маршрутом. Прямо как я.', 'Ты заметил?', 'Заметил. Я так и запомнил маршрут.'],
+        ['Стажировка заканчивается 29-го. А 30-го меня нет в списках.', 'Что будешь делать?', 'Решать такие вопросы — не моя часть работы. Пока.'],
+        ['Сегодня утром в кабинете №3 стучало.', 'Что стучало?', 'Я тоже не слышал. Наверное.']
       ]
     };
     function personTalk(who) {
       const d = Math.min(4, state.office.dayIdx);
-      const lines = (PERSON_TALKS[who] && PERSON_TALKS[who][d]) || null;
+      const dayLines = (PERSON_TALKS[who] && PERSON_TALKS[who][d]) || null;
+      const extra = PERSON_TALKS_EXTRA[who] || [];
+      let lines = dayLines;
+      if (state.office.met[who] && extra.length) {
+        lines = extra[Math.floor(Math.random() * extra.length)];
+      }
       if (!lines) return;
       state.office.met[who] = true;
       officeAdvance(15);
@@ -5658,7 +5715,13 @@
           { text: 'Выйти', action: () => { hideDialogue(); saveGame(); } }
         ]);
       } else {
-        showDialogue('Переговорная пуста. На столе — стаканы, которые никто не забирает.', [
+        const emptyLines = [
+          'Переговорная пуста. На столе — стаканы, которые никто не забирает.',
+          'Переговорная. Экран тёмный. Папка «Квартал 1» лежит на столе, как всегда.',
+          'Тишина. Только кондиционер гоняет воздух. Стулья стоят не так, как утром.',
+          'Переговорная пуста, но на доске маркером: «Совещание продолжается».'
+        ];
+        showDialogue(emptyLines[Math.floor(Math.random() * emptyLines.length)], [
           { text: 'Выйти', action: hideDialogue }
         ]);
       }
@@ -5668,11 +5731,18 @@
     function computeOfficeLook(pos) {
       const d = (ax, az) => Math.hypot(pos.x - ax, pos.z - az);
       const ok = (ax, az, dist, dot) => d(ax, az) < dist && facingXZ(pos, ax, az, dot);
-      state.lookingAtDesk = ok(1.22, 0.6, 1.7);
+      state.lookingAtDesk = ok(1.7, 0.6, 1.7);
       state.lookingAtExit = ok(3.6, 4.65, 1.2, 0.15);
       state.lookingAtOleg = ok(-4.95, -8.9, 1.8);
       state.lookingAtMasha = ok(1.4, -8.9, 1.8);
       state.lookingAtDenis = ok(7.5, -8.9, 1.8);
+      state.lookingAtLena = ok(4.2, -0.32, 1.7);
+      state.lookingAtTim = false;
+      if (timNpc) {
+        const tp = timNpc.root.position;
+        const td = Math.hypot(pos.x - tp.x, pos.z - tp.z);
+        state.lookingAtTim = td < 1.8 && facingXZ(pos, tp.x, tp.z, 0.2);
+      }
       state.lookingAtMeeting = ok(-4.95, 0.5, 2.4);
       state.lookingAtServer = ok(11.55, -4.1, 2.4, 0.2);
     }
@@ -5683,6 +5753,8 @@
       if (state.lookingAtOleg) { personTalk('oleg'); return; }
       if (state.lookingAtMasha) { personTalk('masha'); return; }
       if (state.lookingAtDenis) { personTalk('denis'); return; }
+      if (state.lookingAtLena) { personTalk('lena'); return; }
+      if (state.lookingAtTim) { personTalk('tim'); return; }
       if (state.lookingAtMeeting) { AudioSys.tick(); meetingTalk(); return; }
       if (state.lookingAtServer) { openServerDoor(); return; }
     }
@@ -7859,6 +7931,8 @@ Northbridge Systems.
         else if (state.lookingAtOleg) prompt.textContent = 'E — Олег (тимлид)';
         else if (state.lookingAtMasha) prompt.textContent = 'E — Маша (HR)';
         else if (state.lookingAtDenis) prompt.textContent = 'E — Денис (админ)';
+        else if (state.lookingAtLena) prompt.textContent = 'E — Лена (бухгалтерия)';
+        else if (state.lookingAtTim) prompt.textContent = 'E — Тим (стажёр)';
         else if (state.lookingAtMeeting) prompt.textContent = 'E — Переговорная';
         else if (state.lookingAtServer) prompt.textContent = state.office.flags.serverDoorOpen ? '' : (state.office.flags.serverKey ? 'E — Открыть дверь серверной' : 'E — Серверная (закрыто)');
         else { prompt.style.display = 'none'; return; }
