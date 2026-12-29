@@ -3446,33 +3446,33 @@
       glowTexCache = new THREE.CanvasTexture(c);
       return glowTexCache;
     }
-    // «Дымка» в 25 м перед игроком: всё дальше тонет в серо-тёплой мгле (цвет = туман сцены)
-    function makeShadeTex() {
-      const c = document.createElement('canvas'); c.width = c.height = 256;
+    // ===== Объёмная мгла: горизонтальные полотна над снегом, дрейфующие в разные стороны =====
+    function makeMistTex() {
+      const c = document.createElement('canvas'); c.width = c.height = 128;
       const g = c.getContext('2d');
-      const grad = g.createRadialGradient(128, 128, 8, 128, 128, 128);
-      grad.addColorStop(0.0, 'rgba(113,99,108,0.74)');
-      grad.addColorStop(0.55, 'rgba(113,99,108,0.74)');
-      grad.addColorStop(0.82, 'rgba(113,99,108,0.38)');
-      grad.addColorStop(1.0, 'rgba(113,99,108,0)');
-      g.fillStyle = grad; g.fillRect(0, 0, 256, 256);
+      const grad = g.createRadialGradient(64, 64, 6, 64, 64, 63);
+      grad.addColorStop(0, 'rgba(166,157,158,0.95)');
+      grad.addColorStop(0.45, 'rgba(166,157,158,0.50)');
+      grad.addColorStop(1, 'rgba(166,157,158,0)');
+      g.fillStyle = grad; g.fillRect(0, 0, 128, 128);
       return new THREE.CanvasTexture(c);
     }
-    let darkAhead = null;
-    const _darkFwd = new THREE.Vector3();
-    function updateDarkAhead() {
-      const cur = activeScene();
-      if (!darkAhead) {
-        darkAhead = new THREE.Mesh(
-          new THREE.PlaneGeometry(70, 46),
-          new THREE.MeshBasicMaterial({ map: makeShadeTex(), transparent: true, depthWrite: false, fog: false, toneMapped: false })
-        );
-        darkAhead.renderOrder = 40;
+    const mistSheets = [];
+    function addMistLayer(scene, area, count) {
+      const tex = makeMistTex();
+      for (let i = 0; i < count; i++) {
+        const w = 22 + Math.random() * 30;
+        const h = 12 + Math.random() * 18;
+        const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity: 0.13 + Math.random() * 0.10, depthWrite: false, side: THREE.DoubleSide, fog: false }));
+        m.rotation.x = -Math.PI / 2;
+        m.rotation.z = Math.random() * Math.PI;
+        const x = area.xMin + Math.random() * (area.xMax - area.xMin);
+        const z = area.zMin + Math.random() * (area.zMax - area.zMin);
+        m.position.set(x, 0.30 + Math.random() * 0.55, z);
+        m.renderOrder = 15;
+        m.userData = { baseX: x, speed: 0.07 + Math.random() * 0.09, phase: Math.random() * Math.PI * 2, amp: 1.6 + Math.random() * 2.4 };
+        scene.add(m); mistSheets.push(m);
       }
-      if (darkAhead.parent !== cur) cur.add(darkAhead);
-      camera.getWorldDirection(_darkFwd);
-      darkAhead.position.copy(camera.position).addScaledVector(_darkFwd, 25);
-      darkAhead.lookAt(camera.position);
     }
     // Киношный свет фонаря: яркое ядро + широкий слабый ореол + мягкое пятно на земле
     function addLampFx(scene, spots) {
@@ -3722,7 +3722,7 @@
       streetScene.environmentIntensity = 0.65;
       pmrem.dispose();
       applyHdriSky(streetScene);
-      streetScene.fog = new THREE.FogExp2(0x71636c, 0.027);
+      streetScene.fog = new THREE.FogExp2(0x71636c, 0.046);
       streetScene.add(new THREE.HemisphereLight(0xf3ddd2, 0x4d4046, 1.5));
       // Солнца в сцене больше нет — его роль играет HDRI-небо
       const cool = new THREE.DirectionalLight(0x8fa4cf, 0.35);
@@ -3769,6 +3769,7 @@
         glow.position.set(x, 5.6, z); streetScene.add(glow);
       });
       addLampFx(streetScene, lampSpots);
+      addMistLayer(streetScene, { xMin: -48, xMax: 48, zMin: -33, zMax: 42 }, 16);
       addSagCable(streetScene, -4.7, -22, -4.7, 28, 6.1, 1.15);
       addSagCable(streetScene, 4.7, -10.5, 4.7, 11, 6.1, 0.85);
       gltfLoader.load('models/moscow_lamp_post.glb', (gltf) => {
@@ -4156,7 +4157,7 @@
       homeStreetScene.environmentIntensity = 0.65;
       pmrem.dispose();
       applyHdriSky(homeStreetScene);
-      homeStreetScene.fog = new THREE.FogExp2(0x71636c, 0.038);
+      homeStreetScene.fog = new THREE.FogExp2(0x71636c, 0.055);
 
       // Свет: низкое зимнее солнце (сумерки-рассвет) + холодный отскок
       homeStreetScene.add(new THREE.HemisphereLight(0xf3ddd2, 0x4d4046, 1.5));
@@ -4276,6 +4277,7 @@
         glow.position.set(x, 5.6, z); homeStreetScene.add(glow);
       });
       addLampFx(homeStreetScene, lampSpots);
+      addMistLayer(homeStreetScene, { xMin: -29, xMax: 33, zMin: -11.5, zMax: 9.5 }, 12);
       gltfLoader.load('models/moscow_lamp_post.glb', (gltf) => {
         const proto = gltf.scene; // Y-up, 6.35 м, основание в y=0 — ставим как есть
         console.log('GLB loaded models/moscow_lamp_post.glb');
@@ -7947,6 +7949,14 @@ Northbridge Systems.
         if (edgeEl) edgeEl.style.opacity = Math.min(0.9, edgeBlurVel * 22 + moveBlur).toFixed(3);
       }
 
+      if (mistSheets.length) {
+        const tMist = clock.elapsedTime;
+        for (let i = 0; i < mistSheets.length; i++) {
+          const mst = mistSheets[i];
+          mst.position.x = mst.userData.baseX + Math.sin(tMist * mst.userData.speed + mst.userData.phase) * mst.userData.amp;
+        }
+      }
+
       if (state.cutscene) {
         updateBusCutscene(delta);
       } else if (state.sceneId === 'marshrutka') {
@@ -8129,7 +8139,6 @@ Northbridge Systems.
       }
 
       camera.updateMatrixWorld();
-      updateDarkAhead();
       if (bloomReady && !bloomFailed && composer && renderPass) {
         renderPass.scene = activeScene();
         try { composer.render(); } catch (e) { bloomFailed = true; console.warn('bloom failed mid-run, fallback to plain render', e); renderer.render(activeScene(), camera); }
