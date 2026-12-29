@@ -1018,6 +1018,12 @@
       opacity: 0; pointer-events: none; transition: opacity 1.2s; z-index: 200;
     }
     #fade.active { opacity: 1; pointer-events: auto; }
+    /* Динамическая размытость и затемнение по краям при резком повороте камеры */
+    #edge-blur {
+      position: fixed; inset: 0; z-index: 14; pointer-events: none; opacity: 0;
+      transition: opacity 0.12s linear;
+      background: radial-gradient(ellipse 122% 118% at 50% 48%, transparent 58%, rgba(8,9,14,0.42) 82%, rgba(6,7,12,0.72) 100%);
+    }
 
     /* Loading / Title */
     #title-screen {
@@ -1641,6 +1647,7 @@
     <div id="office-note"></div>
     <div id="dialogue"></div>
     <div id="fade"></div>
+    <div id="edge-blur"></div>
 
     <div id="title-screen">
       <h1>КАНУН</h1>
@@ -3331,31 +3338,6 @@
       mesh.renderOrder = 3;
       scene.add(mesh);
     }
-    function addHazeWalls(scene, cfg) {
-      const halfX = cfg.halfX, halfZ = cfg.halfZ, x = cfg.x || 0, z = cfg.z || 0, h = cfg.h || 14, w = cfg.w || halfX * 2 + 40;
-      const col = new THREE.Color(0x71636c);
-      const rgb = Math.round(col.r * 255) + ',' + Math.round(col.g * 255) + ',' + Math.round(col.b * 255);
-      const c = document.createElement('canvas'); c.width = 16; c.height = 256;
-      const g = c.getContext('2d');
-      const grad = g.createLinearGradient(0, 0, 0, 256);
-      grad.addColorStop(0, 'rgba(' + rgb + ',0)');
-      grad.addColorStop(0.6, 'rgba(' + rgb + ',0.45)');
-      grad.addColorStop(1, 'rgba(' + rgb + ',0.92)');
-      g.fillStyle = grad; g.fillRect(0, 0, 16, 256);
-      const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
-      const mat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, side: THREE.DoubleSide, fog: false });
-      const mk = (px, pz, rotY, len) => {
-        const m = new THREE.Mesh(new THREE.PlaneGeometry(len, h), mat);
-        m.position.set(px, h / 2 - 0.4, pz);
-        m.rotation.y = rotY;
-        m.renderOrder = 2;
-        scene.add(m);
-      };
-      mk(x, z - halfZ, 0, w);
-      mk(x, z + halfZ, Math.PI, w);
-      mk(x - halfX, z, Math.PI / 2, halfZ * 2);
-      mk(x + halfX, z, -Math.PI / 2, halfZ * 2);
-    }
     function makeSnowGroundMat() {
       const maps = makeSnowMaps();
       return new THREE.MeshPhysicalMaterial({
@@ -3368,17 +3350,26 @@
       });
     }
     const gpuSnowMats = [];
+    let hdriCache = null; // один раз декодируем EXR и строим PMREM, вторая сцена переиспользует
     function applyHdriSky(scene) {
       // Если в models/ положить HdrSkySunset007_HDR_2K.exr — он станет небом и IBL-освещением.
-      // Иначе остаётся процедурное рассветное небо.
+      const skyRot = new THREE.Euler(0, 4.2, 0);
+      const apply = (envTex, exr) => {
+        scene.environment = envTex;
+        scene.environmentIntensity = 0.65;
+        scene.background = exr;
+        if ('backgroundRotation' in scene) scene.backgroundRotation = skyRot;
+        if ('environmentRotation' in scene) scene.environmentRotation = skyRot;
+      };
+      if (hdriCache) { apply(hdriCache.envTex, hdriCache.exr); return; }
       import('three/addons/loaders/EXRLoader.js').then(({ EXRLoader }) => {
         new EXRLoader().load('models/HdrSkySunset007_HDR_2K.exr', (exr) => {
           exr.mapping = THREE.EquirectangularReflectionMapping;
           const pm = new THREE.PMREMGenerator(renderer);
-          scene.environment = pm.fromEquirectangular(exr).texture;
-          scene.environmentIntensity = 0.65;
-          scene.background = exr;
+          const envRT = pm.fromEquirectangular(exr);
           pm.dispose();
+          hdriCache = { exr, envTex: envRT.texture };
+          apply(hdriCache.envTex, hdriCache.exr);
           console.log('HDRI sky loaded — models/HdrSkySunset007_HDR_2K.exr');
         }, undefined, () => console.warn('HDRI не найден (models/HdrSkySunset007_HDR_2K.exr) — остаётся процедурное небо'));
       }).catch((e) => console.warn('EXRLoader недоступен — процедурное небо', e));
@@ -3450,9 +3441,9 @@
     }
     function addLampFx(scene, spots) {
       for (const [x, z] of spots) {
-        const spr = new THREE.Sprite(new THREE.SpriteMaterial({ map: makeGlowTex(), color: 0xffd9a0, transparent: true, opacity: 0.8, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }));
-        spr.position.set(x, 5.42, z); spr.scale.set(1.55, 1.55, 1); scene.add(spr);
-        const pool = new THREE.Mesh(new THREE.CircleGeometry(2.8, 26), new THREE.MeshBasicMaterial({ map: makeGlowTex(), color: 0xffc077, transparent: true, opacity: 0.42, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
+        const spr = new THREE.Sprite(new THREE.SpriteMaterial({ map: makeGlowTex(), color: 0xffe0b0, transparent: true, opacity: 0.5, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }));
+        spr.position.set(x, 5.42, z); spr.scale.set(2.35, 2.35, 1); scene.add(spr);
+        const pool = new THREE.Mesh(new THREE.CircleGeometry(3.4, 26), new THREE.MeshBasicMaterial({ map: makeGlowTex(), color: 0xffc985, transparent: true, opacity: 0.5, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
         pool.rotation.x = -Math.PI / 2; pool.position.set(x, 0.055, z); scene.add(pool);
       }
     }
@@ -3693,7 +3684,7 @@
       streetScene.environmentIntensity = 0.65;
       pmrem.dispose();
       applyHdriSky(streetScene);
-      streetScene.fog = new THREE.FogExp2(0x71636c, 0.019);
+      streetScene.fog = new THREE.FogExp2(0x71636c, 0.027);
       streetScene.add(new THREE.HemisphereLight(0xf3ddd2, 0x4d4046, 1.5));
       // Солнца в сцене больше нет — его роль играет HDRI-небо
       const cool = new THREE.DirectionalLight(0x8fa4cf, 0.35);
@@ -3730,8 +3721,7 @@
       addZebra(streetScene, -6.2, 0, 'x');
       addZebra(streetScene, 6.2, 0, 'x');
       addZebra(streetScene, 0, 15.2, 'z');
-      // Дымка по краям карты — горизонт растворяется, карта кажется больше
-      addHazeWalls(streetScene, { x: 0, z: 3, halfX: 66, halfZ: 51, h: 15 });
+      // (дымку делает туман FogExp2 — плотнее, без прямоугольных «стенок»)
 
       // Фонари: moscow_lamp_post.glb (как на домашней улице) + тёплый свет
       const poleMat = new THREE.MeshStandardMaterial({ color: 0x23262c, roughness: 0.6, metalness: 0.4 });
@@ -3940,90 +3930,6 @@
         ad.position.set(-5.91, 1.3, 18.5); ad.rotation.y = Math.PI / 2; streetScene.add(ad);
       });
 
-      // ===== Забор «за территорией» — высокая глухая ограда (профнастил) + «зазывания на работу» =====
-      const corrC = document.createElement('canvas'); corrC.width = 128; corrC.height = 512;
-      (() => {
-        const g = corrC.getContext('2d');
-        g.fillStyle = '#6a7078'; g.fillRect(0, 0, 128, 512);
-        for (let x = 0; x < 128; x += 16) {
-          const grad = g.createLinearGradient(x, 0, x + 16, 0);
-          grad.addColorStop(0, '#61666e'); grad.addColorStop(0.3, '#959ba6'); grad.addColorStop(0.48, '#b0b7c1'); grad.addColorStop(0.66, '#959ba6'); grad.addColorStop(1, '#575c64');
-          g.fillStyle = grad; g.fillRect(x, 0, 16, 512);
-        }
-        const gg = g.createLinearGradient(0, 360, 0, 512);
-        gg.addColorStop(0, 'rgba(28,28,32,0)'); gg.addColorStop(1, 'rgba(28,28,32,0.6)');
-        g.fillStyle = gg; g.fillRect(0, 0, 128, 512);
-        for (let i = 0; i < 24; i++) {
-          g.fillStyle = 'rgba(38,38,44,' + (0.12 + Math.random() * 0.22) + ')';
-          g.fillRect(Math.random() * 128, Math.random() * 260, 2 + Math.random() * 6, 60 + Math.random() * 180);
-        }
-      })();
-      const fenceTexBase = new THREE.CanvasTexture(corrC);
-      fenceTexBase.colorSpace = THREE.SRGBColorSpace;
-      fenceTexBase.wrapS = fenceTexBase.wrapT = THREE.RepeatWrapping;
-      fenceTexBase.anisotropy = 4;
-      const mkFenceMat = (len) => {
-        const t = fenceTexBase.clone(); t.needsUpdate = true; t.repeat.set(Math.max(1, len / 2.5), 1);
-        return new THREE.MeshStandardMaterial({ map: t, roughness: 0.75, metalness: 0.12, envMapIntensity: 0.5, emissive: 0x0d0f14, emissiveIntensity: 0.4 });
-      };
-      const fencePostMat = new THREE.MeshStandardMaterial({ color: 0x353a41, roughness: 0.5, metalness: 0.55 });
-      const fenceGroup = new THREE.Group();
-      const fenceH = 3.0;
-      const addPanel = (x0, z0, x1, z1) => {
-        const dx = x1 - x0, dz = z1 - z0, len = Math.hypot(dx, dz);
-        const ang = Math.atan2(dx, dz);
-        const panel = new THREE.Mesh(new THREE.BoxGeometry(len, fenceH, 0.06), mkFenceMat(len));
-        panel.position.set((x0 + x1) / 2, fenceH / 2, (z0 + z1) / 2);
-        panel.rotation.y = ang; fenceGroup.add(panel);
-        const cap = new THREE.Mesh(new THREE.BoxGeometry(len, 0.09, 0.12), fencePostMat);
-        cap.position.set((x0 + x1) / 2, fenceH + 0.045, (z0 + z1) / 2); cap.rotation.y = ang; fenceGroup.add(cap);
-      };
-      const addPost = (x, z) => {
-        const post = new THREE.Mesh(new THREE.BoxGeometry(0.16, fenceH + 0.22, 0.16), fencePostMat);
-        post.position.set(x, (fenceH + 0.22) / 2, z); fenceGroup.add(post);
-      };
-      addPanel(39.5, -35, 39.5, -12.4);   // вертикальная секция (вдоль восточного проезда)
-      addPanel(39.5, -12.4, 52, -12.4);      // горизонтальная секция (по южной кромке офиса)
-      for (let z = -35; z <= -12.4; z += 2.35) addPost(39.5, z);
-      for (let x = 39.5; x <= 52; x += 2.35) addPost(x, -12.4);
-      // «Зазывания на работу» — агитки на ограде
-      const posterDefs = [
-        { bg: '#e8c91f', fg: '#141414', accent: '#b3271e', title: 'ТРЕБУЮТСЯ', lines: ['водители · сварщики', 'вахта от 240 000 ₽', '8 912 000-61-61'] },
-        { bg: '#b3271e', fg: '#ffffff', accent: '#ffffff', title: 'РАБОТА РЯДОМ', lines: ['монтажники · охрана · склад', 'оформление за 1 день', 'подходи к проходной!'] },
-        { bg: '#1e4f8f', fg: '#ffffff', accent: '#e8c91f', title: 'НАМ НУЖНЫ ЛЮДИ', lines: ['бригады на стройку', 'от 180 000 ₽ · 60/30', 'кормим · селим · везём'] },
-      ];
-      const makePosterTex = (d) => {
-        const c = document.createElement('canvas'); c.width = 512; c.height = 640;
-        const g = c.getContext('2d');
-        g.fillStyle = d.bg; g.fillRect(0, 0, 512, 640);
-        g.strokeStyle = d.fg; g.lineWidth = 18; g.strokeRect(18, 18, 476, 604);
-        g.fillStyle = d.fg; g.textAlign = 'center'; g.textBaseline = 'middle';
-        g.font = '900 78px Arial, sans-serif';
-        g.fillText(d.title, 256, 118);
-        g.fillStyle = d.accent; g.fillRect(64, 178, 384, 12);
-        g.fillStyle = d.fg; g.font = '700 40px Arial, sans-serif';
-        d.lines.forEach((ln, i) => g.fillText(ln, 256, 268 + i * 78));
-        g.globalAlpha = 0.75; g.font = '400 22px Arial, sans-serif';
-        g.fillText('реклама', 256, 596);
-        g.globalAlpha = 1;
-        const t = new THREE.CanvasTexture(c);
-        t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
-        return t;
-      };
-      const posterMats = posterDefs.map((d) => {
-        const t = makePosterTex(d);
-        return new THREE.MeshStandardMaterial({ map: t, roughness: 0.6, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: 0.32 });
-      });
-      const addPoster = (x, z, rotY, i) => {
-        const p = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 1.88), posterMats[i % posterMats.length]);
-        p.position.set(x, 1.42, z); p.rotation.y = rotY;
-        fenceGroup.add(p);
-      };
-      let pi = 0;
-      [-33.8, -29.1, -24.4, -19.7, -15.0].forEach((z) => { addPoster(39.5 - 0.036, z, -Math.PI / 2, pi++); });  // лицом на запад (к проезду)
-      [40.7, 43.0, 45.4, 47.7, 50.1].forEach((x) => { addPoster(x, -12.4 + 0.036, 0, pi++); });                      // лицом на юг (к тропинке)
-      fenceGroup.traverse((m) => { if (m.isMesh) { m.castShadow = false; m.receiveShadow = true; } });
-      streetScene.add(mergeStaticModel(fenceGroup));
 
       // ===== Ели (SnowTree1/2 из snow_pine pack) =====
       const treeSpots = [
@@ -4040,6 +3946,10 @@
         [34.2, 9.2], [34.2, 11.4], [34.2, 13.6], [34.2, 15.8], [34.2, 18], [34.2, 20.2], [34.2, 22.4], [34.2, 24.6], [34.2, 26.8], [34.2, 29]
       ];
       treeSpots.push(...parkScatter);
+      // Вместо убранного забора — стена елей по границе карты
+      for (let z = -35; z <= -11; z += 2.15) treeSpots.push([39.6, z]);
+      for (let x = 39.6; x <= 52.5; x += 2.15) treeSpots.push([x, -12.3]);
+      [[44.5, -19], [48.5, -17.5], [46, -26], [50.5, -23], [43.5, -30], [47.5, -32.5], [45, -15.5], [51, -28.5], [42.5, -24.5], [49.5, -33.5]].forEach(p => treeSpots.push(p));
       const treeColliders = treeSpots.map(([x, z]) => ({ x, z, r: 0.55 }));
       gltfLoader.load('models/snow_pine_tree_and_bush_pack_lowpoly.glb', (gltf) => {
         const treeProtos = ['SnowTree1', 'SnowTree2'].map(n => gltf.scene.getObjectByName(n)).filter(Boolean);
@@ -4208,7 +4118,7 @@
       homeStreetScene.environmentIntensity = 0.65;
       pmrem.dispose();
       applyHdriSky(homeStreetScene);
-      homeStreetScene.fog = new THREE.FogExp2(0x71636c, 0.029);
+      homeStreetScene.fog = new THREE.FogExp2(0x71636c, 0.038);
 
       // Свет: низкое зимнее солнце (сумерки-рассвет) + холодный отскок
       homeStreetScene.add(new THREE.HemisphereLight(0xf3ddd2, 0x4d4046, 1.5));
@@ -4257,13 +4167,31 @@
         });
       }, undefined, (e) => console.warn('GLB FAIL', 'models/house_low-poly_v1.02.glb', e));
 
-      // Дорога — процедурный асфальт с разметкой и пешеходными переходами
-      addProceduralRoad(homeStreetScene, { x: 1, z: 0, length: 96, axis: 'x', width: 8, y: 0.03 });
-      addZebra(homeStreetScene, 7.5, 0, 'x');
-      addZebra(homeStreetScene, -8.0, 0, 'x');
-      // Дымка по краям карты
-      addHazeWalls(homeStreetScene, { x: 2, z: 0, halfX: 71, halfZ: 39, h: 14 });
-      console.log('home road: procedural asphalt');
+      // Дорога: модель models/road.glb (Two_lane_road_wet_01), вдоль улицы — как было
+      gltfLoader.load('models/road.glb', (gltf) => {
+        const road = gltf.scene;
+        road.updateMatrixWorld(true);
+        const sRaw = new THREE.Box3().setFromObject(road).getSize(new THREE.Vector3());
+        const k = 7.4 / (sRaw.x || 1); // ширина дороги 7.4 м
+        road.scale.setScalar(k);
+        road.rotation.y = Math.PI / 2; // длинная ось Z → X (вдоль улицы)
+        road.updateMatrixWorld(true);
+        const b1 = new THREE.Box3().setFromObject(road);
+        road.position.set(1 - (b1.min.x + b1.max.x) / 2, 0.012 - b1.min.y, -(b1.min.z + b1.max.z) / 2);
+        road.traverse((m) => {
+          if (m.isMesh) {
+            m.castShadow = false; m.receiveShadow = true;
+            const mts = Array.isArray(m.material) ? m.material : [m.material];
+            mts.forEach((mt) => {
+              if (mt && mt.name && mt.name.indexOf('Two_lane') === 0) {
+                mt.envMapIntensity = 1.35; mt.roughness = 0.3; mt.metalness = Math.max(mt.metalness || 0, 0.3);
+              }
+            });
+          }
+        });
+        homeStreetScene.add(road);
+        console.log('GLB loaded models/road.glb');
+      }, undefined, (e) => console.warn('GLB FAIL', 'models/road.glb', e));
       // Тротуары и все пешеходные зоны — footpath.webp (единственный пешеходный материал)
       const paverTex = texLoader.load('textures/footpath.webp');
       paverTex.colorSpace = THREE.SRGBColorSpace;
@@ -7965,9 +7893,19 @@ Northbridge Systems.
     });
 
     // ===================== ANIMATION LOOP =====================
+    let edgeBlurVel = 0, lastYawSample = 0;
     function animate() {
       requestAnimationFrame(animate);
       const delta = Math.min(clock.getDelta(), 0.1);
+      {
+        const yawNow = camera.rotation.y;
+        let dyaw = Math.abs(yawNow - lastYawSample);
+        if (dyaw > Math.PI) dyaw = Math.PI * 2 - dyaw;
+        lastYawSample = yawNow;
+        edgeBlurVel = edgeBlurVel * 0.90 + dyaw * 0.10;
+        const edgeEl = document.getElementById('edge-blur');
+        if (edgeEl) edgeEl.style.opacity = Math.min(0.9, edgeBlurVel * 22).toFixed(3);
+      }
 
       if (state.cutscene) {
         updateBusCutscene(delta);
@@ -8016,7 +7954,15 @@ Northbridge Systems.
         controls.moveForward(-velocity.z * delta);
 
         // Floor + room bounds
-        pos.y = 1.55;
+        if (spd > 0.6) {
+          state.bobPhase = (state.bobPhase || 0) + delta * (5.2 + spd * 1.35);
+          state.bobAmp = Math.min(1, (state.bobAmp || 0) + delta * 3.5);
+        } else {
+          state.bobAmp = Math.max(0, (state.bobAmp || 0) - delta * 4.0);
+        }
+        const bobAmp = state.bobAmp || 0, bobPhase = state.bobPhase || 0;
+        pos.y = 1.55 + Math.abs(Math.sin(bobPhase)) * 0.055 * bobAmp;
+        camera.rotation.z = Math.sin(bobPhase) * 0.011 * bobAmp;
         const B = state.sceneId === 'office'
           ? (state.office.flags.serverDoorOpen
               ? { xMin: -7.8, xMax: 16.0, zMin: -9.75, zMax: 4.85 }
