@@ -3068,18 +3068,19 @@
         lena:  'models/people/rpm/lena.glb',
         tim:   'models/people/rpm/tim.glb',
       };
+      // Донорные кости Quaternius Ultimate Animated Character: 'UpperArmL', 'FistR' и т.д. — без точек
       const RPM_TO_QUAT = {
         Hips: 'Hips', Spine: 'Abdomen', Spine1: 'Torso', Spine2: 'Torso',
         Neck: 'Neck', Head: 'Head',
-        LeftShoulder: 'Shoulder.L', LeftArm: 'UpperArm.L', LeftForeArm: 'LowerArm.L', LeftHand: 'Fist.L',
-        RightShoulder: 'Shoulder.R', RightArm: 'UpperArm.R', RightForeArm: 'LowerArm.R', RightHand: 'Fist.R',
-        LeftUpLeg: 'UpperLeg.L', LeftLeg: 'LowerLeg.L', LeftFoot: 'Foot.L', LeftToeBase: 'Foot.L',
-        RightUpLeg: 'UpperLeg.R', RightLeg: 'LowerLeg.R', RightFoot: 'Foot.R', RightToeBase: 'Foot.R',
+        LeftShoulder: 'ShoulderL', LeftArm: 'UpperArmL', LeftForeArm: 'LowerArmL', LeftHand: 'FistL',
+        RightShoulder: 'ShoulderR', RightArm: 'UpperArmR', RightForeArm: 'LowerArmR', RightHand: 'FistR',
+        LeftUpLeg: 'UpperLegL', LeftLeg: 'LowerLegL', LeftFoot: 'FootL', LeftToeBase: 'FootL',
+        RightUpLeg: 'UpperLegR', RightLeg: 'LowerLegR', RightFoot: 'FootR', RightToeBase: 'FootR',
       };
-      // сканы со Sketchfab хранят Mixamo-кости как 'mixamorig_Hips_01' / 'mixamorig:Hips_01':
-      // нормализуем в базовое имя ('Hips') для маппинга на Quaternius-доноров
+      // сканы со Sketchfab хранят Mixamo-кости как 'mixamorig_Hips_01', 'mixamorig:Hips_01'
+      // или 'mixamorigHips_01' (без разделителя): нормализуем в базовое имя ('Hips')
       const mixamoNorm = (name) => String(name || '')
-        .replace(/^mixamorig[_:]/i, '')
+        .replace(/^mixamorig[_:]?/i, '')
         .replace(/(_\d+)+$/, '');
       const RPM_QUAT_FOR = (boneName) => RPM_TO_QUAT[mixamoNorm(boneName)];
       const findBoneByBase = (root, base) => {
@@ -3104,7 +3105,7 @@
               const b = new THREE.Box3().setFromObject(inst);
               const height = Math.max(b.max.y - b.min.y, 1e-3);
               const s = spec.h / height;
-              // RPM и сканы Sketchfab приходят в сантиметрах (geometry ~178 ед.) → коэффициент к метрам
+              // сканы Sketchfab в сантиметрах (denis: bbox ~178.9 ед.): трек бёдер донора (метры) домножаем на этот коэффициент — кость target в см. Скан в метрах (oleg: ~1.79) → 1.
               const unitFix = height > 3 ? height / spec.h : 1;
               inst.scale.setScalar(s);
               inst.position.y = -b.min.y * s;
