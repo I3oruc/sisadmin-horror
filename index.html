@@ -3357,8 +3357,8 @@
       chain(-9.9, -4.4, -3.7, -4.4, 0.5, 0.22);
       chain(-1.7, -4.4, 2.4, -4.4, 0.5, 0.22);
       chain(4.2, -4.4, 4.8, -4.4, 0.5, 0.22);
-      chain(6.6, -4.4, 10.6, -4.4, 0.5, 0.22);
-      chain(12.5, -4.4, 18.1, -4.4, 0.5, 0.22);
+      chain(6.6, -4.4, 10.5, -4.4, 0.5, 0.22);
+      chain(12.7, -4.4, 18.1, -4.4, 0.5, 0.22);
       // перегородки между кабинетами и серверной
       chain(-1.7, -4.4, -1.7, -10.2, 0.5, 0.22);
       chain(4.5, -4.4, 4.5, -10.2, 0.5, 0.22);
@@ -6115,28 +6115,13 @@
         return;
       }
       if (state.office.flags.a2seen333) { act2Morning(); return; }
-      state.office.flags.a2seen333 = true;
       AudioSys.stinger();
       lurchFlash('#eaf2ff', 0.9);
       AudioSys.mailDing();
       pushMail({ from: '#it', subject: '03:33 · автоматически', body: 'Доброе утро.\n\nСервер уже ждёт.', type: 'weird' });
       showDialogue('Ты просыпаешься от гула — слишком резко и слишком аккуратно.\n\n03:33.\n\nЧат #it: «Сервер уже ждёт.»\n\nДверь серверной открыта. На ладонь. Внутри одна полоса LED мигает белым — всегда белым.', [
-        { text: 'Подойти и посмотреть', action: () => act2ServerVigil() }
+        { text: 'Что за шум?', action: () => startHunt() }
       ]);
-    }
-    function act2ServerVigil() {
-      AudioSys.stinger();
-      lurchFlash('#ffffff', 0.95);
-      officeFlicker(5, 120);
-      act2Ghost(11.75, -1.1, -Math.PI / 2, 1.6);
-      state.office.flags.serverKey = true;
-      state.office.flags.serverDoorOpen = true;
-      state.officeServerDoorMoving = true;
-      state.officeColliders = (state.officeColliders || []).filter(c => !c.serverDoor);
-      showDialogue('Стойки. Ряд за рядом. Маркировка — серийные номера без букв.\n\nОдинаковые. Все одинаковые.\n\nНа последней стойке табличка: «НЕ ОТКЛЮЧАТЬ. ОНО И НЕ ОТКЛЮЧИТСЯ».', [
-        { text: 'Уснуть до утра', action: () => act2Morning() }
-      ]);
-      saveGame();
     }
     function act2Morning() {
       fadeAction(1400, () => {
@@ -6174,7 +6159,7 @@
       setTimeout(() => {
         AudioSys.stinger();
         lurchFlash('#ffffff', 1);
-        act2Ghost(4.5, -0.6, -Math.PI / 2, 1.9);
+        jumpscare();
         setTimeout(() => lurchFlash('#a01616', 0.5), 550);
         showDialogue('00:00.\n\nЩелчок — как у релейного автомата.\n\nБелый свет пробивает дверь серверной полосой шире ладони.\n\nПотом — ничего.', [
           { text: 'Только тишина', action: () => act2Epilogue() }
@@ -8812,7 +8797,7 @@ Northbridge Systems.
         case 'KeyD': move.right = true; break;
         case 'KeyE':
           if (state.atComputer) break;
-          if (state.sceneId === 'office') { officeInteract(); break; }
+          if (state.sceneId === 'office') { if (hunt) huntInteract(); else officeInteract(); break; }
           if (state.sceneId === 'street-office' || state.sceneId === 'street' || state.sceneId === 'metro' || state.sceneId === 'marshrutka' || state.sceneId === 'trainRide') { commuteInteract(); break; }
           if (state.sceneId !== 'office') computeApartmentLook(controls.object.position);
           if (state.lookingAtDoor) { leaveApartment(); break; }
@@ -8909,9 +8894,135 @@ Northbridge Systems.
 
     // ===================== ANIMATION LOOP =====================
     let edgeBlurVel = 0, lastYawSample = 0;
+    // ===================== НОЧНОЙ КВЕСТ =====================
+    let hunt = null, huntAC = null;
+    const HS = 0.35, HX = -8, HZ = -10, HW = 74, HH = 44;
+    const cellOf = (x, z) => [Math.round((x - HX) / HS), Math.round((z - HZ) / HS)];
+    const cellPos = k => ({ x: HX + (k % HW) * HS, z: HZ + Math.floor(k / HW) * HS });
+    const isFree = (x, z) => !state.colliders.some(c => Math.hypot(x - c.x, z - c.z) < c.r + 0.22);
+    function distField(x, z) {
+      const d = new Int16Array(HW * HH).fill(-1);
+      const [i, j] = cellOf(x, z);
+      const q = [j * HW + i]; d[q[0]] = 0;
+      for (let n = 0; n < q.length; n++) {
+        const k = q[n], ci = k % HW, cj = Math.floor(k / HW);
+        for (const [a, b] of [[ci + 1, cj], [ci - 1, cj], [ci, cj + 1], [ci, cj - 1]]) {
+          const m = b * HW + a;
+          if (a < 0 || b < 0 || a >= HW || b >= HH || d[m] >= 0 || !isFree(HX + a * HS, HZ + b * HS)) continue;
+          d[m] = d[k] + 1; q.push(m);
+        }
+      }
+      return { d, q };
+    }
+    function scream(dur, vol) {
+      huntAC = huntAC || new (window.AudioContext || window.webkitAudioContext)();
+      huntAC.resume();
+      const c = huntAC, t = c.currentTime, out = c.createGain();
+      out.gain.setValueAtTime(vol, t); out.gain.exponentialRampToValueAtTime(0.001, t + dur);
+      out.connect(c.createDynamicsCompressor()).connect(c.destination);
+      [523, 557, 1109, 1480].forEach(f => {
+        const o = c.createOscillator(); o.type = 'sawtooth';
+        o.frequency.setValueAtTime(f, t); o.frequency.linearRampToValueAtTime(f * 1.6, t + 0.12);
+        o.frequency.linearRampToValueAtTime(f * 0.5, t + dur);
+        const g = c.createGain(); g.gain.value = 0.2; o.connect(g).connect(out); o.start(t); o.stop(t + dur);
+      });
+      const buf = c.createBuffer(1, c.sampleRate * dur, c.sampleRate), data = buf.getChannelData(0);
+      for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1) * 0.6;
+      const n = c.createBufferSource(); n.buffer = buf; n.connect(out); n.start(t);
+    }
+    function glitchDraw(cv) {
+      const g = cv.getContext('2d'), W = cv.width, H = cv.height;
+      g.fillStyle = Math.random() < 0.2 ? '#0018a8' : '#000'; g.fillRect(0, 0, W, H);
+      for (let i = 0; i < 40; i++) { g.fillStyle = `hsl(${Math.random() * 360},100%,${Math.random() * 60}%)`; g.fillRect(Math.random() * W - 50, Math.random() * H, Math.random() * W, 1 + Math.random() * 12); }
+      g.fillStyle = '#fff'; g.textAlign = 'center'; g.font = `bold ${W / 11}px monospace`;
+      const msg = ['03:33', 'НЕ ОТКЛЮЧАЙ', 'ДЕЖУРНЫЙ — А.', 'ping: ты здесь', 'KERNEL PANIC'];
+      g.fillText(msg[Math.floor(Math.random() * msg.length)], W / 2 + Math.random() * 20 - 10, H * (0.3 + Math.random() * 0.5));
+    }
+    function jumpscare(after) {
+      const box = document.createElement('div');
+      box.style.cssText = 'position:fixed;inset:0;z-index:999;background:#000;display:flex;align-items:center;justify-content:center;overflow:hidden';
+      const f = document.createElement('canvas'); f.width = 640; f.height = 400; glitchDraw(f); f.style.cssText = 'width:100vw;height:100vh'; box.appendChild(f); document.body.appendChild(box);
+      scream(1.1, 0.9);
+      const iv = setInterval(() => { glitchDraw(f); f.style.transform = `translate(${Math.random() * 60 - 30}px,${Math.random() * 60 - 30}px) scale(${1 + Math.random() * 0.35})`; }, 40);
+      setTimeout(() => { clearInterval(iv); box.remove(); if (after) after(); }, 1100);
+    }
+    function huntProp(w, h, color, p, y) {
+      const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, w), new THREE.MeshBasicMaterial({ color }));
+      m.position.set(p.x, y, p.z); officeScene.add(m); return m;
+    }
+    function huntLights(k) {
+      const r = officeLightRig; if (!r) return;
+      for (const l of [r.hemi, r.amb, r.key].concat(r.fills)) l.intensity = l.userData.base * k;
+    }
+    function startHunt() {
+      hideDialogue();
+      state.office.flags.serverDoorOpen = true; state.officeServerDoorMoving = true;
+      state.colliders = state.colliders.filter(c => !c.serverDoor);
+      state.officeColliders = state.officeColliders.filter(c => !c.serverDoor);
+      const cells = distField(camera.position.x, camera.position.z).q.map(cellPos);
+      const nearest = (x, z) => cells.reduce((a, b) => Math.hypot(b.x - x, b.z - z) < Math.hypot(a.x - x, a.z - z) ? b : a);
+      const plugs = [[-7, -8], [15, 3], [8, -8]].map(([x, z]) => huntProp(0.14, 0.3, 0xffb020, nearest(x, z), 0.9));
+      const lever = huntProp(0.22, 0.6, 0xd01818, nearest(13.4, -7.2), 1.2);
+      const cv = document.createElement('canvas'); cv.width = 256; cv.height = 160;
+      const tex = new THREE.CanvasTexture(cv);
+      const mad = new THREE.MeshBasicMaterial({ map: tex });
+      const screens = [];
+      officeScene.traverse(o => { if (o.isMesh && o.material.emissive && o.material.emissive.getHex() === 0x2a3552) screens.push([o, o.material]); });
+      screens.forEach(([o]) => { o.material = mad; });
+      const sheets = Array.from({ length: 60 }, () => huntProp(0.2, 0.004, 0xd8d8d0, nearest(7.5 + Math.random() * 3, -7), Math.random() * 2.5));
+      const hud = document.createElement('div');
+      hud.style.cssText = 'position:fixed;top:64px;left:50%;transform:translateX(-50%);z-index:55;color:#ffd9a0;font:16px sans-serif;text-align:center;text-shadow:0 0 6px #000';
+      document.body.appendChild(hud);
+      hunt = { plugs, lever, cv, tex, mad, screens, sheets, hud, got: 0, frame: 0, noise: 1, scare: 9 };
+      scream(0.9, 0.4);
+      showDialogue('Всё железо разом сошло с ума: мониторы, телефоны, принтер.\n\nВыдерни 3 оранжевых кабеля и дёрни красный рубильник в серверной.');
+    }
+    function endHunt() {
+      hunt.screens.forEach(([o, m]) => { o.material = m; });
+      officeScene.remove(hunt.lever, ...hunt.plugs, ...hunt.sheets);
+      hunt.tex.dispose(); hunt.hud.remove(); hunt = null; huntLights(1);
+    }
+    function huntInteract() {
+      const near = m => Math.hypot(m.position.x - camera.position.x, m.position.z - camera.position.z) < 1.3;
+      const f = hunt.plugs.find(m => m.visible && near(m));
+      if (f) {
+        f.visible = false; hunt.got++; AudioSys.tick(); jumpscare();
+        showDialogue(['', 'Кабель в руке. Мониторы всё равно горят.', 'Телефоны звонят без линии.', 'Принтер печатает твоё имя. Теперь в серверную.'][hunt.got]);
+      } else if (near(hunt.lever)) {
+        if (hunt.got < 3) { showDialogue('Рано. Сначала все три кабеля.'); return; }
+        endHunt(); state.office.flags.a2seen333 = true; AudioSys.doorBang();
+        setTimeout(() => jumpscare(() => showDialogue('Тишина. Всё обесточено. Один монитор всё ещё показывает: «спокойной ночи».', () => act2Morning())), 1800);
+      }
+    }
+    function updateHunt(dt) {
+      if (!hunt || state.sceneId !== 'office') return;
+      const h = hunt, t = performance.now() / 1000;
+      if (++h.frame % 6 === 0) { glitchDraw(h.cv); h.tex.needsUpdate = true; }
+      h.sheets.forEach((m, i) => {
+        m.position.y = (m.position.y + dt * (0.4 + i % 5 * 0.2)) % 2.6;
+        m.rotation.x += dt * (2 + i % 3); m.rotation.z += dt * 3;
+      });
+      h.noise -= dt;
+      if (h.noise <= 0) {
+        const r = Math.random();
+        if (r < 0.3) AudioSys.phoneRing(2); else if (r < 0.55) AudioSys.doorBang(); else if (r < 0.75) scream(0.25, 0.12); else AudioSys.mailDing();
+        h.noise = 0.4 + Math.random() * 1.4 - h.got * 0.1;
+      }
+      h.scare -= dt;
+      if (h.scare <= 0) { h.scare = 8 + Math.random() * 10; lurchFlash('#2040ff', 0.6); scream(0.4, 0.5); }
+      huntLights(Math.sin(t * 23) + Math.sin(t * 7) > 0.6 ? 0.8 : 0.12);
+      h.hud.textContent = h.got < 3 ? `Кабели: ${h.got}/3 · E — выдернуть` : 'Рубильник в серверной · E';
+    }
+
     function animate() {
       requestAnimationFrame(animate);
       const delta = Math.min(clock.getDelta(), 0.1);
+      updateHunt(delta);
+      // открытая дверь серверной не должна ни мешать, ни загораживать проём (в т.ч. после загрузки сейва)
+      if (state.sceneId === 'office' && state.office.flags.serverDoorOpen) {
+        if (state.officeServerDoor) state.officeServerDoor.visible = false;
+        if (state.colliders.some(c => c.serverDoor)) state.colliders = state.colliders.filter(c => !c.serverDoor);
+      }
       {
         const yawNow = camera.rotation.y;
         let dyaw = Math.abs(yawNow - lastYawSample);
@@ -9089,7 +9200,7 @@ Northbridge Systems.
       }
 
       // Акт 2: фоновый ужас ночью — шорохи, хлопки, моргание света
-      if (state.sceneId === 'office' && state.office.weekDone && state.day >= 29 && !state.office.act2Done && (state.hour >= 19 || state.hour < 8)) {
+      if (!hunt && state.sceneId === 'office' && state.office.weekDone && state.day >= 29 && !state.office.act2Done && (state.hour >= 19 || state.hour < 8)) {
         state.eerieT = (state.eerieT == null ? 6 : state.eerieT) - delta;
         if (state.eerieT <= 0) {
           state.eerieT = 18 + Math.random() * 30;
