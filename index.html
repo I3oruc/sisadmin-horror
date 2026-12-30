@@ -3105,15 +3105,20 @@
               const b = new THREE.Box3().setFromObject(inst);
               const height = Math.max(b.max.y - b.min.y, 1e-3);
               const s = spec.h / height;
-              // сканы Sketchfab в сантиметрах (denis: bbox ~178.9 ед.): трек бёдер донора (метры) домножаем на этот коэффициент — кость target в см. Скан в метрах (oleg: ~1.79) → 1.
-              const unitFix = height > 3 ? height / spec.h : 1;
+              // сканы Sketchfab: Mixamo SitDown у донора — чисто вращательный (позиция бёдер в клипе ≈ 0).
+              // scale на target (inst.scale) и так попадает в матрицу target при ретаргете — не домножаем второй раз
               inst.scale.setScalar(s);
               inst.position.y = -b.min.y * s;
               if (o.sitting) {
-                // бёдра в позе SitDown ≈ 63.5% от стойки (замерено по донору: 0.5693 / 0.8961)
+                // бёдра в позе SitDown ≈ 63.5% от стойки (замерено по донору: 0.5693 / 0.8961).
+                // Высоту бёдер берём в МИРОВЫХ координатах: у oleg.glb корень Sketchfab_model
+                // имеет scale 0.01 — bone.position (99 ед.) локальная и на 100× больше правды
                 const hipBone = findBoneByBase(inst, 'Hips');
-                const hipsRestM = hipBone ? Math.abs(hipBone.position.y) * s : 0.95;
-                inst.position.y += THREE.MathUtils.clamp(0.49 - hipsRestM * (0.5693 / 0.8961), -0.25, 0.6);
+                inst.updateMatrixWorld(true);
+                const hipsRestM = hipBone
+                  ? Math.abs(hipBone.getWorldPosition(new THREE.Vector3()).y - inst.position.y)
+                  : 0.95;
+                inst.position.y += THREE.MathUtils.clamp(0.49 - hipsRestM * (0.5693 / 0.8961), -0.3, 0.6);
               }
               inst.traverse((m) => { if (m.isMesh) { m.castShadow = true; m.frustumCulled = false; } });
               g.add(inst);
@@ -3126,7 +3131,7 @@
               const retargetClipTo = (clip) => SkeletonUtils.retargetClip(target, source, clip, {
                 getBoneName: (bone) => RPM_QUAT_FOR(bone.name) || mixamoNorm(bone.name),
                 hip: 'Hips',
-                scale: unitFix,
+                scale: 1,
                 preserveBonePositions: true,
                 useFirstFramePosition: true,
                 fps: (Math.max(...clip.tracks.map((t) => t.times.length)) || 30) / Math.max(clip.duration, 1e-3),
