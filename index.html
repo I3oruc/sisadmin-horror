@@ -3167,18 +3167,13 @@
         while (g.children.length) g.remove(g.children[0]);
         attachQuaterniusPerson(o, g, npcRec);
       };
+      // RPM-сканы отключены: ретаргет Mixamo→Quaternius на этих файлах ненадёжен
+      // (Денис/Олег не садились, Олег тонул в полу). Возвращаемся к Quaternius —
+      // все NPC как Тим: GLB со встроенными клипами SitDown/Idle/Walk, без ретаргета.
+      // Сами файлы models/people/rpm/*.glb и код attachRPMPerson оставлены на случай
+      // возврата, но в игре не используются.
       const attachGLBPerson = (o, g, npcRec) => {
-        const spec = PEOPLE_GLB[o.glb];
-        const rpmFile = RPM_FILES[o.glb];
-        // HEAD-запрос: есть файл — грузим RPM, нет — Quaternius (совместимо с file://)
-        const useQuaternius = () => attachQuaterniusPerson(o, g, npcRec);
-        if (rpmFile && window.fetch) {
-          fetch(rpmFile, { method: 'HEAD' })
-            .then((r) => (r.ok ? attachRPMPerson(o, g, npcRec, rpmFile) : useQuaternius()))
-            .catch(useQuaternius);
-        } else {
-          useQuaternius();
-        }
+        attachQuaterniusPerson(o, g, npcRec);
       };
       const attachQuaterniusPerson = (o, g, npcRec) => {
         const spec = PEOPLE_GLB[o.glb];
