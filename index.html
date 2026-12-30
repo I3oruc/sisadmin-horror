@@ -5302,6 +5302,20 @@
         setTimeout(() => fade.classList.remove('active'), 350);
       }, ms);
     }
+    function lurchFlash(color, strength) {
+      const div = document.createElement('div');
+      div.style.cssText = 'position:fixed;inset:0;z-index:60;pointer-events:none;background:' + (color || '#fff') + ';opacity:0;transition:opacity 70ms;';
+      document.body.appendChild(div);
+      requestAnimationFrame(() => { div.style.opacity = String(strength == null ? 0.9 : strength); });
+      setTimeout(() => { div.style.opacity = '0'; }, 130);
+      setTimeout(() => { if (div.parentNode) div.parentNode.removeChild(div); }, 520);
+      const cc = document.getElementById('canvas-container');
+      if (cc) {
+        cc.style.transition = 'transform .1s ease-out';
+        cc.style.transform = 'scale(1.05)';
+        setTimeout(() => { cc.style.transform = 'scale(1)'; }, 140);
+      }
+    }
     function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
     function pushMail(mail) {
       mail.id = state.mails.length ? Math.max(...state.mails.map(m => m.id ?? 0)) + 1 : 0;
@@ -5843,6 +5857,7 @@
       if (d === 6 && !state.office.flags.a2tuesday) {
         state.office.flags.a2tuesday = true;
         hideOfficeNpcs();
+        AudioSys.whisper();
         AudioSys.mailDing();
         pushMail({ from: '#it', subject: 'Добрейшее утро', body: 'Добрейшее утро.\n\nСегодня тише.', type: 'weird' });
         showDialogue('Никто не пришёл.\n\nСовсем никто: ни Олег, ни Маша, ни Денис. Мониторы горят — их не выключили с пятницы. Офис гудит вполголоса, как большая пустая коробка.', [
@@ -5853,6 +5868,7 @@
       if (d === 7 && !state.office.flags.a2newyear) {
         state.office.flags.a2newyear = true;
         hideOfficeNpcs();
+        AudioSys.whisper();
         AudioSys.mailDing();
         pushMail({ from: 'Олег (тимлид)', subject: 'До 00:00', body: 'Алексей.\n\nПробудь до полуночи. Дальше — не твоё дело.\n\nО.', type: 'weird' });
         showDialogue('31 декабря.\n\nСовсем пусто. Даже кресло Олега придвинуто ровно к столу — так, что его как будто не было.\n\nНа кухне — одна тарелка и вилка. Она лежит ровно посередине стола.', [
@@ -6013,6 +6029,8 @@
       const d = state.office.dayIdx;
       AudioSys.tick();
       if (d >= 7) {
+        AudioSys.whisper();
+        lurchFlash('#7a1d1d', 0.35);
         showDialogue('Ты тянешься к двери — и останавливаешься.\n\nТурникет мёртв: ни щелчка, ни зелёного. За стеклом — «Northbridge» письмами, как в 2007-м.\n\nТележка охраны придвинута вплотную к проходу. Пуста.', [
           { text: 'Дождаться полуночи', action: () => act2PreMidnight() },
           { text: 'Прилечь в переговорной', action: () => act2Nap() }
@@ -6048,6 +6066,8 @@
       }
       if (state.office.flags.a2seen333) { act2Morning(); return; }
       state.office.flags.a2seen333 = true;
+      AudioSys.stinger();
+      lurchFlash('#eaf2ff', 0.9);
       AudioSys.mailDing();
       pushMail({ from: '#it', subject: '03:33 · автоматически', body: 'Доброе утро.\n\nСервер уже ждёт.', type: 'weird' });
       showDialogue('Ты просыпаешься от гула — слишком резко и слишком аккуратно.\n\n03:33.\n\nЧат #it: «Сервер уже ждёт.»\n\nДверь серверной открыта. На ладонь. Внутри одна полоса LED мигает белым — всегда белым.', [
@@ -6055,6 +6075,8 @@
       ]);
     }
     function act2ServerVigil() {
+      AudioSys.stinger();
+      lurchFlash('#ffffff', 0.95);
       state.office.flags.serverKey = true;
       state.office.flags.serverDoorOpen = true;
       state.officeServerDoorMoving = true;
@@ -6075,6 +6097,7 @@
         saveGame();
       }, null);
       setTimeout(() => {
+        AudioSys.whisper();
         const lines = {
           30: 'Утро 30 декабря.\n\nОкна мокрые. На улице тихо даже для этой промзоны.\n\nНикто не пришёл в 09:00. Никто не придёт.',
           31: 'Утро 31 декабря.\n\nНад городом — серое. Где-то собирают ёлки. Здесь — тишина и тикеты, которых не будет.'
@@ -6083,6 +6106,8 @@
       }, 2100);
     }
     function act2PreMidnight() {
+      AudioSys.whisper();
+      lurchFlash('#93a5c9', 0.35);
       state.hour = 23; state.minute = 59;
       updateTimeDisplay();
       showDialogue('23:59.\n\nВсе мониторы гаснут одновременно — без щелчка, без предупреждения.\n\nТишина. Даже вентиляция останавливается.\n\nГде-то в толще здания что-то поворачивается.', [
@@ -6093,8 +6118,11 @@
       state.office.act2Done = true;
       officeAdvance(1);
       fadeAction(1600, null, null);
-      setTimeout(() => AudioSys.heartbeat(9), 250);
+      setTimeout(() => { AudioSys.choirDrone(); AudioSys.heartbeat(9); }, 250);
       setTimeout(() => {
+        AudioSys.stinger();
+        lurchFlash('#ffffff', 1);
+        setTimeout(() => lurchFlash('#a01616', 0.5), 550);
         showDialogue('00:00.\n\nЩелчок — как у релейного автомата.\n\nБелый свет пробивает дверь серверной полосой шире ладони.\n\nПотом — ничего.', [
           { text: 'Только тишина', action: () => act2Epilogue() }
         ]);
@@ -6177,7 +6205,19 @@
     }
     function officeInteract() {
       computeOfficeLook(controls.object.position);
-      if (state.lookingAtDesk) { AudioSys.tick(); enterComputer(); return; }
+      if (state.lookingAtDesk) {
+        if (state.office.weekDone && state.day >= 29 && !state.office.act2Done && state.office.dayIdx >= 6 && !state.office.flags.a2photo) {
+          state.office.flags.a2photo = true;
+          AudioSys.stinger();
+          lurchFlash('#eef4ff', 0.8);
+          saveGame();
+          showDialogue('На клавиатуре — фотография.\n\nТы за стульчиком напротив серверной. Снимок сделан из-за правого плеча — оттуда, где сейчас не стоит никого.\n\nНа обороте: «ЗА ТОБОЙ — 0,7 с».\n\nТы перекладываешь фото в ящик стола. Руки не дрожат. Почти.', [
+            { text: 'Убрать подальше', action: () => hideDialogue() }
+          ]);
+          return;
+        }
+        AudioSys.tick(); enterComputer(); return;
+      }
       if (state.lookingAtExit) { AudioSys.tick(); tryExitOffice(); return; }
       if (state.lookingAtOleg) { personTalk('oleg'); return; }
       if (state.lookingAtMasha) { personTalk('masha'); return; }
@@ -7833,6 +7873,58 @@
             });
             t += 0.74;
           }
+        },
+        stinger() {
+          const c = ensure(); if (!c) return;
+          const o = c.createOscillator(); o.type = 'sine';
+          o.frequency.setValueAtTime(46, t0());
+          o.frequency.exponentialRampToValueAtTime(30, t0() + 1.4);
+          const g = c.createGain();
+          g.gain.setValueAtTime(0.9, t0());
+          g.gain.exponentialRampToValueAtTime(0.0001, t0() + 1.5);
+          o.connect(g); g.connect(master);
+          o.start(t0()); o.stop(t0() + 1.55);
+          const o2 = c.createOscillator(); o2.type = 'sawtooth';
+          o2.frequency.setValueAtTime(880, t0());
+          o2.frequency.exponentialRampToValueAtTime(3120, t0() + 0.09);
+          o2.frequency.exponentialRampToValueAtTime(690, t0() + 0.8);
+          const bp = c.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 9; bp.frequency.value = 1600;
+          const g2 = c.createGain();
+          g2.gain.setValueAtTime(0.0001, t0());
+          g2.gain.exponentialRampToValueAtTime(0.33, t0() + 0.03);
+          g2.gain.exponentialRampToValueAtTime(0.0001, t0() + 1.05);
+          o2.connect(bp); bp.connect(g2); g2.connect(master);
+          o2.start(t0()); o2.stop(t0() + 1.1);
+        },
+        whisper() {
+          const c = ensure(); if (!c) return;
+          const dur = 1.6;
+          const s = c.createBufferSource(); s.buffer = noiseBuffer(c, dur);
+          const bp = c.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 4.5;
+          bp.frequency.setValueAtTime(400, t0());
+          bp.frequency.exponentialRampToValueAtTime(1500, t0() + dur * 0.4);
+          bp.frequency.exponentialRampToValueAtTime(500, t0() + dur);
+          const g = c.createGain();
+          g.gain.setValueAtTime(0.0001, t0());
+          g.gain.exponentialRampToValueAtTime(0.24, t0() + 0.35);
+          g.gain.exponentialRampToValueAtTime(0.0001, t0() + dur);
+          s.connect(bp); bp.connect(g); g.connect(master);
+          s.start(t0()); s.stop(t0() + dur);
+        },
+        choirDrone() {
+          const c = ensure(); if (!c) return;
+          [146.83, 220.0, 293.66, 349.23].forEach((f, i) => {
+            [-6, 0, 5].forEach((cents, j) => {
+              const o = c.createOscillator(); o.type = 'sine';
+              o.frequency.value = f * Math.pow(2, cents / 1200);
+              const g = c.createGain();
+              g.gain.setValueAtTime(0.0001, t0());
+              g.gain.exponentialRampToValueAtTime(0.09 / (i + 1), t0() + 2.2 + j * 0.4);
+              g.gain.exponentialRampToValueAtTime(0.0001, t0() + 7.2);
+              o.connect(g); g.connect(master);
+              o.start(t0()); o.stop(t0() + 7.3);
+            });
+          });
         },
         brakeSqueal() {
           const c = ensure(); if (!c) return;
