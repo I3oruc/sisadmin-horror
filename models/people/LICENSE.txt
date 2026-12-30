@@ -1,0 +1,7 @@
+Сюда скопированы модели из «Ultimate Animated Character Pack» (Quaternius),
+лицензия CC0 1.0 Universal (общественное достояние, указание авторства не обязательно):
+  https://quaternius.com   исходный пак: quaternius.itch.io
+Конкретные файлы получены через публичный GitHub-мирор «ghostname-3d-assets»
+(модели конвертированы в GLB, см. README того репозитория; лицензия CC0):
+  https://github.com/Yametech12/ghostname-3d-assets
+Файлы использованы без изменений (только копии).
