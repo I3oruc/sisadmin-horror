@@ -2625,9 +2625,9 @@
       officeScene.add(fill4);
 
       // Floor — пользовательская текстура ковролина (textures/office_floor.webp)
-      const floorTex = makeUrlTex('textures/office_floor.webp', 9, 6);
+      const floorTex = makeUrlTex('textures/office_floor.webp', 10, 6);
       const floor = new THREE.Mesh(
-        new THREE.PlaneGeometry(25.2, 15.8),
+        new THREE.PlaneGeometry(28.6, 15.8),
         new THREE.MeshStandardMaterial({ map: floorTex, roughness: 0.98 })
       );
       floor.rotation.x = -Math.PI / 2; floor.position.set(4.1, 0, -2.5);
@@ -2635,8 +2635,8 @@
 
       // Ceiling
       const ceil = new THREE.Mesh(
-        new THREE.PlaneGeometry(25.2, 15.8),
-        new THREE.MeshStandardMaterial({ map: makeUrlTex('textures/office_ceiling.webp', 21, 13), roughness: 0.92 })
+        new THREE.PlaneGeometry(28.6, 15.8),
+        new THREE.MeshStandardMaterial({ map: makeUrlTex('textures/office_ceiling.webp', 24, 13), roughness: 0.92 })
       );
       ceil.rotation.x = Math.PI / 2; ceil.position.set(4.1, 3.0, -2.5);
       officeScene.add(ceil);
@@ -2650,11 +2650,11 @@
         m.position.set(x, y, z); m.rotation.y = ry; officeScene.add(m);
       };
       // Внешний контур
-      mkWall(24.6, 3.0, 4.1, 1.5, -10.2, 0);                 // north shell (за кабинетами)
-      mkWall(15.4, 3.0, -8.2, 1.5, -2.5, Math.PI / 2);       // west shell
-      mkWall(15.4, 3.0, 16.4, 1.5, -2.5, -Math.PI / 2, 0xd9d9de); // east shell
-      mkWall(10.7, 3.0, -2.85, 1.5, 5.2, Math.PI);          // south shell (слева от входа)
-      mkWall(11.7, 3.0, 10.15, 1.5, 5.2, Math.PI);          // south shell (справа от входа)
+      mkWall(28.0, 3.0, 4.1, 1.5, -10.2, 0);                 // north shell (за кабинетами)
+      mkWall(15.4, 3.0, -9.9, 1.5, -2.5, Math.PI / 2);       // west shell
+      mkWall(15.4, 3.0, 18.1, 1.5, -2.5, -Math.PI / 2, 0xd9d9de); // east shell
+      mkWall(12.4, 3.0, -3.7, 1.5, 5.2, Math.PI);           // south shell (слева от входа)
+      mkWall(13.8, 3.0, 11.2, 1.5, 5.2, Math.PI);           // south shell (справа от входа)
       mkWall(2.2, 0.76, 3.6, 2.62, 5.2, Math.PI);           // над входом
       // ===== Перепланировка по плану: 3 кабинета + серверная (север), переговорная (юго-запад), кухня+санузел (восток), ресепшн (юг) =====
       // Перегородки между кабинетами и серверной (глухие, z -10.2 .. -4.4)
@@ -2663,14 +2663,14 @@
       mkWall(5.8, 3.0, 10.5, 1.5, -7.3, Math.PI / 2, 0xd9d9de);
       // Южная стена северного крыла (z = -4.4): 4 дверных проёма
       // 4 широких проёма: каб. №1 (-3.7..-1.7), каб. №2 (2.4..4.2), каб. №3 (4.8..6.6), серверная (10.6..12.5)
-      [[-8.2, -3.7], [-1.7, 2.4], [4.2, 4.8], [6.6, 10.6], [12.5, 16.4]].forEach(([a, b]) => mkWall(b - a, 3.0, (a + b) / 2, 1.5, -4.4, 0, 0xd9d9de));
+      [[-9.9, -3.7], [-1.7, 2.4], [4.2, 4.8], [6.6, 10.6], [12.5, 18.1]].forEach(([a, b]) => mkWall(b - a, 3.0, (a + b) / 2, 1.5, -4.4, 0, 0xd9d9de));
       [[-2.7, 2.0], [3.3, 1.8], [5.7, 1.8], [11.55, 1.9]].forEach(([x, w]) => mkWall(w, 0.76, x, 2.62, -4.4, 0, 0xd9d9de));
       // Переговорная: восточная стена (x = -1.7) с дверью (z -3.6 .. -2.7)
       mkWall(7.6, 3.0, -1.7, 1.5, 1.4, Math.PI / 2, 0xd9d9de);   // z -2.4 .. 5.2
       mkWall(2.0, 0.76, -1.7, 2.62, -3.4, Math.PI / 2, 0xd9d9de); // перемычка (проём z -4.4 .. -2.4)
       // Санузел: западная стена (x = 11.8) и северная (z = 0.8) с дверью (x 11.8 .. 12.8)
       mkWall(4.4, 3.0, 11.8, 1.5, 3.0, Math.PI / 2, 0xd9d9de);
-      mkWall(2.7, 3.0, 15.05, 1.5, 0.8, 0, 0xd9d9de); // x 13.7 .. 16.4
+      mkWall(4.4, 3.0, 15.9, 1.5, 0.8, 0, 0xd9d9de);   // x 13.7 .. 18.1
       mkWall(1.9, 0.76, 12.75, 2.62, 0.8, 0, 0xd9d9de);
       // Потолочные световые панели
       const panelMat = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xf4f6ff, emissiveIntensity: 0.9 });
@@ -2704,8 +2704,8 @@
       mkWindow(2.3, 1.15, 1.4, 2.0, -10.14, 0);
       mkWindow(2.3, 1.15, 7.5, 2.0, -10.14, 0);
       mkWindow(2.3, 1.15, 13.45, 2.0, -10.14, 0, 0.28);
-      mkWindow(1.7, 1.15, -8.14, 2.0, -7.0, Math.PI / 2);
-      mkWindow(1.7, 1.15, -8.14, 2.0, 1.8, Math.PI / 2);
+      mkWindow(1.7, 1.15, -9.84, 2.0, -7.0, Math.PI / 2);
+      mkWindow(1.7, 1.15, -9.84, 2.0, 1.8, Math.PI / 2);
       mkWindow(2.4, 1.15, -5.2, 2.0, 5.16, Math.PI);
       mkWindow(1.7, 1.15, -0.9, 2.0, 5.16, Math.PI);
       mkWindow(1.9, 1.15, 9.0, 2.0, 5.16, Math.PI);
@@ -2752,10 +2752,10 @@
         g.position.set(x, 0.775, z); g.rotation.y = yaw; officeScene.add(g);
       };
 
-      // ===== Опенспейс: кубиклы как в git (GLB models/office_desk.glb), уменьшены ×0.85, сдвинуты ближе ко входу =====
+      // ===== Опенспейс: кубиклы как в git (GLB models/office_desk.glb), столы ×0.95, сдвинуты ближе ко входу =====
       const ROWZ = [-1.9, -0.35, 1.2];
-      const CLUSTERS = [0.7, 5.2, 9.7];
-      const DESK_SCALE = 0.85;
+      const CLUSTERS = [0.5, 5.75, 11.0];
+      const DESK_SCALE = 0.95;
       // все кубиклы лицом на юг (yaw 0); кресла — часть модели (Officechair в GLB)
       // от главного входа: колонки 1,3,5 (чётные 2,4,6 удалены) — по одному столу в кластере
       gltfLoader.load('models/office_desk.glb', (gltf) => {
@@ -2773,7 +2773,7 @@
             officeScene.add(softenMetal(inst));
           });
         }));
-        console.log('GLB loaded models/office_desk.glb ×9 (все лицом на юг, ×0.85)');
+        console.log('GLB loaded models/office_desk.glb ×9 (все лицом на юг, ×0.95)');
       }, undefined, (e) => console.warn('office_desk fail', e));
 
       // ===== Переговорная =====
@@ -3325,7 +3325,7 @@
           col.push({ x: x0 + (x1 - x0) * t, z: z0 + (z1 - z0) * t, r });
         }
       };
-      // рабочие места open-space (3 на кластер, всего 9)
+      // рабочие места open-space (3 на кластер, всего 9), шаг кластеров расширен
       [0.7, 5.2, 9.7].forEach((cx) => {
         [-1.9, -0.35, 1.2].forEach((z) => {
           col.push({ x: cx - 1.0, z, r: 0.75 });
@@ -3333,11 +3333,11 @@
       });
       // южная стена северного крыла (z=-4.4) с разрывами под двери
       // стена z=-4.4 с 4 проёмами; тонкие коллайдеры по кромкам проёмов
-      chain(-8.2, -4.4, -3.7, -4.4, 0.5, 0.22);
+      chain(-9.9, -4.4, -3.7, -4.4, 0.5, 0.22);
       chain(-1.7, -4.4, 2.4, -4.4, 0.5, 0.22);
       chain(4.2, -4.4, 4.8, -4.4, 0.5, 0.22);
       chain(6.6, -4.4, 10.6, -4.4, 0.5, 0.22);
-      chain(12.5, -4.4, 16.4, -4.4, 0.5, 0.22);
+      chain(12.5, -4.4, 18.1, -4.4, 0.5, 0.22);
       // перегородки между кабинетами и серверной
       chain(-1.7, -4.4, -1.7, -10.2, 0.5, 0.22);
       chain(4.5, -4.4, 4.5, -10.2, 0.5, 0.22);
@@ -3346,7 +3346,7 @@
       chain(-1.7, -2.4, -1.7, 5.2, 0.5, 0.22);
       // санузел: западная и северная стены, дверь x 11.8..13.7 (проход 1.9 м)
       chain(11.8, 0.8, 11.8, 5.2, 0.5, 0.22);
-      chain(13.7, 0.8, 16.4, 0.8, 0.5, 0.22);
+      chain(13.7, 0.8, 18.1, 0.8, 0.5, 0.22);
       // дверь серверной — отдельный коллайдер (убираем при открытии)
       col.push({ x: 11.55, z: -4.4, r: 0.78, serverDoor: true });
       // стойки в серверной
@@ -5058,6 +5058,8 @@
 
       // ===== Поезд (models/tangara_sydney_trains_t_set.glb, с рельсами) =====
       state.metroTrainArrived = false;
+        state.metroTrainRumbled = false;
+        state.metroTrainSquealed = false;
       gltfLoader.load('models/tangara_sydney_trains_t_set.glb', (gltf) => {
         const root = gltf.scene;
         root.updateMatrixWorld(true);
@@ -5244,6 +5246,7 @@
     }
     function setScene(name) {
       state.sceneId = name;
+      if (name === 'metro') AudioSys.startMetroTone(); else AudioSys.stopMetroTone();
       state.colliders = (name === 'office'
         ? (state.officeColliders || [])
         : name === 'apartment' ? state.apartmentColliders
@@ -5453,6 +5456,8 @@
       else if (mode === 'metro') {
         if (!metroScene) createMetro();
         state.metroTrainArrived = false;
+        state.metroTrainRumbled = false;
+        state.metroTrainSquealed = false;
         state.metroTrainSpawn = performance.now() + 900;
         if (state.metroTrain) state.metroTrain.position.z = TRAIN_Z_START;
       }
@@ -5485,6 +5490,8 @@
       if (t < 0) return;
       const DUR = 9.5;
       if (t < DUR) {
+        if (!state.metroTrainRumbled) { state.metroTrainRumbled = true; AudioSys.trainRumble(); }
+        if (t > DUR - 1.3 && !state.metroTrainSquealed) { state.metroTrainSquealed = true; AudioSys.brakeSqueal(); }
         const k = Math.min(t / DUR, 1);
         const e = 1 - Math.pow(1 - k, 3);                            // easeOutCubic: врыв с торможением
         state.metroTrain.position.z = TRAIN_Z_START + (TRAIN_STOP_Z - TRAIN_Z_START) * e;
@@ -5492,6 +5499,7 @@
         state.metroTrain.position.z = TRAIN_STOP_Z;
         state.metroTrainArrived = true;
         AudioSys.trainClunk();
+        AudioSys.metroChime();
         const hint = document.getElementById('bottom-hint');
         if (hint) hint.textContent = 'E — сесть в поезд';
         updateInteractPrompt();
@@ -5500,6 +5508,7 @@
     function boardTrain() {
       if (commute.mode !== 'metro' || !state.metroTrainArrived) return;
       AudioSys.tick();
+      AudioSys.trainRumble();
       fadeTo(350, () => {
         if (!trainRideScene) createTrainRide();
         setScene('trainRide');
@@ -5626,6 +5635,8 @@
           fadeTo(650, () => {
             if (!metroScene) createMetro();
             state.metroTrainArrived = false;
+        state.metroTrainRumbled = false;
+        state.metroTrainSquealed = false;
             state.metroTrainSpawn = performance.now() + 900;
             if (state.metroTrain) state.metroTrain.position.z = TRAIN_Z_START;
             state.rideDone = false;
@@ -5954,7 +5965,7 @@
     function computeOfficeLook(pos) {
       const d = (ax, az) => Math.hypot(pos.x - ax, pos.z - az);
       const ok = (ax, az, dist, dot) => d(ax, az) < dist && facingXZ(pos, ax, az, dot);
-      state.lookingAtDesk = ok(-0.3, 1.2, 1.7);
+      state.lookingAtDesk = ok(-0.5, 1.2, 1.7);
       state.lookingAtExit = ok(3.6, 4.65, 1.2, 0.15);
       state.lookingAtOleg = ok(-4.95, -8.9, 1.8);
       state.lookingAtMasha = ok(1.4, -8.9, 1.8);
@@ -7442,6 +7453,35 @@
         src.start(t0());
         return true;
       }
+      // Гул метро: низкий гул + сеть 24 Гц + вентиляция (процедурно, без семплов)
+      let metroToneOn = false, metroToneNodes = null;
+      function startMetroTone() {
+        const c = ctx; if (!c || metroToneOn) return; metroToneOn = true;
+        const len = c.sampleRate * 2;
+        const buf = c.createBuffer(1, len, c.sampleRate);
+        const d = buf.getChannelData(0);
+        let last = 0;
+        for (let i = 0; i < len; i++) { const w = Math.random() * 2 - 1; last = (last + 0.004 * w) / 1.004; d[i] = last * 4.2; }
+        const src = c.createBufferSource(); src.buffer = buf; src.loop = true;
+        const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 90;
+        const g = c.createGain(); g.gain.value = 0.0001;
+        src.connect(lp); lp.connect(g); g.connect(master);
+        g.gain.setTargetAtTime(0.17, t0(), 1.1);
+        const hum = c.createOscillator(); hum.type = 'sine'; hum.frequency.value = 24;
+        const humGain = c.createGain(); humGain.gain.value = 0.05; hum.connect(humGain); humGain.connect(master);
+        const vent = c.createOscillator(); vent.type = 'sawtooth'; vent.frequency.value = 96;
+        const vlp = c.createBiquadFilter(); vlp.type = 'lowpass'; vlp.frequency.value = 260;
+        const ventGain = c.createGain(); ventGain.gain.value = 0.012;
+        vent.connect(vlp); vlp.connect(ventGain); ventGain.connect(master);
+        src.start(); hum.start(); vent.start();
+        metroToneNodes = { src, hum, vent, g };
+      }
+      function stopMetroTone() {
+        if (!metroToneOn || !metroToneNodes) return; metroToneOn = false;
+        const n = metroToneNodes; metroToneNodes = null;
+        try { n.g.gain.setTargetAtTime(0.0001, t0(), 0.4); } catch (e) {}
+        setTimeout(() => { try { n.src.stop(); n.hum.stop(); n.vent.stop(); } catch (e) {} }, 1200);
+      }
       function startRoomTone() {
         // Ultra-quiet room tone: brown-ish noise + 50Hz hum
         const c = ctx;
@@ -7475,6 +7515,32 @@
       const t0 = () => ctx.currentTime;
       const api = {
         playVoice(key) { return playSample(key, { gain: 1 }); },
+        startMetroTone, stopMetroTone,
+        metroChime() {
+          const c = ensure(); if (!c) return;
+          [[880, 0], [659, 0.18]].forEach(([f, dt]) => {
+            const o = c.createOscillator(); o.type = 'sine'; o.frequency.value = f;
+            const g = c.createGain(); g.gain.value = 0.0001;
+            o.connect(g); g.connect(master);
+            const t = t0() + dt;
+            g.gain.setValueAtTime(0.0001, t);
+            g.gain.exponentialRampToValueAtTime(0.12, t + 0.02);
+            g.gain.exponentialRampToValueAtTime(0.0001, t + 0.5);
+            o.start(t); o.stop(t + 0.55);
+          });
+        },
+        brakeSqueal() {
+          const c = ensure(); if (!c) return;
+          const o = c.createOscillator(); o.type = 'sawtooth';
+          o.frequency.setValueAtTime(2350, t0());
+          o.frequency.exponentialRampToValueAtTime(1650, t0() + 0.85);
+          const bp = c.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 14; bp.frequency.value = 2100;
+          const g = c.createGain(); g.gain.value = 0.0001;
+          o.connect(bp); bp.connect(g); g.connect(master);
+          g.gain.setTargetAtTime(0.05, t0(), 0.05);
+          g.gain.setTargetAtTime(0.0001, t0() + 0.55, 0.18);
+          o.start(t0()); o.stop(t0() + 1.15);
+        },
         engineStart() {
           const c = ensure(); if (!c) return;
           if (engineOsc) return;
@@ -8421,7 +8487,7 @@ Northbridge Systems.
         pos.y = 1.55 + Math.abs(Math.sin(bobPhase)) * 0.055 * bobAmp;
         // Ролл камеры убран: взгляд строго yaw/pitch (PointerLockControls), никакого крена
         const B = state.sceneId === 'office'
-          ? { xMin: -7.8, xMax: 16.0, zMin: -9.75, zMax: 4.85 }
+          ? { xMin: -9.5, xMax: 17.7, zMin: -9.75, zMax: 4.85 }
           : state.sceneId === 'street'
           ? { xMin: -31, xMax: 35, zMin: -13.2, zMax: 10.9 }
           : state.sceneId === 'street-office'
