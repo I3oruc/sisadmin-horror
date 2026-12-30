@@ -1786,6 +1786,7 @@
     scene.background = new THREE.Color(0x0b0c10);
     scene.fog = new THREE.FogExp2(0x0b0c10, 0.045);
     let officeScene = null; // строится лениво в createOffice()
+    let officeLightRig = null; // базы интенсивностей для моргания света
     let timNpc = null;      // ссылка на NPC Тима (для диалога в движении)
     function activeScene() {
       if (state.sceneId === 'office' && officeScene) return officeScene;
@@ -2608,9 +2609,11 @@
       officeScene.background = new THREE.Color(0x0d0f14);
       officeScene.fog = new THREE.FogExp2(0x0d0f14, 0.03);
 
-      // Lighting — холодный офисный свет
-      officeScene.add(new THREE.HemisphereLight(0xdde6f5, 0x23252c, 1.15));
-      officeScene.add(new THREE.AmbientLight(0xaeb8cc, 0.35));
+      // Lighting — холодный офисный свет (складываем в rig для фликера/затемнения)
+      const hemi = new THREE.HemisphereLight(0xdde6f5, 0x23252c, 1.15);
+      const amb = new THREE.AmbientLight(0xaeb8cc, 0.35);
+      officeScene.add(hemi);
+      officeScene.add(amb);
       const key = new THREE.DirectionalLight(0xfff3e0, 0.6);
       key.position.set(2, 6, 3);
       officeScene.add(key);
@@ -2626,6 +2629,8 @@
       const fill4 = new THREE.PointLight(0xfff0d8, 0.4, 16);
       fill4.position.set(14.0, 2.6, -1.3);
       officeScene.add(fill4);
+      [hemi, amb, key, fill, fill2, fill3, fill4].forEach(l => { l.userData.base = l.intensity; });
+      officeLightRig = { hemi, amb, key, fills: [fill, fill2, fill3, fill4] };
 
       // Floor — пользовательская текстура ковролина (textures/office_floor.webp)
       const floorTex = makeUrlTex('textures/office_floor.webp', 10, 6);
@@ -5316,6 +5321,51 @@
         setTimeout(() => { cc.style.transform = 'scale(1)'; }, 140);
       }
     }
+    function officeFlicker(times, gap) {
+      const rig = officeLightRig; if (!rig) return;
+      let i = 0;
+      const iv = setInterval(() => {
+        i++;
+        const on = (i % 2 === 1);
+        rig.hemi.intensity = rig.hemi.userData.base * (on ? 1 : 0.22);
+        rig.amb.intensity = rig.amb.userData.base * (on ? 1 : 0.18);
+        rig.key.intensity = rig.key.userData.base * (on ? 1 : 0.35);
+        for (const f of rig.fills) f.intensity = f.userData.base * (on ? 1 : 0.3);
+        if (i >= times * 2) {
+          clearInterval(iv);
+          for (const l of [rig.hemi, rig.amb, rig.key].concat(rig.fills)) l.intensity = l.userData.base;
+        }
+      }, gap || 130);
+    }
+    function act2Ghost(x, z, yaw, seconds) {
+      if (!officeScene) return;
+      const g = new THREE.Group();
+      const black = new THREE.MeshBasicMaterial({ color: 0x03040a });
+      const mk = (geo, px, py, pz, rz) => {
+        const m = new THREE.Mesh(geo, black);
+        m.position.set(px, py, pz);
+        if (rz) m.rotation.z = rz;
+        g.add(m);
+        return m;
+      };
+      mk(new THREE.CylinderGeometry(0.085, 0.1, 0.92, 8), 0.13, 0.28, 0);
+      mk(new THREE.CylinderGeometry(0.085, 0.1, 0.92, 8), -0.13, 0.28, 0);
+      mk(new THREE.CylinderGeometry(0.2, 0.27, 1.12, 10), 0, 0.99, 0);
+      mk(new THREE.CylinderGeometry(0.055, 0.07, 0.92, 8), 0.27, 1.06, 0, 0.22);
+      mk(new THREE.CylinderGeometry(0.055, 0.07, 0.92, 8), -0.27, 1.06, 0, -0.22);
+      mk(new THREE.SphereGeometry(0.15, 12, 10), 0, 1.66, 0);
+      const eye = new THREE.MeshBasicMaterial({ color: 0xffffff });
+      const eL = new THREE.Mesh(new THREE.SphereGeometry(0.02, 6, 6), eye); eL.position.set(0.058, 1.68, 0.13);
+      const eR = eL.clone(); eR.position.x = -0.058;
+      g.add(eL); g.add(eR);
+      const back = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 2.6), new THREE.MeshBasicMaterial({ color: 0xe6ebff }));
+      back.position.set(0, 1.35, -0.42);
+      g.add(back);
+      g.position.set(x, 0, z);
+      g.rotation.y = yaw || 0;
+      officeScene.add(g);
+      setTimeout(() => { if (officeScene) officeScene.remove(g); }, (seconds || 1.5) * 1000);
+    }
     function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
     function pushMail(mail) {
       mail.id = state.mails.length ? Math.max(...state.mails.map(m => m.id ?? 0)) + 1 : 0;
@@ -6077,6 +6127,8 @@
     function act2ServerVigil() {
       AudioSys.stinger();
       lurchFlash('#ffffff', 0.95);
+      officeFlicker(5, 120);
+      act2Ghost(11.75, -1.1, -Math.PI / 2, 1.6);
       state.office.flags.serverKey = true;
       state.office.flags.serverDoorOpen = true;
       state.officeServerDoorMoving = true;
@@ -6122,6 +6174,7 @@
       setTimeout(() => {
         AudioSys.stinger();
         lurchFlash('#ffffff', 1);
+        act2Ghost(4.5, -0.6, -Math.PI / 2, 1.9);
         setTimeout(() => lurchFlash('#a01616', 0.5), 550);
         showDialogue('00:00.\n\nЩелчок — как у релейного автомата.\n\nБелый свет пробивает дверь серверной полосой шире ладони.\n\nПотом — ничего.', [
           { text: 'Только тишина', action: () => act2Epilogue() }
@@ -6206,15 +6259,27 @@
     function officeInteract() {
       computeOfficeLook(controls.object.position);
       if (state.lookingAtDesk) {
-        if (state.office.weekDone && state.day >= 29 && !state.office.act2Done && state.office.dayIdx >= 6 && !state.office.flags.a2photo) {
-          state.office.flags.a2photo = true;
-          AudioSys.stinger();
-          lurchFlash('#eef4ff', 0.8);
-          saveGame();
-          showDialogue('На клавиатуре — фотография.\n\nТы за стульчиком напротив серверной. Снимок сделан из-за правого плеча — оттуда, где сейчас не стоит никого.\n\nНа обороте: «ЗА ТОБОЙ — 0,7 с».\n\nТы перекладываешь фото в ящик стола. Руки не дрожат. Почти.', [
-            { text: 'Убрать подальше', action: () => hideDialogue() }
-          ]);
-          return;
+        if (state.office.weekDone && state.day >= 29 && !state.office.act2Done && state.office.dayIdx >= 6) {
+          if (state.office.dayIdx >= 7 && !state.office.flags.a2photo2) {
+            state.office.flags.a2photo2 = true;
+            AudioSys.stinger();
+            lurchFlash('#ffcdd2', 0.75);
+            saveGame();
+            showDialogue('Вторая фотография.\n\nТвоя комната. Матрас. Коробки с макаронами. Снимок сделан сверху — с потолка, в середине ночи.\n\nПодпись карандашом: «ТЫ СПИШЬ СЕЙЧАС».\n\nТы кладешь её рядом с первой. Кладёшь аккуратно. Очень аккуратно.', [
+              { text: 'Отойти', action: () => hideDialogue() }
+            ]);
+            return;
+          }
+          if (!state.office.flags.a2photo) {
+            state.office.flags.a2photo = true;
+            AudioSys.stinger();
+            lurchFlash('#eef4ff', 0.8);
+            saveGame();
+            showDialogue('На клавиатуре — фотография.\n\nТы за стульчиком напротив серверной. Снимок сделан из-за правого плеча — оттуда, где сейчас не стоит никого.\n\nНа обороте: «ЗА ТОБОЙ — 0,7 с».\n\nТы перекладываешь фото в ящик стола. Руки не дрожат. Почти.', [
+              { text: 'Убрать подальше', action: () => hideDialogue() }
+            ]);
+            return;
+          }
         }
         AudioSys.tick(); enterComputer(); return;
       }
@@ -6536,6 +6601,10 @@
           closeTickets();
           state.office.flags.serverKey = true;
           showDialogue('Все тикеты сегодняшнего дня закрыты.\n\nВ системном чате кто-то поставил тебе «+». Без слов.\n\nЧерез минуту падает сообщение от Олега: «Дверь в серверную открой сам. Заявку я согласовал. Только стой у окна, дальше — к стойкам не лезь».');
+          if (state.office.dayIdx >= 5) {
+            setTimeout(() => { AudioSys.phoneRing(4); officeFlicker(3, 110); }, 2300);
+            setTimeout(() => { AudioSys.stinger(); lurchFlash('#aabbe8', 0.5); }, 3900);
+          }
           saveGame();
         }
       } else {
@@ -7926,6 +7995,41 @@
             });
           });
         },
+        phoneRing(count) {
+          const c = ensure(); if (!c) return;
+          const rings = count || 5;
+          let t = c.currentTime + 0.1;
+          for (let i = 0; i < rings; i++) {
+            [0, 0.22].forEach(off => {
+              [1450, 1568].forEach(f => {
+                const o = c.createOscillator(); o.type = 'triangle'; o.frequency.value = f;
+                const g = c.createGain();
+                g.gain.setValueAtTime(0.0001, t + off);
+                g.gain.exponentialRampToValueAtTime(0.34, t + off + 0.012);
+                g.gain.exponentialRampToValueAtTime(0.0001, t + off + 0.19);
+                o.connect(g); g.connect(master);
+                o.start(t + off); o.stop(t + off + 0.22);
+              });
+            });
+            t += 1.15;
+          }
+        },
+        doorBang() {
+          const c = ensure(); if (!c) return;
+          const s = c.createBufferSource(); s.buffer = noiseBuffer(c, 0.5);
+          const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 320;
+          const g = c.createGain();
+          g.gain.setValueAtTime(0.75, t0());
+          g.gain.exponentialRampToValueAtTime(0.0001, t0() + 0.48);
+          s.connect(lp); lp.connect(g); g.connect(master);
+          s.start(t0()); s.stop(t0() + 0.5);
+          const o = c.createOscillator(); o.type = 'sine'; o.frequency.setValueAtTime(72, t0());
+          const og = c.createGain();
+          og.gain.setValueAtTime(0.5, t0());
+          og.gain.exponentialRampToValueAtTime(0.0001, t0() + 0.55);
+          o.connect(og); og.connect(master);
+          o.start(t0()); o.stop(t0() + 0.6);
+        },
         brakeSqueal() {
           const c = ensure(); if (!c) return;
           const o = c.createOscillator(); o.type = 'sawtooth';
@@ -8982,6 +9086,21 @@ Northbridge Systems.
         if (d.userData.slid === undefined) d.userData.slid = 0;
         d.userData.slid += 0.016;
         if (d.userData.slid > 0.95) state.officeServerDoorMoving = false;
+      }
+
+      // Акт 2: фоновый ужас ночью — шорохи, хлопки, моргание света
+      if (state.sceneId === 'office' && state.office.weekDone && state.day >= 29 && !state.office.act2Done && (state.hour >= 19 || state.hour < 8)) {
+        state.eerieT = (state.eerieT == null ? 6 : state.eerieT) - delta;
+        if (state.eerieT <= 0) {
+          state.eerieT = 18 + Math.random() * 30;
+          const roll = Math.random();
+          if (roll < 0.38) AudioSys.whisper();
+          else if (roll < 0.62) AudioSys.doorBang();
+          else if (roll < 0.82) officeFlicker(2 + Math.floor(Math.random() * 2), 120);
+          else { AudioSys.whisper(); lurchFlash('#5a6b96', 0.22); }
+        }
+      } else {
+        state.eerieT = null;
       }
 
       // Люди: лёгкое «дыхание», чтобы офис был живым + ходьба Тима
