@@ -2555,12 +2555,15 @@
 
     // ===================== OFFICE WEEK =====================
     // Дни: 23..27 декабря 2026 (28-е — утро письма про дежурство)
-    const OFFICE_DAYS = ['23 декабря', '24 декабря', '25 декабря', '26 декабря', '27 декабря'];
-    const OFFICE_WEEKDAYS = ['среда', 'четверг', 'пятница', 'суббота', 'воскресенье'];
+    const OFFICE_DAYS = ['23 декабря', '24 декабря', '25 декабря', '26 декабря', '27 декабря', '29 декабря', '30 декабря', '31 декабря'];
+    const OFFICE_WEEKDAYS = ['среда', 'четверг', 'пятница', 'суббота', 'воскресенье', 'понедельник', 'вторник', 'среда'];
     const OFFICE_BOUNDS = { xMin: -7.5, xMax: 7.5, zMin: -4.5, zMax: 4.5 };
 
     function officeDayDate() { return 23 + state.office.dayIdx; }
-    function localToOfficeDay() { state.office.dayIdx = Math.max(0, Math.min(4, state.day - 23)); }
+    function localToOfficeDay() {
+      const d = state.day;
+      state.office.dayIdx = d >= 29 ? Math.max(5, Math.min(7, d - 24)) : d >= 28 ? 4 : Math.max(0, Math.min(4, d - 23));
+    }
 
     function makeLabelTex(text, sub = '', accent = '#d8c47a') {
       const c = document.createElement('canvas'); c.width = 512; c.height = 256;
@@ -3413,7 +3416,7 @@
       });
       AudioSys.offerChime();
       saveGame();
-      showDialogue('28 декабря. Утро.\n\nРазблокируешь телефон — письмо от «Northbridge Systems».\nТема складывается сама: Дежурство. 29–31 декабря.\n\nМаша подпишет «Об неразглашении». Олег уже знает. Денис знает больше всех.\n\nТы перечитываешь письмо четыре раза.\n\n(Конец обучающей недели. Продолжение — дежурство и Новый год — будет в следующем обновлении.)', [
+      showDialogue('28 декабря. Утро.\n\nРазблокируешь телефон — письмо от «Northbridge Systems».\nТема складывается сама: Дежурство. 29–31 декабря.\n\nМаша подпишет «Об неразглашении». Олег уже знает. Денис знает больше всех.\n\nТы перечитываешь письмо четыре раза.\n\n(Конец обучающей недели.)', [
         { text: 'Закрыть письмо', action: hideDialogue }
       ]);
     }
@@ -5766,6 +5769,16 @@
     function leaveApartment() {
       const inWeek = state.hasOffer && state.day >= 23 && state.day <= 27;
       if (state.office.weekDone || state.day > 27) {
+        if (state.hasOffer && state.day >= 28 && !state.office.act2Done) {
+          showDialogue('Подъезд. Коробки с макаронами. Гитара.\n\nНа куртке — пропуск Northbridge Systems.\n\nТы понимаешь: ты уже не дома.', [
+            { text: 'Поехать на дежурство (29 декабря)', action: () => { hideDialogue(); state.day = 29; state.hour = 5; state.minute = 40; localToOfficeDay(); AudioSys.tick(); startMorningCommute(); } }
+          ]);
+          return;
+        }
+        if (state.office.act2Done) {
+          showDialogue('Дверь не открывается. Щелчок внутри.\nТы остаёшься.', [{ text: 'Отойти', action: hideDialogue }]);
+          return;
+        }
         showDialogue('Дверь открывается сама — в коридоре слишком тихо.\n\n29-е близко.\n\nТы остаёшься.');
         return;
       }
@@ -5815,6 +5828,35 @@
         state.office.flags.envelope = true;
         showDialogue('На твоём столе — конверт.\n\nБез адресата, без марки, без печати. Просто конверт из плотной бумаги.\n\nВнутри: чистый лист и жёваный хлеб.\n\nТы кладешь это в ящик стола.', [
           { text: 'К тикетам', action: () => { hideDialogue(); AudioSys.tick(); } }
+        ]);
+        return;
+      }
+      if (d === 5 && !state.office.flags.a2monday) {
+        state.office.flags.a2monday = true;
+        AudioSys.mailDing();
+        pushMail({ from: 'Northbridge Systems', subject: 'Дежурство: 29–31 декабря', body: 'Алексей.\n\n29-го здание закрывается в 20:00. Вопросов быть не должно.\n\nС уважением, HR (отпуск)', type: 'weird' });
+        showDialogue('09:05. Холл совершенно пуст. Пропуск срабатывает зелёным, как будто ничего не происходит.\n\nОлег ждёт у турникета — один.\n\n«Все в отпуск, Алексей. С 29-го по 31-е — ты дежурный. Правила помнишь: в 20:00 турникет отключается. Телефон не берём. Чай — свой».', [
+          { text: 'К работе', action: () => hideDialogue() }
+        ]);
+        return;
+      }
+      if (d === 6 && !state.office.flags.a2tuesday) {
+        state.office.flags.a2tuesday = true;
+        hideOfficeNpcs();
+        AudioSys.mailDing();
+        pushMail({ from: '#it', subject: 'Добрейшее утро', body: 'Добрейшее утро.\n\nСегодня тише.', type: 'weird' });
+        showDialogue('Никто не пришёл.\n\nСовсем никто: ни Олег, ни Маша, ни Денис. Мониторы горят — их не выключили с пятницы. Офис гудит вполголоса, как большая пустая коробка.', [
+          { text: 'К работе', action: () => hideDialogue() }
+        ]);
+        return;
+      }
+      if (d === 7 && !state.office.flags.a2newyear) {
+        state.office.flags.a2newyear = true;
+        hideOfficeNpcs();
+        AudioSys.mailDing();
+        pushMail({ from: 'Олег (тимлид)', subject: 'До 00:00', body: 'Алексей.\n\nПробудь до полуночи. Дальше — не твоё дело.\n\nО.', type: 'weird' });
+        showDialogue('31 декабря.\n\nСовсем пусто. Даже кресло Олега придвинуто ровно к столу — так, что его как будто не было.\n\nНа кухне — одна тарелка и вилка. Она лежит ровно посередине стола.', [
+          { text: 'К работе', action: () => hideDialogue() }
         ]);
         return;
       }
@@ -5919,7 +5961,20 @@
         ['Сегодня утром в кабинете №3 стучало.', 'Что стучало?', 'Я тоже не слышал. Наверное.']
       ]
     };
+    function hideOfficeNpcs() {
+      if (!state.npcs) return;
+      for (const n of state.npcs) { if (n.root) n.root.visible = false; }
+    }
     function personTalk(who) {
+      if (state.office.dayIdx >= 6) {
+        const emptyNpc = [
+          'Рабочее место пустое. Монитор горит, на экране — бесконечный лог.',
+          'Стул придвинут, стакан холоден. Так здесь может быть всегда.',
+          'Доска объявлений: «Просьба всем взять на праздник отпуск до 9 января». Новых записей нет.'
+        ];
+        showDialogue(emptyNpc[Math.floor(Math.random() * emptyNpc.length)], [{ text: 'Отойти', action: hideDialogue }]);
+        return;
+      }
       const d = Math.min(4, state.office.dayIdx);
       const dayLines = (PERSON_TALKS[who] && PERSON_TALKS[who][d]) || null;
       const extra = PERSON_TALKS_EXTRA[who] || [];
@@ -5940,6 +5995,7 @@
 
     // ---------- Выход ----------
     function tryExitOffice() {
+      if (state.office.weekDone && state.day >= 29 && !state.office.act2Done) return act2DoorDenied();
       const todays = OFFICE_TICKETS[state.office.dayIdx] || [];
       const remaining = todays.filter(t => !state.office.ticketsDone.includes(t.id)).length;
       if (remaining > 0) {
@@ -5950,6 +6006,132 @@
       } else {
         startEveningCommute();
       }
+    }
+
+    // ---------- Акт 2: дежурство 29–31 декабря ----------
+    function act2DoorDenied() {
+      const d = state.office.dayIdx;
+      AudioSys.tick();
+      if (d >= 7) {
+        showDialogue('Ты тянешься к двери — и останавливаешься.\n\nТурникет мёртв: ни щелчка, ни зелёного. За стеклом — «Northbridge» письмами, как в 2007-м.\n\nТележка охраны придвинута вплотную к проходу. Пуста.', [
+          { text: 'Дождаться полуночи', action: () => act2PreMidnight() },
+          { text: 'Прилечь в переговорной', action: () => act2Nap() }
+        ]);
+        return;
+      }
+      showDialogue('Турникет не срабатывает.\n\nНи щелчка, ни света. За стеклом — совершенно пустой холл.\n\nИз вентиляции — ровный, терпеливый гул. Похоже, единственный, кто здесь работает, кроме тебя.', [
+        { text: 'Прилечь в переговорной', action: () => act2Nap() },
+        { text: 'Походить по офису', action: () => hideDialogue() }
+      ]);
+    }
+    function act2Nap() {
+      AudioSys.tick();
+      fadeAction(1500, () => {
+        if (state.office.dayIdx >= 7) {
+          state.hour = 23; state.minute = 55;
+        } else {
+          state.day += 1; state.hour = 2; state.minute = 47;
+          localToOfficeDay();
+        }
+        state.energy = Math.min(100, state.energy + 25);
+        updateTimeDisplay();
+        saveGame();
+      }, null);
+      setTimeout(act2NightBeat, 2300);
+    }
+    function act2NightBeat() {
+      if (state.office.dayIdx >= 7) {
+        showDialogue('Переговорная. Стаканы переставлены кольцом.\n\nТы не будешь разбираться.\n\nДо полуночи осталось недолго.', [
+          { text: 'Остаться', action: () => act2PreMidnight() }
+        ]);
+        return;
+      }
+      if (state.office.flags.a2seen333) { act2Morning(); return; }
+      state.office.flags.a2seen333 = true;
+      AudioSys.mailDing();
+      pushMail({ from: '#it', subject: '03:33 · автоматически', body: 'Доброе утро.\n\nСервер уже ждёт.', type: 'weird' });
+      showDialogue('Ты просыпаешься от гула — слишком резко и слишком аккуратно.\n\n03:33.\n\nЧат #it: «Сервер уже ждёт.»\n\nДверь серверной открыта. На ладонь. Внутри одна полоса LED мигает белым — всегда белым.', [
+        { text: 'Подойти и посмотреть', action: () => act2ServerVigil() }
+      ]);
+    }
+    function act2ServerVigil() {
+      state.office.flags.serverKey = true;
+      state.office.flags.serverDoorOpen = true;
+      state.officeServerDoorMoving = true;
+      state.officeColliders = (state.officeColliders || []).filter(c => !c.serverDoor);
+      showDialogue('Стойки. Ряд за рядом. Маркировка — серийные номера без букв.\n\nОдинаковые. Все одинаковые.\n\nНа последней стойке табличка: «НЕ ОТКЛЮЧАТЬ. ОНО И НЕ ОТКЛЮЧИТСЯ».', [
+        { text: 'Уснуть до утра', action: () => act2Morning() }
+      ]);
+      saveGame();
+    }
+    function act2Morning() {
+      fadeAction(1400, () => {
+        state.day = Math.min(31, state.day + 1);
+        state.hour = 8; state.minute = 20;
+        localToOfficeDay();
+        hideOfficeNpcs();
+        state.energy = Math.min(100, state.energy + 40);
+        updateTimeDisplay();
+        saveGame();
+      }, null);
+      setTimeout(() => {
+        const lines = {
+          30: 'Утро 30 декабря.\n\nОкна мокрые. На улице тихо даже для этой промзоны.\n\nНикто не пришёл в 09:00. Никто не придёт.',
+          31: 'Утро 31 декабря.\n\nНад городом — серое. Где-то собирают ёлки. Здесь — тишина и тикеты, которых не будет.'
+        };
+        showDialogue(lines[state.day] || 'Утро.', [{ text: 'К работе', action: () => hideDialogue() }]);
+      }, 2100);
+    }
+    function act2PreMidnight() {
+      state.hour = 23; state.minute = 59;
+      updateTimeDisplay();
+      showDialogue('23:59.\n\nВсе мониторы гаснут одновременно — без щелчка, без предупреждения.\n\nТишина. Даже вентиляция останавливается.\n\nГде-то в толще здания что-то поворачивается.', [
+        { text: 'Смотреть на пустой экран', action: () => act2Finale() }
+      ]);
+    }
+    function act2Finale() {
+      state.office.act2Done = true;
+      officeAdvance(1);
+      fadeAction(1600, null, null);
+      setTimeout(() => AudioSys.heartbeat(9), 250);
+      setTimeout(() => {
+        showDialogue('00:00.\n\nЩелчок — как у релейного автомата.\n\nБелый свет пробивает дверь серверной полосой шире ладони.\n\nПотом — ничего.', [
+          { text: 'Только тишина', action: () => act2Epilogue() }
+        ]);
+      }, 2700);
+    }
+    function act2Epilogue() {
+      fadeAction(900, () => {
+        setScene('apartment');
+        teleport(-2.7, -1.88, 1.2, 0.75);
+        setLocation('Квартира');
+        state.atComputer = false;
+        saveGame();
+      }, null);
+      setTimeout(() => {
+        showDialogue('Ты просыпаешься так резко, что матрас гудит.\n\nСердце — молотком. Пот. Простыня мокрая, словно всю ночь висела под потолком.\n\nЗа окном 6:00. 1 января 2027.', [
+          { text: 'Поднять голову', action: () => {
+            showDialogue('На столе — конверт.\n\nБез адресата. Жёваный хлеб. Чистый лист.\n\nКрасным карандашом, крупно:\n\n«ДЕЖУРНЫЙ — А.»', [
+              { text: 'Посмотреть в дверь', action: () => showEndScreen() }
+            ]);
+          } }
+        ]);
+      }, 1400);
+    }
+    function showEndScreen() {
+      const div = document.createElement('div');
+      div.id = 'end-screen';
+      div.style.cssText = 'position:fixed;inset:0;z-index:9999;background:#05060a;color:#cfd3dc;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:Georgia,serif;text-align:center;padding:24px;opacity:0;transition:opacity 1.8s;';
+      div.innerHTML = '<div style="font-size:15px;letter-spacing:.35em;color:#7a8194;">СИСАДМИН — КАНУН</div>'
+        + '<div style="font-size:34px;margin:18px 0 6px;color:#e8e4d8;">С Новым годом?</div>'
+        + '<div style="font-size:13px;color:#8a8fa0;max-width:540px;line-height:1.8;">Northbridge Systems поздравляет сотрудников<br>с безусловным выполнением обязательств<br>по трудовому договору.</div>'
+        + '<div style="margin-top:22px;font-size:12px;color:#5d6274;line-height:2;">Явка обязательна.</div>'
+        + '<button id="end-restart" style="margin-top:30px;background:transparent;border:1px solid #3a3f52;color:#cfd3dc;padding:10px 26px;font:inherit;cursor:pointer;">Начать заново</button>';
+      document.body.appendChild(div);
+      requestAnimationFrame(() => { div.style.opacity = '1'; });
+      const btn = document.getElementById('end-restart');
+      if (btn) btn.addEventListener('click', () => { try { clearSave(); } catch (e) {} window.location.reload(); });
+      saveGame();
     }
 
     // ---------- Кабинет переговорной ----------
@@ -6009,7 +6191,9 @@
 
     // ===================== TICKETS (данные + система) =====================
     function officeDayLabel() {
-      return `День ${state.office.dayIdx + 1} · ${OFFICE_DAYS[state.office.dayIdx]} · ${OFFICE_WEEKDAYS[state.office.dayIdx]}`;
+      const d = state.office.dayIdx;
+      if (d >= 5) return `Дежурство · день ${d - 4} из 3 · ${OFFICE_DAYS[d]} · ${OFFICE_WEEKDAYS[d]}`;
+      return `День ${d + 1} · ${OFFICE_DAYS[d]} · ${OFFICE_WEEKDAYS[d]}`;
     }
     function ticketsForToday() { return OFFICE_TICKETS[state.office.dayIdx] || []; }
     const OFFICE_TICKETS = [
@@ -6161,6 +6345,96 @@
             { t: 'Убрать вкладку, отчёт в 17:00. Без вопросов', ok: true },
             { t: 'Попросить Олега объяснить, что это за вкладка', ok: false, hint: 'Олег отвечает в 16:58: «Убери. Быстро. Отчёт в 17:00». Ты убираешь.' },
             { t: 'Открыть вкладку и прочитать, что там', ok: false, hint: 'Ты успеваешь увидеть четыре слова… и потом пять часов не можешь вспомнить, какие.' }
+          ] }
+      ],
+      [ // Дежурство · день 1 · 29 декабря
+        { id: 'd6-monitor', from: 'Мониторинг (Zabbix)', subj: 'NO DATA: КЛАСТЕР-2 · 3 алерта за ночь', min: 45,
+          body: 'Автоматическое: за ночь три алерта «нет данных» по кластеру-2. Узлы отвечают на ping. Сервисы живые. Ночью кто-то заходил «для профилактики» — учётка ваша.',
+          options: [
+            { t: 'Проверить auth.log и снять свои заходы, закрыть алерты с отпиской', ok: true },
+            { t: 'Перезагрузить весь кластер-2 «для успокоения»', ok: false, hint: 'Кластер-2 не перезагружают. Никто не говорит, почему. Ты не будешь первым.' },
+            { t: 'Отключить алерты кластера-2', ok: false, hint: 'Отключишь — услышишь. Буквально.' }
+          ] },
+        { id: 'd6-call', from: 'Внешний звонок', subj: '«Вы по объявлению о наборе» — 08:13', min: 20,
+          body: 'Городской телефон. Молчат десять секунд, потом: «Алексей Сергеевич? Доброе утро». Отчества у тебя в офисе нет. Нигде нет.',
+          options: [
+            { t: 'Не брать трубку / переключить на Олега', ok: true },
+            { t: 'Ответить «да, я Алексей, слушаю»', ok: false, hint: 'Две секунды гудка. Дыхание. Потом кладут.' },
+            { t: 'Спросить «откуда знаете имя»', ok: false, hint: 'В ответ — только звук вентиляции. Той самой, офисной.' }
+          ] },
+        { id: 'd6-printer', from: 'Склад · Жорин С.', subj: 'Принтер снова «печатает» — 3 акта, 0 страниц', min: 30,
+          body: 'Жорин: «Печать из 1С — пусто. Но по журналу — напечатано три акта. По базе документов нет». Он не понимает, что только что сказал.',
+          options: [
+            { t: 'Поднять журнал печати, сверить номера, эскалация Олегу', ok: true },
+            { t: 'Печатать «как вчера» — само пройдёт', ok: false, hint: 'Вчера тоже было «как вчера». Акты ушли не туда.' },
+            { t: 'Опросить склад про «новые принтеры»', ok: false, hint: '«Один принтер. Один. Как вы все…» — он не договаривает.' }
+          ] },
+        { id: 'd6-tail', from: 'Олег (тимлид)', subj: '«До конца недели закрой все хвосты»', min: 40,
+          body: 'Олег лично: «Хвост — это всё, что открыто с октября. Список — в общей папке. Закрой. Все.» Файла много странного в списке. Ты не читаешь.',
+          options: [
+            { t: 'Открыть список в общей папке и закрыть по приоритету', ok: true },
+            { t: 'Спросить «что за хвосты»', ok: false, hint: '«Те, что висят», — отвечает Олег. И больше ничего.' },
+            { t: 'Удалить файл списка', ok: false, hint: 'Удалишь — они останутся. Висеть будут дальше.' }
+          ] }
+      ],
+      [ // Дежурство · день 2 · 30 декабря
+        { id: 'd7-heart', from: 'Мониторинг', subj: 'ALERT: heartbeat #1 failed · 01:14', min: 50,
+          body: 'Ночной пульс главного узла не прошёл один раз, в 01:14. Длительность — 0.7 с. Система «починилась» сама. Соседний узел чист. Файлы не повреждены.',
+          options: [
+            { t: 'Проверить out-of-band лог, сверить с журналом пропусков', ok: true },
+            { t: 'Восстановить из бэкапа 28 декабря', ok: false, hint: 'Бэкап 28-го «уже поднимали». Олег не объясняет.' },
+            { t: 'Забить — само прошло', ok: false, hint: 'Оно прошло. В 01:14 оно прошло через что-то.' }
+          ] },
+        { id: 'd7-client', from: 'Внешний клиент (email)', subj: '«Ваши коллеги всё ещё сидят у нас?»', min: 30,
+          body: '«Алексей, доброе утро. Мы дозвонились вчера в 21:40 — трубку взяли через четыре гудка. Вежливо спрашивают, кто из ваших дежурит на новогодних. Ответьте».',
+          options: [
+            { t: 'Переслать Олегу, самому не отвечать', ok: true },
+            { t: 'Ответить «это дежурный Алексей, чем помочь?»', ok: false, hint: 'В 03:12 приходит автоответ: «СПОКОЙНОЙ НОЧИ».' },
+            { t: 'Спросить клиента, что он слышал в трубке', ok: false, hint: '«Колокол… нет. Пение. Очень далеко, но хорошо слышно».' }
+          ] },
+        { id: 'd7-auto', from: 'Маша (HR) — автоответ', subj: 'Re: короткий день 30 декабря', min: 15,
+          body: 'Автоответ: «Коллеги! Напоминаем: 30 декабря — короткий день до 17:00. Не забудьте про поздравление отдела! У нас будет сюрприз!»',
+          options: [
+            { t: 'Отписаться «получено», продолжить закрывать тикеты', ok: true },
+            { t: 'Спросить про сюрприз', ok: false, hint: 'Спрашивать про сюрприз нельзя. Неписаное правило. Тебя предупреждали вчера. Никем.' },
+            { t: 'Посмотреть в календаре, что за сюрприз', ok: false, hint: 'Календарь пуст. Совсем пуст. На 31-е тоже.' }
+          ] },
+        { id: 'd7-silence', from: 'Олег (тимлид)', subj: '«Сегодня — тише обычного»', min: 25,
+          body: 'Сообщение: «Сегодня здание будет тише обычного. Не открывай сервант без заявки. Если в чате ночью что-то напишут — не отвечай. Это автоматика».',
+          options: [
+            { t: '«Понял.»', ok: true },
+            { t: '«Что за автоматика?»', ok: false, hint: '«Автоматика», — приходит в ответ. Дальше — ничего.' },
+            { t: '«Кто написал?»', ok: false, hint: 'Приходит «03:12». Это не время. Это так выглядит.' }
+          ] }
+      ],
+      [ // Дежурство · день 3 · 31 декабря
+        { id: 'd8-zero', from: 'Zabbix', subj: '31 декабря: 0 задач в очереди', min: 20,
+          body: 'Мониторинг: очередь тикетов пуста. Все системы зелёные. Такого не случалось никогда. Даже в праздники. Даже когда никто не работал.',
+          options: [
+            { t: 'Не доверять: проверить вручную три ключевые службы', ok: true },
+            { t: 'Праздновать — пусто впервые', ok: false, hint: 'Праздновать здесь — значит успеть войти в пустоту до конца.' },
+            { t: 'Написать в заметки «проверено»', ok: false, hint: 'Ты пишешь. Буквы прыгают. Потом письмо приходит вовремя. Чужое.' }
+          ] },
+        { id: 'd8-olast', from: 'Олег (тимлид)', subj: '«До 00:00. Дальше — не твоё дело»', min: 10,
+          body: 'Олег: «Последнее на сегодня. Пробудь до полуночи. Что бы ни случилось — не выходи. Не пиши в служебных. Не подходи к серверной до 00:00. После 00:00 всё кончено. Или нет».',
+          options: [
+            { t: '«Понял.»', ok: true },
+            { t: '«Что после 00:00?»', ok: false, hint: 'Нет ответа. Никогда не будет.' },
+            { t: '«А если я уйду?»', ok: false, hint: '«Я и не такое видел», — отвечает Олег. Всё.' }
+          ] },
+        { id: 'd8-clock', from: 'Системные часы', subj: 'Часы отстают на 4 минуты', min: 15,
+          body: 'Часы на мониторе отстают на 4 минуты от телефона. Телефон — от метронома в голове. Метроном — от чьего-то счётчика.',
+          options: [
+            { t: 'Синхронизировать и продолжать работу', ok: true },
+            { t: 'Отключить часы совсем', ok: false, hint: 'Часы отключаются. Время — нет.' },
+            { t: 'Спросить у коллег', ok: false, hint: 'Коллег нет. Ты смешно хохочешь. Эхо возвращается через полторы секунды — с опозданием на пол-такта.' }
+          ] },
+        { id: 'd8-env', from: 'Конверт на столе', subj: 'Новый конверт', min: 5,
+          body: 'На твоём столе — конверт. Как и в первый день недели. Внутри — чистый лист и надпись: «НАМ НРАВИТСЯ, ЧТО ТЫ С НАМИ». Марка: 1991.',
+          options: [
+            { t: 'Положить в ящик стола, как в прошлый раз', ok: true },
+            { t: 'Открыть ещё раз, внимательнее', ok: false, hint: 'Ты уже смотрел. Лист чистый. Надписи не становится меньше.' },
+            { t: 'Позвать Олега', ok: false, hint: 'Олега нет. Никогда не было? Было. Ты помнишь его голос.' }
           ] }
       ]
     ];
@@ -7542,6 +7816,24 @@
             o.start(t); o.stop(t + 0.55);
           });
         },
+        heartbeat(count) {
+          const c = ensure(); if (!c) return;
+          const beats = count || 7;
+          let t = c.currentTime + 0.08;
+          for (let i = 0; i < beats; i++) {
+            [[0, 62], [0.24, 55]].forEach(([dt, f]) => {
+              const o = c.createOscillator(), g = c.createGain();
+              o.type = 'sine'; o.frequency.value = f;
+              o.connect(g); g.connect(master);
+              const tt = t + dt;
+              g.gain.setValueAtTime(0.0001, tt);
+              g.gain.exponentialRampToValueAtTime(0.55, tt + 0.03);
+              g.gain.exponentialRampToValueAtTime(0.0001, tt + 0.26);
+              o.start(tt); o.stop(tt + 0.3);
+            });
+            t += 0.74;
+          }
+        },
         brakeSqueal() {
           const c = ensure(); if (!c) return;
           const o = c.createOscillator(); o.type = 'sawtooth';
@@ -7813,13 +8105,13 @@
     function updateTimeDisplay() {
       const h = String(state.hour).padStart(2, '0');
       const m = String(state.minute).padStart(2, '0');
-      document.getElementById('time-display').textContent = `${h}:${m} · ${state.day} декабря`;
+      document.getElementById('time-display').textContent = `${h}:${m} · ${Math.min(state.day, 31)} декабря`;
       const tt = document.getElementById('tb-time');
       const td = document.getElementById('tb-date');
       if (tt) tt.textContent = `${h}:${m}`;
-      if (td) td.textContent = `${String(state.day).padStart(2,'0')}.12.2026`;
+      if (td) td.textContent = `${String(Math.min(state.day, 31)).padStart(2,'0')}.12.2026`;
       const mb = document.getElementById('mb-datetime');
-      if (mb) mb.textContent = `${state.day} дек · ${h}:${m}`;
+      if (mb) mb.textContent = `${Math.min(state.day, 31)} дек · ${h}:${m}`;
     }
 
     function renderJobList() {
@@ -8393,9 +8685,10 @@ Northbridge Systems.
         title.style.display = 'none';
         state.phase = 'apartment';
         controls.lock();
-        const workday = state.day >= 23 && state.office && !state.office.weekDone;
+        const workday = state.day >= 23 && state.office && (!state.office.weekDone || (state.day >= 28 && !state.office.act2Done));
+        const dayLine = state.office.dayIdx >= 5 ? `Дежурство · день ${state.office.dayIdx - 4} из 3. Офис ждёт.` : `День ${Math.min(state.office.dayIdx + 1, 5)} из 5. Офис ждёт к 09:00.`;
         showDialogue(workday
-          ? `${state.day} декабря.\n\nДень ${Math.min(state.office.dayIdx + 1, 5)} из 5. Офис ждёт к 09:00.\n\nСейчас тебе нужно дойти до двери и выйти.\n\n(Сохранено с: ${d.sceneId === 'office' ? 'после рабочего дня' : 'утро дома'})`
+          ? `${state.day} декабря.\n\n${dayLine}\n\nСейчас тебе нужно дойти до двери и выйти.\n\n(Сохранено с: ${d.sceneId === 'office' ? 'после рабочего дня' : 'утро дома'})`
           : `${state.day} декабря.\n\nПродолжаем.`, [
           { text: 'Встать и начать', action: () => hideDialogue() }
         ]);
@@ -8603,6 +8896,7 @@ Northbridge Systems.
       if (state.npcs && state.npcs.length) {
         const tt = performance.now() / 1000;
         for (const n of state.npcs) {
+          if (n.root.visible === false) continue;
           n.root.position.y = n.baseY + Math.sin(tt * 1.3 + n.phase) * 0.016;
           if (n.mixer) n.mixer.update(0.016);
           if (n.walkPath && n.walkPath.length > 1) {
