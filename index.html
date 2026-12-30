@@ -3068,6 +3068,19 @@
         LeftUpLeg: 'UpperLeg.L', LeftLeg: 'LowerLeg.L', LeftFoot: 'Foot.L', LeftToeBase: 'Foot.L',
         RightUpLeg: 'UpperLeg.R', RightLeg: 'LowerLeg.R', RightFoot: 'Foot.R', RightToeBase: 'Foot.R',
       };
+      // сканы со Sketchfab хранят Mixamo-кости как 'mixamorig_Hips_01' / 'mixamorig:Hips_01':
+      // нормализуем в базовое имя ('Hips') для маппинга на Quaternius-доноров
+      const mixamoNorm = (name) => String(name || '')
+        .replace(/^mixamorig[_:]/i, '')
+        .replace(/(_\d+)+$/, '');
+      const RPM_QUAT_FOR = (boneName) => RPM_TO_QUAT[mixamoNorm(boneName)];
+      const findBoneByBase = (root, base) => {
+        let found = null;
+        root.traverse((n) => {
+          if (!found && n.isBone && mixamoNorm(n.name) === base) found = n;
+        });
+        return found;
+      };
       const attachRPMPerson = (o, g, npcRec, rpmFile) => {
         const spec = PEOPLE_GLB[o.glb];
         // сначала RPM-аватар, потом донор (Quaternius) ради клипов
@@ -3081,17 +3094,17 @@
               const inst = SkeletonUtils.clone(gltf.scene);
               inst.updateMatrixWorld(true);
               const b = new THREE.Box3().setFromObject(inst);
-              const s = spec.h / (b.max.y - b.min.y);
-              const arm = inst.getObjectByName('Armature');
-              const armScale = arm ? (arm.scale.x || 1) : 1;
-              const unitFix = armScale < 0.1 ? 1 / armScale : 1;  // RPM в сантиметрах → в метры
+              const height = Math.max(b.max.y - b.min.y, 1e-3);
+              const s = spec.h / height;
+              // RPM и сканы Sketchfab приходят в сантиметрах (geometry ~178 ед.) → коэффициент к метрам
+              const unitFix = height > 3 ? height / spec.h : 1;
               inst.scale.setScalar(s);
               inst.position.y = -b.min.y * s;
               if (o.sitting) {
                 // бёдра в позе SitDown ≈ 63.5% от стойки (замерено по донору: 0.5693 / 0.8961)
-                const hipsRest = Math.abs((inst.getObjectByName('Hips') || {}).position?.y || 0.95);
-                const sitHip = hipsRest * (0.5693 / 0.8961) * unitFix * s;
-                inst.position.y += THREE.MathUtils.clamp(0.49 - sitHip, -0.25, 0.6);
+                const hipBone = findBoneByBase(inst, 'Hips');
+                const hipsRestM = hipBone ? Math.abs(hipBone.position.y) * s : 0.95;
+                inst.position.y += THREE.MathUtils.clamp(0.49 - hipsRestM * (0.5693 / 0.8961), -0.25, 0.6);
               }
               inst.traverse((m) => { if (m.isMesh) { m.castShadow = true; m.frustumCulled = false; } });
               g.add(inst);
@@ -3102,7 +3115,7 @@
               const source = srcMesh[0];
               const clips = doorGltf.animations || [];
               const retargetClipTo = (clip) => SkeletonUtils.retargetClip(target, source, clip, {
-                names: RPM_TO_QUAT,
+                getBoneName: (bone) => RPM_QUAT_FOR(bone.name) || mixamoNorm(bone.name),
                 hip: 'Hips',
                 scale: unitFix,
                 preserveBonePositions: true,

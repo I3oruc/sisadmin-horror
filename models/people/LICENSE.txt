@@ -5,3 +5,11 @@
 (модели конвертированы в GLB, см. README того репозитория; лицензия CC0):
   https://github.com/Yametech12/ghostname-3d-assets
 Файлы использованы без изменений (только копии).
+
+Сканы людей (CC BY 4.0 — Creative Commons Attribution), © их авторы:
+  oleg.glb  — «Rigged T-Pose Human Male w 50 Face Blendshapes», Mike Alger (@mikealger),
+              https://sketchfab.com/3d-models/rigged-t-pose-human-male-w-50-face-blendshapes-cc7e4596bcd145208a6992c757854c07
+  denis.glb — «Eric Neuman Doob / High Fidelity Avatar», eric_neuman,
+              https://sketchfab.com/3d-models/eric-neuman-doob-high-fidelity-avatar-c30b13c1de1144308c6767b9c95fa276
+Обе работы под лицензией CC Attribution; использование в игре и в этом
+репозитории разрешено с сохранением этой атрибуции.
